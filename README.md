@@ -1,39 +1,90 @@
 # DSAlgo Lab
 
-[Open DSAlgo Lab](https://dsalgolab.vercel.app/) · [Start the Big-O lesson](https://dsalgolab.vercel.app/#/big-o/1)
+By **Vaibhav Kushwaha**
 
-Explore 86 data structures and algorithms lessons in 14 chapters. Work through 529 illustrated steps with the arrow keys or the on-screen controls. Use Ctrl+K or ⌘K to search by lesson, algorithm, or concept. On mobile, open the menu for the chapter list and study tools.
+[Open the app](https://dsalgolab.vercel.app/) · [Start with Big-O](https://dsalgolab.vercel.app/#/big-o/1) · [View your progress](https://dsalgolab.vercel.app/#/progress)
 
-## Open in Antigravity
+DSAlgo Lab teaches data structures and algorithms through **86 interactive lessons** in **14 chapters**. Move through 529 illustrated steps at your own pace, then test yourself with short quizzes. The app supports 21 languages, light and dark themes, and mobile layouts.
 
-1. Open the folder containing `index.html` and `package.json` with **File → Open Folder**.
-2. Open **Terminal → New Terminal** and run `npm run dev` with Node.js 18 or newer. The app has no npm dependencies.
-3. Follow the link printed in the terminal. The default is http://127.0.0.1:5173/. If that port is busy, the server chooses an available one.
+[![Open the Stacks lesson to see how push and pop change the top of a stack](./og.png)](https://dsalgolab.vercel.app/#/stacks/1)
 
-Refresh after saving changes. Press Ctrl+C in the terminal to stop the server. You can also serve the folder with `python3 -m http.server 5173 --bind 127.0.0.1` or `py -m http.server 5173 --bind 127.0.0.1` on Windows.
+## Start learning
 
-## Study tools
+Play the bubble sort demo on the [homepage](https://dsalgolab.vercel.app/). Pause it and step through a swap to see which two values change places. Exploring the demo leaves your lesson history untouched.
 
-| Section | What you can do |
+- **Start learning** opens Big-O Notation. On your next visit, **Continue learning** takes you back to your last saved step.
+- **Browse chapters** opens the course catalog. Switch between grid and list views, then select a chapter to see its lessons.
+- Use **←** and **→** or the on-screen controls to move between steps. Copy the address to share a specific step, such as [Binary Search, step 3](https://dsalgolab.vercel.app/#/binary-search/3).
+- Press **Ctrl+K** or **⌘K** to search. On mobile, open the menu for chapters and study tools. Select the DSAlgo Lab logo to return home.
+
+<details>
+<summary>All 14 chapters and their first lessons</summary>
+
+| Chapter | Lessons | Start here |
+| --- | ---: | --- |
+| 01. Foundations | 4 | [Big-O Notation](https://dsalgolab.vercel.app/#/big-o/1) |
+| 02. Arrays & Strings | 10 | [Arrays](https://dsalgolab.vercel.app/#/arrays/1) |
+| 03. Linked Lists | 6 | [Singly Linked Lists](https://dsalgolab.vercel.app/#/linked-lists/1) |
+| 04. Stacks & Queues | 7 | [Stacks](https://dsalgolab.vercel.app/#/stacks/1) |
+| 05. Hashing | 5 | [Hash Tables](https://dsalgolab.vercel.app/#/hash-tables/1) |
+| 06. Trees | 8 | [Binary Trees](https://dsalgolab.vercel.app/#/binary-trees/1) |
+| 07. Heaps | 6 | [Binary Heaps](https://dsalgolab.vercel.app/#/binary-heaps/1) |
+| 08. Graphs | 13 | [Graph Representation](https://dsalgolab.vercel.app/#/graph-representation/1) |
+| 09. Sorting & Searching | 8 | [Binary Search](https://dsalgolab.vercel.app/#/binary-search/1) |
+| 10. Greedy Algorithms | 3 | [Interval Scheduling](https://dsalgolab.vercel.app/#/interval-scheduling/1) |
+| 11. Backtracking | 4 | [Subsets](https://dsalgolab.vercel.app/#/subsets/1) |
+| 12. Dynamic Programming | 8 | [Memoization](https://dsalgolab.vercel.app/#/memoization/1) |
+| 13. Bit Manipulation | 3 | [Bits & Masks](https://dsalgolab.vercel.app/#/bits-and-masks/1) |
+| 14. Hard Problems | 1 | [P vs NP](https://dsalgolab.vercel.app/#/p-vs-np/1) |
+
+</details>
+
+## Practice and review
+
+| Tool | What to try |
 | --- | --- |
-| **Home** `/` | Play the sorting demo, browse chapters, or resume your last lesson. Click the DSAlgo Lab logo to return here. |
-| **Learn** `#/big-o/1` | Follow a diagram, jump to a step, and compare pseudocode with the current state. |
-| **Practice** `#/practice` | Identify a lesson from its diagram and example. Choose one chapter or mix all chapters. |
-| **Cheatsheets** `#/cheatsheets` | Filter all 86 summaries, expand pseudocode where available, and print the filtered selection. |
-| **Challenges** `#/challenges` | Predict the next step, see the answer play out, and retry the round. |
-| **Progress** `#/progress` | View course progress, daily completions, and quiz scores. Select a chapter bar or status to filter the lesson list. Select it again to clear the filter. |
+| [Practice](https://dsalgolab.vercel.app/#/practice) | Identify a lesson from its opening diagram and example. |
+| [Challenges](https://dsalgolab.vercel.app/#/challenges) | Predict the next step, then watch the diagram reveal the answer. |
+| [Cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets) | Search lesson summaries, expand available pseudocode, and print the filtered selection. |
 
-Each block in **By chapter** represents one lesson. **Last 7 days** counts each lesson once, on the local date it was first completed. Lessons finished before date tracking was added count toward the overall and chapter totals only.
+Both quiz modes let you choose a chapter or mix the whole course. A round has up to five questions. Retry the same questions or start a new round.
 
-**Reset progress** asks for confirmation before clearing completed lessons, recent lessons, saved steps, daily totals, and Practice and Challenges scores in this browser. Your language, theme, and chapter layout stay the same.
+## Track your progress
 
-Scores, theme, language, and lesson positions are stored in this browser for this site. If the browser blocks storage, the app can still run, but progress may be lost on refresh. There is no account or cross-device sync.
+Open [Progress](https://dsalgolab.vercel.app/#/progress) to find unfinished lessons and see what you have completed. Opening a lesson marks it **In progress**. Advancing to the final step marks it **Completed**.
 
-## Build and test
+| Dashboard view | How to read it |
+| --- | --- |
+| **Course progress** | The ring shows the percentage and number of lessons completed. Select **Completed**, **In progress**, or **Not started** to filter the lesson list. |
+| **By chapter** | Each numbered column represents a chapter. Each block represents one lesson. Select a column to filter by chapter. |
+| **Last 7 days** | Each bar counts lessons first completed on that local calendar day. Repeating a lesson leaves the count unchanged. Older completions without a recorded date still count toward course and chapter totals. |
+| **Practice** and **Challenges** | Each card shows your best score and total rounds played for that mode. Select it to start another round. |
 
-Run `npm run build` and serve the generated `dist/` directory from any static host. Paths are relative, so the same files work under a subdirectory. Optionally set `SITE_URL` to the full public address, including any path prefix, for absolute social image and canonical links. The Vercel configuration runs `node build.mjs` and publishes `dist/`. It reads `VERCEL_PROJECT_PRODUCTION_URL` at build time. After a domain change, redeploy to refresh the sharing links.
+To resume an unfinished graph lesson, select **08** under **By chapter**, then **In progress** beside the ring. Select a lesson to return to its saved step. Select a filter again to clear it.
 
-For browser tests, install Python 3 and Playwright in a development environment. With Chromium or Chrome already available on the system path, the browser download can be skipped.
+### Reset progress
+
+Choose **Progress → Reset progress**. Select **Cancel** to keep your records or **Reset progress** to confirm. The reset applies to the whole course, even when a filter is active.
+
+- **Cleared** — completed lessons, saved steps, recent lessons, daily totals, quiz scores, and round counts.
+- **Kept** — language, theme, and the homepage grid or list preference.
+
+**A confirmed reset cannot be undone.** DSAlgo Lab saves progress in this browser for this site. Tabs share updates, while other browsers, devices, and local development addresses have separate records. If browser storage is blocked, refreshing the page can discard progress.
+
+## Run locally in Antigravity
+
+1. Clone this repository or download and extract its ZIP file.
+2. In Antigravity, choose **File → Open Folder** and select the folder containing `index.html` and `package.json`.
+3. With Node.js 18 or newer installed, open **Terminal → New Terminal** and run `npm run dev`. The app has no npm dependencies.
+4. Open the address printed in the terminal. The default is [http://127.0.0.1:5173/](http://127.0.0.1:5173/). If the port is busy, the server picks another one.
+
+Refresh the browser after saving changes. Press **Ctrl+C** in the terminal to stop the server.
+
+You can also serve the project with Python 3 using `python3 -m http.server 5173 --bind 127.0.0.1` or `py -m http.server 5173 --bind 127.0.0.1` on Windows.
+
+## Test and deploy
+
+The browser tests use Python 3 and Playwright. Skip the Chromium download if Chromium or Chrome is already on your system path.
 
 ```sh
 python -m pip install playwright
@@ -41,15 +92,20 @@ python -m playwright install chromium
 npm test
 ```
 
-The suite builds the app and serves it under a path prefix. It exercises every lesson and step in Chromium, checks all 21 languages on an early and a late lesson, simulates failed and delayed translations, and covers mobile navigation, search, saved positions, quiz scoring, progress charts, cross-tab resets, and print controls. The tests use a fresh browser profile and reduced motion.
+`npm test` builds the site and runs the tests in fresh browser profiles under a subdirectory. The suite covers every lesson and step, all 21 languages, translation failures, mobile navigation, search, quizzes, printing, progress charts, and resets across tabs. Run `python tests/progress.py` to check the dashboard alone.
+
+Run `npm run build` to generate `dist/` for any static host. [Vercel](./vercel.json) runs `node build.mjs` and publishes `dist/`. Relative asset paths also support hosting under a subdirectory.
+
+For absolute sharing and canonical links, set `SITE_URL` to the public URL including any path prefix. The [build script](./build.mjs) falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. Redeploy after a domain change.
 
 ## Where to edit
 
-- `assets/home*.js` and `assets/home.css` contain the homepage, sorting demo, chapter illustrations, and translated labels.
-- `assets/index-*.js` contains the main interface, navigation and early lessons. Search for a lesson title to find its data.
-- `assets/later-*.js` supplies the remaining chapters on demand.
-- `assets/index-*.css` contains the base styles, diagrams and local font declarations.
-- `assets/study.js` and `assets/study.css` contain the lesson filters and printable cheatsheets.
-- `assets/progress.js` and `assets/progress.css` render the Progress dashboard. `assets/progress-store.js` manages lesson history, daily completion dates, scores, and reset.
-- `assets/exercises.js` and `assets/exercises.css` contain the quizzes and score storage.
-- `assets/i18n-*.js` and `assets/study-strings.js` supply translations.
+| Area | Files |
+| --- | --- |
+| Homepage, sorting demo, and illustrations | [home.js](./assets/home.js), [home-sort.js](./assets/home-sort.js), [home-art.js](./assets/home-art.js), [home.css](./assets/home.css) |
+| Navigation, lessons, and diagrams | `assets/index-*.js`, `assets/later-*.js`, `assets/index-*.css` |
+| Progress charts, history, and reset | [progress.js](./assets/progress.js), [progress-store.js](./assets/progress-store.js), [progress.css](./assets/progress.css) |
+| Lesson filters and printable cheatsheets | [study.js](./assets/study.js), [study.css](./assets/study.css) |
+| Quizzes and scoring | [exercises.js](./assets/exercises.js), [exercises.css](./assets/exercises.css) |
+| Translations | `assets/i18n-*.js`, [home-strings.js](./assets/home-strings.js), [study-strings.js](./assets/study-strings.js) |
+| Browser tests | [tests/](./tests/) |
