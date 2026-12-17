@@ -389,7 +389,7 @@ var T = (e) =>
       : e.toLocaleString(p === `ar` ? `ar-u-nu-latn` : p),
   E = `modulepreload`,
   D = function (e) {
-    return `/` + e;
+    return new URL(`../${e}`, import.meta.url).href;
   },
   O = {},
   k = function (e) {
@@ -8137,15 +8137,13 @@ function Ua(e, { labels: t, pitch: n = 137.5, lead: r = 55, cursors: i = {} }) {
         )),
           a !== void 0 &&
             (k[s] = je(
-              c
-                .slice(1)
-                .map((r, i) => ({
-                  at: l[i],
-                  ...T(r, n),
-                  path: E(t, c[i], r, e),
-                  ease: `inOut`,
-                  dur: Ra,
-                })),
+              c.slice(1).map((r, i) => ({
+                at: l[i],
+                ...T(r, n),
+                path: E(t, c[i], r, e),
+                ease: `inOut`,
+                dur: Ra,
+              })),
             )),
           c.slice(1).forEach((e, t) => ie.push({ id: e, at: l[t] + Ra })),
           (L = Math.max(L, l[l.length - 1] + Ra)));
@@ -9214,15 +9212,13 @@ function Fo(e, t) {
             : C
               ? ((_[e] = { ...n, ...Do, arc: 56 }),
                 (k = !0),
-                i
-                  .slice(0, t)
-                  .forEach((e, n) =>
-                    h(e, {
-                      type: `squash`,
-                      at: Do.dur + (t - n - 1) * 45,
-                      amp: 0.055,
-                    }),
-                  ),
+                i.slice(0, t).forEach((e, n) =>
+                  h(e, {
+                    type: `squash`,
+                    at: Do.dur + (t - n - 1) * 45,
+                    amp: 0.055,
+                  }),
+                ),
                 g.push({
                   x: n.x,
                   y: n.y,
@@ -11531,7 +11527,7 @@ function Sc(e) {
     xc[e]
   );
 }
-var Cc = (e) => e in yc,
+var Cc = (e) => Object.hasOwn(yc, e),
   wc = (e) => Promise.all([Sc(e), te(vc[e].name)]);
 async function Tc(e) {
   if ((await wc(yc[e]), !bc[e]))
@@ -11546,12 +11542,18 @@ function Ec() {
 var Dc = `algolab:done`,
   Oc = new Set();
 try {
-  Oc = new Set(JSON.parse(localStorage.getItem(Dc) ?? `[]`));
+  const saved = JSON.parse(localStorage.getItem(Dc));
+  if (Array.isArray(saved)) Oc = new Set(saved.filter(Cc));
 } catch {}
 var kc = (e) => Oc.has(e),
   Ac = () => Oc.size;
 function jc(e) {
   if (Oc.has(e)) return !1;
+  // Keep completions made in other tabs.
+  try {
+    const saved = JSON.parse(localStorage.getItem(Dc));
+    if (Array.isArray(saved)) saved.filter(Cc).forEach((id) => Oc.add(id));
+  } catch {}
   Oc.add(e);
   try {
     localStorage.setItem(Dc, JSON.stringify([...Oc]));
@@ -11564,9 +11566,25 @@ var Mc = `algolab:recent`,
 try {
   let e = JSON.parse(localStorage.getItem(Mc) ?? `[]`);
   Array.isArray(e) &&
-    (Pc = e.filter(
-      (e) => e && typeof e.id == `string` && Number.isInteger(e.step),
-    ));
+    (Pc = e
+      .filter(
+        (e) =>
+          e &&
+          typeof e.id == `string` &&
+          Cc(e.id) &&
+          Number.isSafeInteger(e.step) &&
+          e.step >= 0,
+      )
+      .slice(0, Nc));
+} catch {}
+// Keep a position for every lesson even after it drops out of Recent.
+const positions = new Map(Pc.map(({ id, step }) => [id, step]));
+try {
+  for (const [id, step] of Object.entries(
+    JSON.parse(localStorage.getItem("algolab:positions")) ?? {},
+  ))
+    if (Cc(id) && Number.isSafeInteger(step) && step >= 0)
+      positions.set(id, step);
 } catch {}
 var Fc = () => Pc;
 function Ic(e, t) {
@@ -11574,21 +11592,20 @@ function Ic(e, t) {
   try {
     localStorage.setItem(Mc, JSON.stringify(Pc));
   } catch {}
+  positions.set(e, t);
+  try {
+    localStorage.setItem(
+      "algolab:positions",
+      JSON.stringify(Object.fromEntries(positions)),
+    );
+  } catch {}
 }
 var Lc = [
-    { label: `Learn`, icon: `book`, active: !0 },
-    { label: `Practice`, icon: `code`, soon: `Practice is coming soon.` },
-    {
-      label: `Cheatsheets`,
-      icon: `sheet`,
-      soon: `Cheatsheets are coming soon.`,
-    },
-    {
-      label: `Challenges`,
-      icon: `trophy`,
-      soon: `Challenges are coming soon.`,
-    },
-    { label: `Progress`, icon: `chart`, soon: `Progress is coming soon.` },
+    { label: "Learn", icon: "book", route: "learn" },
+    { label: "Practice", icon: "code", route: "practice" },
+    { label: "Cheatsheets", icon: "sheet", route: "cheatsheets" },
+    { label: "Challenges", icon: "trophy", route: "challenges" },
+    { label: "Progress", icon: "chart", route: "progress" },
   ],
   Rc = { handle: `@DilumSanjaya`, url: `https://x.com/DilumSanjaya` };
 function zc() {
@@ -11607,18 +11624,20 @@ var Bc = `
       <path d="m7 21 9 4.500 9-4.500" style="stroke:var(--brand-line)"/>
     </g>
   </svg>`;
+function learnLink() {
+  const recent = Fc()[0];
+  return recent ? `#/${recent.id}/${recent.step + 1}` : "#/big-o/1";
+}
+function navigation() {
+  return Lc.map(({ route, icon, label }) => {
+    const active = route === currentSection;
+    return `<a class="nav__item${active ? " is-active" : ""}" data-section="${route}"
+      href="${route === "learn" ? learnLink() : "#/" + route}"${active ? ' aria-current="page"' : ""}>
+      ${K(icon)}<span>${S(label)}</span></a>`;
+  }).join("");
+}
 function Vc() {
-  let e = Lc.map((e) =>
-      e.soon
-        ? `
-      <button class="nav__item" type="button" data-soon="${S(e.soon)}">
-        ${K(e.icon)}<span>${S(e.label)}</span>
-      </button>`
-        : `
-      <a class="nav__item${e.active ? ` is-active` : ``}" href="#"${e.active ? ` aria-current="page"` : ``}>
-        ${K(e.icon)}<span>${S(e.label)}</span>
-      </a>`,
-    ).join(``),
+  let e = navigation(),
     t = v(),
     n = document.documentElement.dataset.theme === `dark`;
   return `
@@ -11697,17 +11716,18 @@ function Jc(e) {
       .join(``),
     o = Ac();
   return `
+    <nav class="sidebar__nav" aria-label="${S("Sections")}">${navigation()}</nav>
     <header class="sidebar__head">
       ${K(`folder`, `sidebar__icon`)}
       <h2>${S(`Course`)}</h2>
       <span>${S(`{n} lessons`, { n })}</span>
     </header>
     <ul class="tree" role="tree" aria-label="${S(`Course`)}">${i}</ul>
-    <div class="progress-pill" role="status" aria-label="${S(`Progress: {done} of {total} lessons finished`, { done: o, total: n })}">
+    <a href="#/progress" class="progress-pill" aria-label="${S(`Progress: {done} of {total} lessons finished`, { done: o, total: n })}">
       <strong>${S(`Progress`)}</strong>
       <span class="meter"><span style="width:${(o / n) * 100}%"></span></span>
       <span class="progress-pill__count">${o} / ${n}</span>
-    </div>`;
+    </a>`;
 }
 function Yc(e) {
   e.addEventListener(`click`, (t) => {
@@ -11731,11 +11751,19 @@ function el(e) {
       document.documentElement.classList.toggle(`is-locked`, n));
     for (let t of e.querySelectorAll(`[data-menu]`))
       t.setAttribute(`aria-expanded`, String(n));
-    if (((t.inert = Xc.matches && !n), r)) {
+    // Keyboard focus stays inside the open course drawer.
+    for (const background of e.querySelectorAll(
+      ".topbar, .workspace > :not(.sidebar)",
+    ))
+      background.inert = n;
+    t.inert = Xc.matches && !n;
+    if (r) {
       if (n) {
-        let e =
-          t.querySelector(`.tree__lesson.is-active`) ??
-          t.querySelector(`.tree__row`);
+        const section = t.querySelector(".sidebar__nav .is-active");
+        const e = section?.offsetWidth
+          ? section
+          : (t.querySelector(".tree__lesson.is-active") ??
+            t.querySelector(".tree__row"));
         (e?.scrollIntoView({ block: `center` }),
           e?.focus({ preventScroll: !0 }));
       } else i && e.querySelector(`[data-menu]`)?.focus();
@@ -11744,7 +11772,7 @@ function el(e) {
   (e.addEventListener(`click`, (e) => {
     e.target.closest(`[data-menu]`)
       ? r(!Qc(), { focus: !0 })
-      : e.target.closest(`[data-menu-close], a.tree__lesson`) && r(!1);
+      : e.target.closest(`[data-menu-close], .sidebar a`) && r(!1);
   }),
     ($c = r),
     r(!1),
@@ -11877,16 +11905,16 @@ function ml(e, t, n) {
     d = c.offsetLeft,
     f = l.offsetLeft + l.offsetWidth - i,
     p = null;
-  (u(s)
-    ? u(l)
-      ? u(c) || (p = f)
-      : (p = d)
-    : (p = s.offsetLeft < r.scrollLeft ? f : d),
-    p !== null &&
-      r.scrollTo({
-        left: Math.min(a, Math.max(0, p)),
-        behavior: n || dl() ? `instant` : `smooth`,
-      }));
+  // Center the active step if its neighbors cannot both fit in the rail.
+  if (f > d) p = s.offsetLeft + (s.offsetWidth - i) / 2;
+  else if (!u(s)) p = s.offsetLeft < r.scrollLeft ? f : d;
+  else if (!u(l)) p = d;
+  else if (!u(c)) p = f;
+  if (p !== null)
+    r.scrollTo({
+      left: Math.min(a, Math.max(0, p)),
+      behavior: n || dl() ? `instant` : `smooth`,
+    });
 }
 function hl(e) {
   let t = e.querySelector(`.steps__rail`);
@@ -12250,7 +12278,9 @@ function Ul(e) {
 }
 var Wl = () => Nl !== null && !Nl.hidden;
 function Gl() {
+  const finder = Nl;
   ((El ??= Ec().then((e) => {
+    if (finder !== Nl) return;
     ((wl = e),
       (Tl = Dl()),
       (Nl.querySelector(`.finder__count`).textContent = S(
@@ -12266,6 +12296,7 @@ function Gl() {
         Wl() && Bl(Pl.value);
       },
       () => {
+        if (finder !== Nl) return;
         ((El = null),
           Wl() &&
             (Fl.innerHTML = `<li class="finder__empty" role="presentation"><b>${S(`The lessons could not be fetched.`)}</b><span>${S(`Check your connection, then open search again.`)}</span></li>`));
@@ -12273,6 +12304,8 @@ function Gl() {
     ));
 }
 function Kl() {
+  if (du()) gu();
+  if (Qc()) $c(false, { focus: true });
   Wl() ||
     (Nl || zl(),
     (Rl = document.activeElement),
@@ -12381,12 +12414,6 @@ function su(e) {
     clearTimeout(ou),
     (ou = setTimeout(() => iu.classList.remove(`is-on`, `is-nudged`), ru)));
 }
-function cu() {
-  document.addEventListener(`click`, (e) => {
-    let t = e.target.closest(`[data-soon]`);
-    t && su(t.dataset.soon);
-  });
-}
 var lu = null,
   uu = null,
   du = () => lu !== null && !lu.hidden,
@@ -12448,23 +12475,32 @@ function gu({ restoreFocus: e = !0 } = {}) {
     uu?.setAttribute(`aria-expanded`, `false`),
     e && uu?.isConnected && uu.focus());
 }
+let languageRequest = 0;
 async function _u(e) {
-  let t = f.find((t) => t.code === e);
-  if (!t.ready) su(S(`{language} is coming soon.`, { language: t.native }));
-  else if ((gu({ restoreFocus: !1 }), e !== _())) {
-    try {
-      await L(e);
-    } catch {
+  const request = ++languageRequest;
+  gu();
+  if (e === _() || !N.has(e)) return;
+  // Do not discard a usable scene until its translated content is ready.
+  try {
+    const batches =
+      currentSection === "learn" ? [vc[yc[$.lesson?.id ?? xu]]] : vc;
+    await Promise.all([
+      te("ui", e),
+      ...batches.map((batch) => te(batch.name, e)),
+    ]);
+  } catch {
+    if (request === languageRequest)
       su(
         S(
-          `That language could not be fetched. Check your connection and try again.`,
+          "That language could not be fetched. Check your connection and try again.",
         ),
       );
-      return;
-    }
-    (window.dispatchEvent(new Event(`algolab:language`)),
-      document.querySelector(`[data-lang-menu]`)?.focus());
+    return;
   }
+  if (request !== languageRequest) return;
+  await L(e);
+  window.dispatchEvent(new Event("algolab:language"));
+  document.querySelector("[data-lang-menu]")?.focus();
 }
 function vu(e) {
   let t = e.target.closest(`[data-code]`);
@@ -12473,7 +12509,12 @@ function vu(e) {
 function yu(e) {
   let t = fu(),
     n = t.indexOf(document.activeElement),
-    r = Math.ceil(t.length / 2),
+    columns =
+      getComputedStyle(lu.querySelector(".langs__list")).gridAutoFlow ===
+      "column",
+    r =
+      (columns ? Math.ceil(t.length / 2) : 1) *
+      (document.documentElement.dir === "rtl" ? -1 : 1),
     i = {
       ArrowDown: 1,
       ArrowUp: -1,
@@ -12505,6 +12546,8 @@ function bu() {
   }),
     window.addEventListener(`resize`, () => du() && mu()));
 }
+let currentSection = "learn";
+let cleanStudy;
 var xu = `big-o`,
   Su = document.querySelector(`#app`),
   Cu = {};
@@ -12522,6 +12565,7 @@ function wu() {
         <section class="panel steps" data-slot="steps"></section>
       </main>
       <aside class="rail" data-slot="rail"></aside>
+      <main class="study" data-slot="study" hidden></main>
     </div>
     <div class="scrim" data-menu-close></div>
   </div>`),
@@ -12540,7 +12584,11 @@ var $ = { lesson: null, index: 0, scene: null, cards: [] },
     go: Du,
     next: () => Du($.index + 1),
     back: () => Du($.index - 1),
-    open: ku,
+    open(id) {
+      // Following Next lesson should preserve the previous lesson in browser history.
+      if ($.lesson && jc($.lesson.id)) Eu();
+      location.hash = "#/" + id + "/1";
+    },
     nextLesson() {
       let e = r.indexOf($.lesson.id),
         t = r[(e + 1) % r.length];
@@ -12556,7 +12604,7 @@ function Eu() {
 }
 function Du(e, { intro: t = !1 } = {}) {
   let { lesson: n, scene: r } = $;
-  if (!(e < 0 || e >= n.steps.length)) {
+  if (n && r && !(e < 0 || e >= n.steps.length)) {
     (($.index = e),
       r.show(n.steps[e].state, { intro: t }),
       pl(Cu.steps, e, { instant: t }));
@@ -12564,6 +12612,8 @@ function Du(e, { intro: t = !1 } = {}) {
     (!t && e === n.steps.length - 1 && jc(n.id) && Eu(),
       history.replaceState(null, ``, `#/${n.id}/${e + 1}`),
       Ic(n.id, e));
+    for (const link of Su.querySelectorAll('[data-section="learn"]'))
+      link.hash = learnLink();
   }
 }
 var Ou = 0;
@@ -12582,13 +12632,22 @@ async function ku(e, t = 0) {
     ),
       $.lesson &&
         history.replaceState(null, ``, `#/${$.lesson.id}/${$.index + 1}`));
+    if (currentSection !== "learn") {
+      history.replaceState(null, "", "#/" + currentSection);
+    } else if (!$.lesson) {
+      if (e !== xu) return ku(xu);
+      if (_() !== "en") {
+        await L("en", { remember: false });
+        return Pu();
+      }
+    }
     return;
   }
   if (n !== Ou) return;
   let a = Cu.rail.contains(document.activeElement);
-  for (let e of $.cards) e.destroy?.();
-  ($.scene?.destroy(),
-    ($.lesson = r),
+  clearView();
+  setSection("learn");
+  (($.lesson = r),
     ($.index = -1),
     x(r.id),
     ($.scene = r.createScene(Cu.stage)),
@@ -12619,13 +12678,78 @@ function ju() {
       { timeout: 4e3 },
     ));
 }
+function clearView() {
+  cleanStudy?.();
+  cleanStudy = undefined;
+  Cu.study.replaceChildren();
+  for (const card of $.cards) card.destroy?.();
+  $.scene?.destroy();
+  $.lesson = $.scene = null;
+  $.cards = [];
+  x(null);
+  Cu.head.replaceChildren();
+  Cu.steps.replaceChildren();
+  Cu.stage.replaceChildren();
+  Cu.rail.replaceChildren();
+}
+function setSection(section) {
+  currentSection = section;
+  const studying = section !== "learn";
+  Su.querySelector(".app").classList.toggle("is-studying", studying);
+  Cu.study.hidden = !studying;
+  Su.querySelector(".topbar .nav").innerHTML = navigation();
+}
+async function showStudy(item) {
+  const request = ++Ou;
+  clearView();
+  setSection(item.route);
+  Cu.sidebar.innerHTML = Jc(null);
+  qc(Cu.sidebar);
+  document.title = S(item.label) + " · Algo Lab";
+  Cu.study.innerHTML = `<div class="study__inner">
+    <header class="study__head"><h1>${K(item.icon)}${S(item.label)}</h1>
+      <a class="btn study__resume" href="${learnLink()}">${K("book")}${S("Learn")}</a>
+    </header>
+    <div data-study-content><p role="status">${S("Fetching the lessons…")}</p></div>
+  </div>`;
+  Cu.study.scrollTop = 0;
+  window.scrollTo(0, 0);
+  const root = Cu.study.querySelector("[data-study-content]");
+  try {
+    const [{ renderStudy }, lessons] = await Promise.all([
+      import("./study.js"),
+      Ec(),
+    ]);
+    if (request !== Ou) return;
+    root.replaceChildren();
+    cleanStudy = renderStudy(root, {
+      section: item.route,
+      chapters: t.chapters,
+      lessons,
+      translate: S,
+      icon: K,
+      isDone: kc,
+      recent: Fc(),
+      lang: _(),
+      setLesson: x,
+      positions,
+    });
+  } catch (error) {
+    if (request !== Ou) return;
+    console.error(error);
+    root.innerHTML = `<p role="alert">${S("The lessons could not be fetched.")}</p>
+      <button class="btn" type="button">${S("Learn")}</button>`;
+    root.querySelector("button").onclick = () => {
+      location.hash = learnLink();
+    };
+  }
+}
 function Mu() {
-  let [, e, t] = location.hash.split(`/`),
-    n = Number.parseInt(t, 10) - 1;
-  ($.lesson === null ||
-    $.lesson.id !== e ||
-    (!Number.isNaN(n) && n !== $.index)) &&
-    ku(e, Number.isNaN(n) ? 0 : n);
+  const [, id, step] = location.hash.split("/");
+  const item = Lc.find((entry) => entry.route === id && id !== "learn");
+  if (item) return showStudy(item);
+  const index = /^\d+$/.test(step) ? Number(step) - 1 : 0;
+  return ku(id, Math.max(0, index));
 }
 function Nu() {
   (Yc(Cu.sidebar),
@@ -12637,15 +12761,12 @@ function Nu() {
     }));
 }
 async function Pu() {
-  let { lesson: e, index: t } = $;
-  (($.lesson = null),
-    $.scene?.destroy(),
-    ($.scene = null),
-    Jl(),
-    wu(),
-    Nu(),
-    (Au = !1),
-    await ku(e?.id ?? xu, Math.max(0, t)));
+  clearView();
+  Jl();
+  wu();
+  Nu();
+  Au = false;
+  await Mu();
 }
 async function Fu() {
   (await ie(),
@@ -12653,10 +12774,14 @@ async function Fu() {
     Nu(),
     Yl(),
     nu(),
-    cu(),
     bu(),
     document.addEventListener(`keydown`, (e) => {
-      e.metaKey ||
+      e.defaultPrevented ||
+        !$.lesson ||
+        Qc() ||
+        du() ||
+        Wl() ||
+        e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
         e.target.closest(`input, textarea, select`) ||
@@ -12664,7 +12789,11 @@ async function Fu() {
           ? Tu.next()
           : e.key === `ArrowLeft` && Tu.back());
     }),
-    window.addEventListener(`hashchange`, Mu),
+    window.addEventListener("hashchange", () => {
+      ql({ restoreFocus: false });
+      gu({ restoreFocus: false });
+      Mu();
+    }),
     window.addEventListener(`algolab:language`, Pu),
     Mu());
 }

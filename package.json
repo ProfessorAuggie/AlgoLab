@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "node server.mjs",
-    "start": "node server.mjs"
-  }
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "npm run build && python -B tests/run.py"
+  },
+  "type": "module"
 }

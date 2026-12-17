@@ -1,25 +1,50 @@
 # Algo Lab
 
+Explore 86 data structures and algorithms lessons in 14 chapters. Work through 529 illustrated steps with the arrow keys or the on-screen controls. Use Ctrl+K or ⌘K to search by lesson, algorithm, or concept. On mobile, open the menu for the chapter list and study tools.
+
 ## Open in Antigravity
 
-1. Extract the ZIP. Choose **File → Open Folder** in Antigravity and select the folder containing this README, `package.json` and `index.html`.
-2. Open **Terminal → New Terminal** and run `npm run dev`. This requires Node.js with npm. No package installation is needed.
-3. Open the link printed in the terminal. The default is http://127.0.0.1:5173/#/big-o/1. If the port is busy, the server picks an available one.
+1. Open the folder containing `index.html` and `package.json` with **File → Open Folder**.
+2. Open **Terminal → New Terminal** and run `npm run dev` with Node.js 18 or newer. The app has no npm dependencies.
+3. Follow the link printed in the terminal. The default is http://127.0.0.1:5173/#/big-o/1. If that port is busy, the server chooses an available one.
 
-Save your edits, then refresh the browser. Press Ctrl+C in the terminal to stop the server.
+Refresh after saving changes. Press Ctrl+C in the terminal to stop the server. You can also serve the folder with `python3 -m http.server 5173 --bind 127.0.0.1` or `py -m http.server 5173 --bind 127.0.0.1` on Windows.
 
-If you have Python instead of Node.js, run `python3 -m http.server 5173 --bind 127.0.0.1` or, on Windows, `py -m http.server 5173 --bind 127.0.0.1` and open the default link above.
+## Study tools
+
+| Section | What you can do |
+| --- | --- |
+| **Learn** `#/big-o/1` | Follow a diagram, jump to a step, and compare pseudocode with the current state. |
+| **Practice** `#/practice` | Identify a lesson from its diagram and example. Choose one chapter or mix all chapters. |
+| **Cheatsheets** `#/cheatsheets` | Filter all 86 summaries, expand pseudocode where available, and print the filtered selection. |
+| **Challenges** `#/challenges` | Predict the next step, see the answer play out, and retry the round. |
+| **Progress** `#/progress` | Check completions and quiz scores, filter by status, and resume unfinished lessons. |
+
+Scores, theme, language, and lesson positions are stored in this browser for this site. If the browser blocks storage, the app can still run, but progress may be lost on refresh. There is no account or cross-device sync.
+
+## Build and test
+
+Run `npm run build` and serve the generated `dist/` directory from any static host. Paths are relative, so the same files work under a subdirectory. Optionally set `SITE_URL` to the full public address, including any path prefix, for absolute social image and canonical links. Vercel builds can use `VERCEL_PROJECT_PRODUCTION_URL` automatically.
+
+For browser tests, install Python 3 and Playwright in a development environment. With Chromium or Chrome already available on the system path, the browser download can be skipped.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+npm test
+```
+
+The suite builds the app and serves it under a path prefix. It exercises every lesson and step in Chromium, checks all 21 languages on an early and a late lesson, simulates failed and delayed translations, and covers mobile navigation, search, saved positions, quiz scoring, and print controls. The tests use a fresh browser profile and reduced motion.
 
 ## Where to edit
 
-- `index.html` sets the startup theme and sharing metadata.
-- `assets/index-*.css` contains styles and font declarations.
-- `assets/index-*.js` contains the interface and initial lessons.
-- `assets/later-*.js` contains additional lessons.
-- `assets/i18n-*.js` contains translations.
-
-Use global search with text from a lesson to find it. Keep asset filenames intact because modules import each other by name. Serve this folder as the site root because asset paths begin with a slash.
+- `assets/index-*.js` contains the main interface, navigation and early lessons. Search for a lesson title to find its data.
+- `assets/later-*.js` supplies the remaining chapters on demand.
+- `assets/index-*.css` contains the base styles, diagrams and local font declarations.
+- `assets/study.js` and `assets/study.css` contain the progress dashboard and printable cheatsheets.
+- `assets/exercises.js` and `assets/exercises.css` contain the quizzes and score storage.
+- `assets/i18n-*.js` and `assets/study-strings.js` supply translations.
 
 ## Attribution
 
-This project packages the formatted public browser build of [Algo Lab](https://byte-sized-algorithms.vercel.app/) by @DilumSanjaya. The original development source tree is unavailable here, and JavaScript identifiers remain shortened. The local server and npm scripts were added for this folder. The canonical and social links still point to the reference site. Check permissions before redistribution.
+The course and original interface come from the public browser build of [Algo Lab by @DilumSanjaya](https://byte-sized-algorithms.vercel.app/). The bundled modules retain shortened identifiers. This version adds working study tools, mobile and navigation fixes, a development server, a static build, and browser tests. Original credits are retained. Check redistribution rights before publishing elsewhere.

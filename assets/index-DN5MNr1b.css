@@ -3,7 +3,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-cyrillic-ext-CfYZpDVp.woff2) format("woff2-variations");
+  src: url(./inter-cyrillic-ext-CfYZpDVp.woff2) format("woff2-variations");
   unicode-range:
     U+460-52F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
 }
@@ -12,7 +12,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-cyrillic-BFQXbQ-f.woff2) format("woff2-variations");
+  src: url(./inter-cyrillic-BFQXbQ-f.woff2) format("woff2-variations");
   unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
 }
 @font-face {
@@ -20,7 +20,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-greek-BM0NlUE_.woff2) format("woff2-variations");
+  src: url(./inter-greek-BM0NlUE_.woff2) format("woff2-variations");
   unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF;
 }
 @font-face {
@@ -28,7 +28,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-vietnamese-Ci9T9ieq.woff2) format("woff2-variations");
+  src: url(./inter-vietnamese-Ci9T9ieq.woff2) format("woff2-variations");
   unicode-range:
     U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301,
     U+303-304, U+308-309, U+323, U+329, U+1EA0-1EF9, U+20AB;
@@ -48,7 +48,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/assets/jetbrains-mono-cyrillic-D73BlboJ.woff2)
+  src: url(./jetbrains-mono-cyrillic-D73BlboJ.woff2)
     format("woff2-variations");
   unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
 }
@@ -57,7 +57,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/assets/jetbrains-mono-greek-Bw9x6K1M.woff2)
+  src: url(./jetbrains-mono-greek-Bw9x6K1M.woff2)
     format("woff2-variations");
   unicode-range: U+370-377, U+37A-37F, U+384-38A, U+38C, U+38E-3A1, U+3A3-3FF;
 }
@@ -66,7 +66,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/assets/jetbrains-mono-vietnamese-Bt-aOZkq.woff2)
+  src: url(./jetbrains-mono-vietnamese-Bt-aOZkq.woff2)
     format("woff2-variations");
   unicode-range:
     U+102-103, U+110-111, U+128-129, U+168-169, U+1A0-1A1, U+1AF-1B0, U+300-301,
@@ -77,7 +77,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-latin-BwkfbSeq.woff2) format("woff2-variations");
+  src: url(./inter-latin-BwkfbSeq.woff2) format("woff2-variations");
   unicode-range:
     U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -87,7 +87,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(/assets/inter-latin-ext-DpK-iCPk.woff2) format("woff2-variations");
+  src: url(./inter-latin-ext-DpK-iCPk.woff2) format("woff2-variations");
   unicode-range:
     U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329,
     U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
@@ -98,7 +98,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/assets/jetbrains-mono-latin-B9CIFXIH.woff2)
+  src: url(./jetbrains-mono-latin-B9CIFXIH.woff2)
     format("woff2-variations");
   unicode-range:
     U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329,
@@ -109,7 +109,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 800;
-  src: url(/assets/jetbrains-mono-latin-ext-DBQx-q_a.woff2)
+  src: url(./jetbrains-mono-latin-ext-DBQx-q_a.woff2)
     format("woff2-variations");
   unicode-range:
     U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329,
@@ -391,7 +391,8 @@ mark {
   padding: 0.05em 0.28em 0.1em;
 }
 .nav {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   gap: clamp(2px, 0.5vw, 12px);
   margin-inline-start: clamp(28px, 22vw - 225px, 200px);
@@ -412,6 +413,14 @@ mark {
 .nav__item .icon {
   font-size: 19px;
 }
+.nav .nav__item {
+  min-width: 0;
+}
+.nav .nav__item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .nav__item:hover {
   background: var(--hover);
 }
@@ -423,11 +432,10 @@ mark {
   padding: 0 19px 0 18px;
 }
 .topbar__tools {
-  flex: 1;
+  flex: 1 0 min-content;
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
-  min-width: 0;
   margin-inline-start: 24px;
   display: flex;
 }
@@ -435,6 +443,7 @@ mark {
   border: 1px solid var(--line-strong);
   border-radius: var(--r-ctl);
   background: var(--paper-raised);
+  width: 0;
   min-width: 150px;
   height: 40px;
   box-shadow: var(--shadow-ctl);
@@ -548,6 +557,9 @@ kbd {
   background: var(--coral-300);
 }
 @media (width<=1480px) {
+  .search {
+    min-width: 105px;
+  }
   .search kbd {
     display: none;
   }
@@ -817,14 +829,17 @@ a.tree__lesson {
 }
 .lesson__head {
   flex: none;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: 8px 24px;
   padding: 13px 6px 0 8px;
   display: flex;
 }
 .lesson__head h1 {
   letter-spacing: -0.03em;
+  flex: 1 1 min-content;
+  overflow-wrap: break-word;
   min-width: 0;
   font-size: 38px;
   font-weight: 800;
@@ -837,6 +852,7 @@ a.tree__lesson {
 }
 .trail {
   flex: none;
+  max-width: 100%;
   align-items: center;
   gap: 13px;
   display: flex;
@@ -1689,6 +1705,7 @@ a.tree__lesson {
 }
 .step-card {
   flex: none;
+  overflow-wrap: anywhere;
   padding: 15px 18px 16px 19px;
 }
 .step-card__pages {
@@ -2962,7 +2979,7 @@ html.is-locked {
   .app {
     min-width: 0;
     height: 100dvh;
-    min-height: 0;
+    min-height: 640px;
   }
   .topbar {
     padding: 0 12px;
@@ -2975,12 +2992,12 @@ html.is-locked {
     gap: 2px;
     margin-inline-start: 22px;
   }
-  .nav__item:not(.is-active) {
+  .nav .nav__item:not(.is-active) {
     justify-content: center;
     width: 42px;
     padding: 0;
   }
-  .nav__item:not(.is-active) span {
+  .nav .nav__item:not(.is-active) span {
     clip-path: inset(50%);
     white-space: nowrap;
     width: 1px;
@@ -2996,7 +3013,7 @@ html.is-locked {
     padding: 12px;
   }
   .system-view__stage {
-    min-height: 220px;
+    min-height: 0;
   }
   .sidebar {
     top: 0;
@@ -3048,6 +3065,7 @@ html.is-locked {
   }
   .app {
     height: auto;
+    min-height: 0;
     display: block;
   }
   .nav {
@@ -3083,9 +3101,6 @@ html.is-locked {
     order: 2;
     position: sticky;
     top: 8px;
-  }
-  .system-view__stage {
-    min-height: 0;
   }
   .rail > * {
     order: 5;
@@ -3166,14 +3181,21 @@ html.is-locked {
   }
   .lesson__head h1 {
     font-size: 27px;
+    flex: none;
+    max-width: 100%;
   }
   .trail__text {
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     display: flex;
   }
   .trail .stairs {
     display: none;
+  }
+  .trail__chapter {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .system-view {
     border-left: 0;
@@ -3225,11 +3247,34 @@ html.is-locked {
     display: none;
   }
 }
+/* Leave room for sticky controls when tabbing through the lesson. */
+@media (width<=899.98px) and (height>520px) {
+  html:has(.app:not(.is-studying)) {
+    scroll-padding-top: calc(clamp(260px, 48dvh, 540px) + 16px);
+  }
+}
+@media (width<=639.98px) {
+  html:has(.app:not(.is-studying)) {
+    scroll-padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  @media (height>520px) {
+    html:has(.app:not(.is-studying)) {
+      scroll-padding-top: calc(clamp(230px, 44dvh, 400px) + 8px);
+    }
+  }
+}
 @media (width<=899.98px) and (height<=520px) {
   .system-view {
     height: 78dvh;
     box-shadow: none;
     position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .app.is-menu-open .sidebar,
+  .scrim {
+    transition: none;
   }
 }
 [dir="rtl"] .system-view,
