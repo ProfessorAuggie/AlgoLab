@@ -6,7 +6,7 @@ const memory = new Map();
 export function readScores(section) {
   const scores = {};
   try {
-    const saved = JSON.parse(localStorage.getItem(`algolab:${section}`));
+    const saved = JSON.parse(localStorage.getItem(`dsalgolab:${section}`));
     for (const [key, score] of Object.entries(saved ?? {})) {
       if (
         /^(all|[a-z0-9-]+)$/.test(key) &&
@@ -36,7 +36,7 @@ function record(section, key, score, total) {
     rounds: (previous?.rounds ?? 0) + 1,
   };
   try {
-    localStorage.setItem(`algolab:${section}`, JSON.stringify(scores));
+    localStorage.setItem(`dsalgolab:${section}`, JSON.stringify(scores));
     memory.delete(section);
   } catch {
     memory.set(section, scores);

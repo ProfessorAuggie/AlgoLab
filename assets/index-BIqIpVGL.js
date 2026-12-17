@@ -891,7 +891,7 @@ var T = (e) =>
   M = (e, t) => `./${e}/${t}.json` in ee,
   N = new Set([`en`, ...f.map(({ code: e }) => e).filter((e) => M(e, `ui`))]);
 for (let e of f) e.ready = N.has(e.code);
-var P = `algolab:lang`,
+var P = `dsalgolab:lang`,
   F = {};
 function te(e, t = _()) {
   if (t === `en` || !M(t, e)) return Promise.resolve();
@@ -2218,7 +2218,6 @@ function K(e, t = ``) {
 function gt(e) {
   return ht[e];
 }
-var _t = `<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z"/></svg>`;
 function q(e) {
   let t = document.createElement(`section`);
   t.className = `card step-card`;
@@ -11539,7 +11538,7 @@ function Ec() {
     Object.fromEntries(Object.values(bc).map((e) => [e.id, C(e)])),
   );
 }
-var Dc = `algolab:done`,
+var Dc = `dsalgolab:done`,
   Oc = new Set();
 try {
   const saved = JSON.parse(localStorage.getItem(Dc));
@@ -11560,7 +11559,7 @@ function jc(e) {
   } catch {}
   return !0;
 }
-var Mc = `algolab:recent`,
+var Mc = `dsalgolab:recent`,
   Nc = 5,
   Pc = [];
 try {
@@ -11581,7 +11580,7 @@ try {
 const positions = new Map(Pc.map(({ id, step }) => [id, step]));
 try {
   for (const [id, step] of Object.entries(
-    JSON.parse(localStorage.getItem("algolab:positions")) ?? {},
+    JSON.parse(localStorage.getItem("dsalgolab:positions")) ?? {},
   ))
     if (Cc(id) && Number.isSafeInteger(step) && step >= 0)
       positions.set(id, step);
@@ -11595,7 +11594,7 @@ function Ic(e, t) {
   positions.set(e, t);
   try {
     localStorage.setItem(
-      "algolab:positions",
+      "dsalgolab:positions",
       JSON.stringify(Object.fromEntries(positions)),
     );
   } catch {}
@@ -11606,8 +11605,7 @@ var Lc = [
     { label: "Cheatsheets", icon: "sheet", route: "cheatsheets" },
     { label: "Challenges", icon: "trophy", route: "challenges" },
     { label: "Progress", icon: "chart", route: "progress" },
-  ],
-  Rc = { handle: `@DilumSanjaya`, url: `https://x.com/DilumSanjaya` };
+  ];
 function zc() {
   let e =
     navigator.userAgentData?.platform ||
@@ -11643,9 +11641,9 @@ function Vc() {
   return `
   <header class="topbar">
     <button class="tool-btn tool-btn--icon topbar__menu" type="button" data-menu aria-label="${S(`Course contents`)}" aria-expanded="false">${K(`menu`)}</button>
-    <a class="brand" href="#" aria-label="${S(`Algo Lab home`)}">
+    <a class="brand" href="#" aria-label="${S(`DSAlgo Lab home`)}">
       <span class="brand__mark">${Bc}</span>
-      <span class="brand__name">Algo <mark>Lab</mark></span>
+      <span class="brand__name">DSAlgo <mark>Lab</mark></span>
     </a>
     <nav class="nav" aria-label="${S(`Sections`)}">${e}</nav>
     <div class="topbar__tools">
@@ -11658,10 +11656,6 @@ function Vc() {
         ${K(`globe`)}<span>${t.badge}</span>${K(`chevronDown`, `tool-btn__caret`)}
       </button>
       <button class="tool-btn tool-btn--icon" type="button" data-theme-toggle aria-label="${S(n ? `Switch to the light theme` : `Switch to the dark theme`)}">${K(n ? `sun` : `moon`)}</button>
-      <a class="author" href="${Rc.url}" target="_blank" rel="noopener noreferrer" aria-label="${S(`Designed by {handle} on X`, { handle: Rc.handle })}">
-        <span class="author__mark">${_t}</span>
-        <span class="author__text"><small>${S(`designed by`)}</small><b><mark>${Rc.handle}</mark></b></span>
-      </a>
     </div>
   </header>`;
 }
@@ -12347,7 +12341,7 @@ function Yl() {
         (e.preventDefault(), Wl() ? ql() : Kl());
     }));
 }
-var Xl = `algolab:theme`,
+var Xl = `dsalgolab:theme`,
   Zl = matchMedia(`(prefers-color-scheme: dark)`);
 function Ql() {
   try {
@@ -12499,7 +12493,7 @@ async function _u(e) {
   }
   if (request !== languageRequest) return;
   await L(e);
-  window.dispatchEvent(new Event("algolab:language"));
+  window.dispatchEvent(new Event("dsalgolab:language"));
   document.querySelector("[data-lang-menu]")?.focus();
 }
 function vu(e) {
@@ -12661,7 +12655,7 @@ async function ku(e, t = 0) {
       e.offsetWidth,
       e.classList.add(`is-fresh`));
   (a && Cu.rail.querySelector(`.btn--primary:not(:disabled)`)?.focus(),
-    (document.title = `${S(i(r.id))} · Algo Lab`),
+    (document.title = `${S(i(r.id))} · DSAlgo Lab`),
     window.scrollTo(0, 0),
     ju());
 }
@@ -12705,7 +12699,7 @@ async function showStudy(item) {
   setSection(item.route);
   Cu.sidebar.innerHTML = Jc(null);
   qc(Cu.sidebar);
-  document.title = S(item.label) + " · Algo Lab";
+  document.title = S(item.label) + " · DSAlgo Lab";
   Cu.study.innerHTML = `<div class="study__inner">
     <header class="study__head"><h1>${K(item.icon)}${S(item.label)}</h1>
       <a class="btn study__resume" href="${learnLink()}">${K("book")}${S("Learn")}</a>
@@ -12794,7 +12788,7 @@ async function Fu() {
       gu({ restoreFocus: false });
       Mu();
     }),
-    window.addEventListener(`algolab:language`, Pu),
+    window.addEventListener(`dsalgolab:language`, Pu),
     Mu());
 }
 Fu();

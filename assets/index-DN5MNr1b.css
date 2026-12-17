@@ -517,55 +517,11 @@ kbd {
   width: 40px;
   padding: 0;
 }
-.author {
-  flex: none;
-  align-items: center;
-  gap: 9px;
-  margin-inline-start: 6px;
-  display: flex;
-}
-.author__mark {
-  border-radius: var(--r-ctl);
-  background: var(--brand-tile);
-  width: 34px;
-  height: 34px;
-  color: var(--brand-line);
-  place-items: center;
-  font-size: 15px;
-  display: grid;
-  box-shadow: 0 2px 5px -2px #2b2c3073;
-}
-.author__text {
-  line-height: 1.2;
-  display: grid;
-}
-.author__text small {
-  letter-spacing: 0.01em;
-  color: var(--ink-2);
-  font-size: 10.5px;
-  font-weight: 500;
-}
-.author__text b {
-  letter-spacing: -0.01em;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-.author__text mark {
-  margin-left: -0.28em;
-}
-.author:hover .author__text mark {
-  background: var(--coral-300);
-}
 @media (width<=1480px) {
   .search {
     min-width: 105px;
   }
   .search kbd {
-    display: none;
-  }
-}
-@media (width<=1340px) {
-  .author__text {
     display: none;
   }
 }
@@ -1448,10 +1404,6 @@ a.tree__lesson {
 }
 .btn:disabled:hover {
   background: var(--paper);
-}
-.glyph {
-  width: 1em;
-  height: 1em;
 }
 .system-view {
   background: var(--stage);
@@ -3167,9 +3119,6 @@ html.is-locked {
   .search kbd {
     display: none;
   }
-  .author {
-    margin-inline-start: 0;
-  }
   .workspace {
     padding: 8px 10px calc(84px + env(safe-area-inset-bottom));
     gap: 10px;
@@ -3243,8 +3192,21 @@ html.is-locked {
   }
 }
 @media (width<=379.98px) {
+  .topbar {
+    padding-inline: 6px;
+  }
+  .topbar__menu {
+    margin-inline-end: 6px;
+  }
+  .brand {
+    gap: 6px;
+  }
   .brand__name {
-    display: none;
+    font-size: clamp(14px, 9vw - 15px, 19px);
+  }
+  .topbar__tools {
+    gap: 4px;
+    margin-inline-start: 6px;
   }
 }
 /* Leave room for sticky controls when tabbing through the lesson. */

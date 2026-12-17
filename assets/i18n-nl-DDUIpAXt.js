@@ -1198,8 +1198,6 @@ var te = ee({
     "Search topics and algorithms": `Zoek onderwerpen en algoritmen`,
     "Search topics, algorithms...": `Zoek onderwerpen, algoritmen...`,
     "Language: {name}": `Taal: {name}`,
-    "Designed by {handle} on X": `Ontworpen door {handle} op X`,
-    "designed by": `ontworpen door`,
     "Switch to the light theme": `Overschakelen naar het lichte thema`,
     "Switch to the dark theme": `Overschakelen naar het donkere thema`,
     "What it costs": `Wat het kost`,

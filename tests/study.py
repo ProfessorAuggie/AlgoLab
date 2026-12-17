@@ -7,7 +7,31 @@ import sys
 from browser import run
 
 
+def check_migration(browser, url):
+    page = browser.new_page(locale="en-US", color_scheme="light")
+    page.add_init_script("""
+        localStorage.setItem('algolab:done', '["big-o"]');
+        localStorage.setItem('algolab:positions', '{"memory":2}');
+        localStorage.setItem('algolab:practice', '{"all":{"rounds":2,"best":4,"total":5}}');
+        localStorage.setItem('algolab:theme', 'light');
+        localStorage.setItem('dsalgolab:theme', 'dark');
+    """)
+    page.goto(url + '#/progress')
+    page.wait_for_selector('.study__row')
+    assert page.title() == 'Progress · DSAlgo Lab'
+    assert page.locator('html').get_attribute('data-theme') == 'dark'
+    assert page.evaluate("localStorage.getItem('dsalgolab:theme')") == 'dark'
+    for key in ('done', 'positions', 'practice'):
+        assert page.evaluate("key => localStorage.getItem('dsalgolab:' + key)", key), key
+    assert page.locator('.study__row.is-done[href="#/big-o/1"]').is_visible()
+    assert page.locator('.study__row[href="#/memory/3"]').is_visible()
+    assert page.locator('.study__stat[href="#/practice"] b').inner_text() == '80%'
+    page.close()
+    print("Passed legacy progress migration and current theme preference.")
+
+
 def check_tools(browser, url):
+    check_migration(browser, url)
     page = browser.new_page(locale="en-US", viewport={"width": 1440, "height": 900},
                             reduced_motion="reduce")
     page.set_default_timeout(10000)

@@ -24,6 +24,10 @@ def lesson(page, lang, route):
     )
     direction = "rtl" if lang in ("ar", "he") else "ltr"
     assert page.locator("html").get_attribute("dir") == direction, lang
+    assert page.locator(".brand__name").inner_text() == "DSAlgo Lab", lang
+    assert "DSAlgo Lab" in page.locator(".brand").get_attribute("aria-label"), lang
+    heading = page.locator(".lesson h1").inner_text()
+    assert page.title() == f"{heading} · DSAlgo Lab", (lang, route, page.title())
     text = page.locator(".step-card__page.is-current .step-card__body").inner_text().strip()
     assert text, (lang, route)
     return text

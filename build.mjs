@@ -31,9 +31,9 @@ const base = siteBase();
 if (base) {
   base.search = base.hash = "";
   if (!base.pathname.endsWith("/")) base.pathname += "/";
-  const image = new URL("og.png", base).href;
+  const image = new URL("og.png?v=dsalgo-lab", base).href;
   html = html
-    .replaceAll('content="./og.png"', () => `content="${image}"`)
+    .replaceAll('content="./og.png?v=dsalgo-lab"', () => `content="${image}"`)
     .replace(
       "</head>",
       () => `  <link rel="canonical" href="${base.href}" />

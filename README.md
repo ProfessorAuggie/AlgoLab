@@ -1,6 +1,6 @@
-# Algo Lab
+# DSAlgo Lab
 
-[Open Algo Lab](https://dsalgolab.vercel.app/) · [Start the Big-O lesson](https://dsalgolab.vercel.app/#/big-o/1)
+[Open DSAlgo Lab](https://dsalgolab.vercel.app/) · [Start the Big-O lesson](https://dsalgolab.vercel.app/#/big-o/1)
 
 Explore 86 data structures and algorithms lessons in 14 chapters. Work through 529 illustrated steps with the arrow keys or the on-screen controls. Use Ctrl+K or ⌘K to search by lesson, algorithm, or concept. On mobile, open the menu for the chapter list and study tools.
 
@@ -46,7 +46,3 @@ The suite builds the app and serves it under a path prefix. It exercises every l
 - `assets/study.js` and `assets/study.css` contain the progress dashboard and printable cheatsheets.
 - `assets/exercises.js` and `assets/exercises.css` contain the quizzes and score storage.
 - `assets/i18n-*.js` and `assets/study-strings.js` supply translations.
-
-## Attribution
-
-The course and original interface come from the public browser build of [Algo Lab by @DilumSanjaya](https://byte-sized-algorithms.vercel.app/). The bundled modules retain shortened identifiers. This version adds working study tools, mobile and navigation fixes, a development server, a static build, and browser tests. Original credits are retained. Check redistribution rights before publishing elsewhere.
