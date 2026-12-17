@@ -12335,10 +12335,14 @@ function eu(e) {
       ));
 }
 function tu(e) {
-  let t = matchMedia(`(prefers-reduced-motion: reduce)`).matches;
-  !document.startViewTransition || t
-    ? eu(e)
-    : document.startViewTransition(() => eu(e));
+  if (!document.startViewTransition || matchMedia(`(prefers-reduced-motion: reduce)`).matches)
+    return eu(e);
+  const transition = document.startViewTransition(() => eu(e));
+  // A resize or another toggle can skip the animation. The theme update still runs.
+  transition.ready.catch((error) => {
+    if (!["AbortError", "InvalidStateError", "TimeoutError"].includes(error.name))
+      throw error;
+  });
 }
 function nu() {
   (eu(Ql() ?? (Zl.matches ? `dark` : `light`)),
