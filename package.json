@@ -1,5 +1,6 @@
 {
   "name": "dsalgo-lab",
+  "author": "Vaibhav Kushwaha",
   "private": true,
   "version": "1.0.0",
   "scripts": {

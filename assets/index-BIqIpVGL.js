@@ -11607,9 +11607,10 @@ function Vc() {
   return `
   <header class="topbar">
     <button class="tool-btn tool-btn--icon topbar__menu" type="button" data-menu aria-label="${S(`Course contents`)}" aria-expanded="false">${K(`menu`)}</button>
-    <a class="brand" href="#" aria-label="${S(`DSAlgo Lab home`)}">
+    <a class="brand" href="#" aria-label="${S(`DSAlgo Lab home`)}" aria-describedby="brand-byline">
       <span class="brand__mark">${Bc}</span>
       <span class="brand__name">DSAlgo <mark>Lab</mark></span>
+      <span class="brand__byline" id="brand-byline" lang="en" dir="ltr">By Vaibhav Kushwaha</span>
     </a>
     <nav class="nav" aria-label="${S(`Sections`)}">${e}</nav>
     <div class="topbar__tools">

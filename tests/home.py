@@ -9,6 +9,16 @@ from browser import run
 from languages import choose
 
 
+def check_byline(page):
+    byline = page.locator(".topbar .brand__byline")
+    expect(byline).to_be_visible()
+    expect(byline).to_have_text("By Vaibhav Kushwaha")
+    credit = byline.bounding_box()
+    tools = page.locator(".topbar__tools").bounding_box()
+    assert (credit["x"] + credit["width"] <= tools["x"] or
+            tools["x"] + tools["width"] <= credit["x"]), "Byline overlaps toolbar"
+
+
 def check_demo(page):
     step = page.locator("[data-demo-step]")
     expect(step).to_have_attribute("data-demo-step", "0")
@@ -60,6 +70,7 @@ def check_home(browser, url):
     start = page.locator(".home-start")
     page.goto(url)
     expect(home).to_be_visible()
+    check_byline(page)
     expect(home.locator("h1")).to_contain_text("Data structures")
     assert page.url == url
     expect(start).to_have_attribute("href", "#/big-o/1")
@@ -114,12 +125,14 @@ def check_home(browser, url):
     page.set_viewport_size({"width": 360, "height": 740})
     page.goto(url + "#/binary-search/3")
     page.wait_for_selector('.steps [aria-current="step"] [data-step="2"]')
+    check_byline(page)
     page.locator(".brand").click()
     expect(home).to_be_visible()
     expect(start).to_have_attribute("href", "#/binary-search/3")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     choose(page, "ar")
     page.wait_for_selector('html[lang="ar"][dir="rtl"] .home')
+    check_byline(page)
     expect(start).to_have_attribute("href", "#/binary-search/3")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.locator(".home-browse").click()
