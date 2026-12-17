@@ -1,5 +1,7 @@
 # Algo Lab
 
+[Open Algo Lab](https://dsalgolab.vercel.app/) · [Start the Big-O lesson](https://dsalgolab.vercel.app/#/big-o/1)
+
 Explore 86 data structures and algorithms lessons in 14 chapters. Work through 529 illustrated steps with the arrow keys or the on-screen controls. Use Ctrl+K or ⌘K to search by lesson, algorithm, or concept. On mobile, open the menu for the chapter list and study tools.
 
 ## Open in Antigravity
@@ -24,7 +26,7 @@ Scores, theme, language, and lesson positions are stored in this browser for thi
 
 ## Build and test
 
-Run `npm run build` and serve the generated `dist/` directory from any static host. Paths are relative, so the same files work under a subdirectory. Optionally set `SITE_URL` to the full public address, including any path prefix, for absolute social image and canonical links. Vercel builds can use `VERCEL_PROJECT_PRODUCTION_URL` automatically.
+Run `npm run build` and serve the generated `dist/` directory from any static host. Paths are relative, so the same files work under a subdirectory. Optionally set `SITE_URL` to the full public address, including any path prefix, for absolute social image and canonical links. The Vercel configuration runs `node build.mjs` and publishes `dist/`. It reads `VERCEL_PROJECT_PRODUCTION_URL` at build time. After a domain change, redeploy to refresh the sharing links.
 
 For browser tests, install Python 3 and Playwright in a development environment. With Chromium or Chrome already available on the system path, the browser download can be skipped.
 
