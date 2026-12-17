@@ -57,7 +57,7 @@ def walk_course(browser, origin):
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("requestfailed", lambda request: errors.append(f"{request.url} {request.failure}"))
     page.on("response", lambda resp: errors.append(f"{resp.status} {resp.url}") if resp.status >= 400 else None)
-    page.goto(origin)
+    page.goto(origin + "#/big-o/1")
     page.wait_for_selector('.tree__lesson.is-active', state='attached')
     routes = page.eval_on_selector_all('a.tree__lesson', 'links => links.map(a => a.hash)')
     assert len(routes) == len(set(routes)) == LESSONS, routes

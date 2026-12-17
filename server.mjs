@@ -34,6 +34,6 @@ server.on('error', (error) => {
   else throw error;
 });
 server.on('listening', () => {
-  console.log(`Open http://${host}:${server.address().port}/#/big-o/1`);
+  console.log(`Open http://${host}:${server.address().port}/`);
 });
 server.listen(5173, host);

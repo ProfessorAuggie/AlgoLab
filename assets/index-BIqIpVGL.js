@@ -1,3 +1,4 @@
+import { renderHome } from "./home.js";
 const __vite__mapDeps = (
   i,
   m = __vite__mapDeps,
@@ -11562,31 +11563,47 @@ function jc(e) {
 var Mc = `dsalgolab:recent`,
   Nc = 5,
   Pc = [];
-try {
-  let e = JSON.parse(localStorage.getItem(Mc) ?? `[]`);
-  Array.isArray(e) &&
-    (Pc = e
-      .filter(
-        (e) =>
-          e &&
-          typeof e.id == `string` &&
-          Cc(e.id) &&
-          Number.isSafeInteger(e.step) &&
-          e.step >= 0,
-      )
-      .slice(0, Nc));
-} catch {}
-// Keep a position for every lesson even after it drops out of Recent.
-const positions = new Map(Pc.map(({ id, step }) => [id, step]));
-try {
-  for (const [id, step] of Object.entries(
-    JSON.parse(localStorage.getItem("dsalgolab:positions")) ?? {},
-  ))
-    if (Cc(id) && Number.isSafeInteger(step) && step >= 0)
-      positions.set(id, step);
-} catch {}
+const positions = new Map();
+function loadLessonHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(Mc));
+    if (Array.isArray(saved)) {
+      Pc = saved.filter(
+        (e) => e && typeof e.id === "string" && Cc(e.id) &&
+          Number.isSafeInteger(e.step) && e.step >= 0,
+      ).slice(0, Nc);
+      for (const { id, step } of Pc) positions.set(id, step);
+    }
+  } catch {}
+  // Keep a position for every lesson even after it drops out of Recent.
+  try {
+    for (const [id, step] of Object.entries(
+      JSON.parse(localStorage.getItem("dsalgolab:positions")) ?? {},
+    ))
+      if (Cc(id) && Number.isSafeInteger(step) && step >= 0)
+        positions.set(id, step);
+  } catch {}
+}
+loadLessonHistory();
+// A lesson opened in another tab can change the next step on the homepage.
+window.addEventListener("storage", ({ key }) => {
+  if (key === Dc) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(Dc));
+      if (Array.isArray(saved)) saved.filter(Cc).forEach((id) => Oc.add(id));
+    } catch {}
+  } else if (key === Mc || key === "dsalgolab:positions") {
+    loadLessonHistory();
+  } else return;
+  if (currentSection === "home") {
+    for (const link of Su.querySelectorAll('[data-section="learn"]'))
+      link.hash = learnLink();
+    Cu.study.dispatchEvent(new Event("progresschange"));
+  }
+});
 var Fc = () => Pc;
 function Ic(e, t) {
+  loadLessonHistory();
   Pc = [{ id: e, step: t }, ...Pc.filter((t) => t.id !== e)].slice(0, Nc);
   try {
     localStorage.setItem(Mc, JSON.stringify(Pc));
@@ -12298,6 +12315,7 @@ function Gl() {
     ));
 }
 function Kl() {
+  Su.querySelector(".home-dialog[open]")?.close();
   if (du()) gu();
   if (Qc()) $c(false, { focus: true });
   Wl() ||
@@ -12477,6 +12495,7 @@ async function _u(e) {
   // Do not discard a usable scene until its translated content is ready.
   try {
     const batches =
+      currentSection === "home" ? [] :
       currentSection === "learn" ? [vc[yc[$.lesson?.id ?? xu]]] : vc;
     await Promise.all([
       te("ui", e),
@@ -12627,7 +12646,7 @@ async function ku(e, t = 0) {
       $.lesson &&
         history.replaceState(null, ``, `#/${$.lesson.id}/${$.index + 1}`));
     if (currentSection !== "learn") {
-      history.replaceState(null, "", "#/" + currentSection);
+      history.replaceState(null, "", currentSection === "home" ? location.pathname + location.search : "#/" + currentSection);
     } else if (!$.lesson) {
       if (e !== xu) return ku(xu);
       if (_() !== "en") {
@@ -12689,7 +12708,11 @@ function clearView() {
 function setSection(section) {
   currentSection = section;
   const studying = section !== "learn";
-  Su.querySelector(".app").classList.toggle("is-studying", studying);
+  const app = Su.querySelector(".app");
+  app.classList.toggle("is-studying", studying);
+  app.classList.toggle("is-home", section === "home");
+  if (section === "home") app.querySelector(".brand").setAttribute("aria-current", "page");
+  else app.querySelector(".brand").removeAttribute("aria-current");
   Cu.study.hidden = !studying;
   Su.querySelector(".topbar .nav").innerHTML = navigation();
 }
@@ -12738,8 +12761,28 @@ async function showStudy(item) {
     };
   }
 }
+function showHome() {
+  ++Ou;
+  clearView();
+  setSection("home");
+  Cu.sidebar.innerHTML = Jc(null);
+  qc(Cu.sidebar);
+  document.title = "DSAlgo Lab";
+  cleanStudy = renderHome(Cu.study, {
+    chapters: t.chapters,
+    icon: K,
+    translate: S,
+    language: _(),
+    isDone: kc,
+    getRecent: () => Fc()[0],
+    positions,
+    learnLink,
+  });
+  window.scrollTo(0, history.state?.homeScroll ?? 0);
+}
 function Mu() {
   const [, id, step] = location.hash.split("/");
+  if (!location.hash || location.hash === "#/" || id === "home") return showHome();
   const item = Lc.find((entry) => entry.route === id && id !== "learn");
   if (item) return showStudy(item);
   const index = /^\d+$/.test(step) ? Number(step) - 1 : 0;

@@ -8,7 +8,7 @@ Explore 86 data structures and algorithms lessons in 14 chapters. Work through 5
 
 1. Open the folder containing `index.html` and `package.json` with **File → Open Folder**.
 2. Open **Terminal → New Terminal** and run `npm run dev` with Node.js 18 or newer. The app has no npm dependencies.
-3. Follow the link printed in the terminal. The default is http://127.0.0.1:5173/#/big-o/1. If that port is busy, the server chooses an available one.
+3. Follow the link printed in the terminal. The default is http://127.0.0.1:5173/. If that port is busy, the server chooses an available one.
 
 Refresh after saving changes. Press Ctrl+C in the terminal to stop the server. You can also serve the folder with `python3 -m http.server 5173 --bind 127.0.0.1` or `py -m http.server 5173 --bind 127.0.0.1` on Windows.
 
@@ -16,6 +16,7 @@ Refresh after saving changes. Press Ctrl+C in the terminal to stop the server. Y
 
 | Section | What you can do |
 | --- | --- |
+| **Home** `/` | Play the sorting demo, browse chapters, or resume your last lesson. Click the DSAlgo Lab logo to return here. |
 | **Learn** `#/big-o/1` | Follow a diagram, jump to a step, and compare pseudocode with the current state. |
 | **Practice** `#/practice` | Identify a lesson from its diagram and example. Choose one chapter or mix all chapters. |
 | **Cheatsheets** `#/cheatsheets` | Filter all 86 summaries, expand pseudocode where available, and print the filtered selection. |
@@ -40,6 +41,7 @@ The suite builds the app and serves it under a path prefix. It exercises every l
 
 ## Where to edit
 
+- `assets/home*.js` and `assets/home.css` contain the homepage, sorting demo, chapter illustrations, and translated labels.
 - `assets/index-*.js` contains the main interface, navigation and early lessons. Search for a lesson title to find its data.
 - `assets/later-*.js` supplies the remaining chapters on demand.
 - `assets/index-*.css` contains the base styles, diagrams and local font declarations.

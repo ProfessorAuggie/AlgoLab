@@ -40,7 +40,7 @@ def check_tools(browser, url):
     page.on("requestfailed", lambda request: errors.append(request.url))
     page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-    page.goto(url)
+    page.goto(url + "#/big-o/1")
     page.wait_for_url(url + "#/big-o/1")
     page.click('[data-theme-toggle]')
     page.wait_for_selector('html[data-theme="dark"]')
