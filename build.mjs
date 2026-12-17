@@ -8,12 +8,27 @@ for (const file of ["assets", "apple-touch-icon.png", "og.png"]) {
 }
 
 let html = await readFile("index.html", "utf8");
-const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = process.env.SITE_URL || (domain && "https://" + domain);
-if (site) {
-  const base = new URL(site);
-  if (!["http:", "https:"].includes(base.protocol))
-    throw Error("Invalid SITE_URL");
+// Optional sharing metadata must not stop a static deployment.
+function siteBase() {
+  for (const value of [
+    process.env.SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+  ]) {
+    const site = value?.trim();
+    if (!site || site.startsWith("/")) continue;
+    try {
+      const base = new URL(site.includes("://") ? site : "https://" + site);
+      if (["http:", "https:"].includes(base.protocol) && !base.username && !base.password)
+        return base;
+    } catch {
+      // Fall back to the deployment's own domain or relative image URLs.
+    }
+  }
+}
+
+const base = siteBase();
+if (base) {
   base.search = base.hash = "";
   if (!base.pathname.endsWith("/")) base.pathname += "/";
   const image = new URL("og.png", base).href;
