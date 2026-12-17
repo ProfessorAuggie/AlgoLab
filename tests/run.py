@@ -3,7 +3,9 @@ from browser import run
 from home import check_home
 from languages import check_languages, check_recovery
 from lessons import walk_course
+from progress import check_progress
 from study import check_tools
 
 if __name__ == "__main__":
-    run(check_home, walk_course, check_languages, check_recovery, check_tools, prefix="dist/")
+    run(check_home, walk_course, check_languages, check_recovery, check_tools,
+        check_progress, prefix="dist/")

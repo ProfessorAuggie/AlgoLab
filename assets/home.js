@@ -78,6 +78,18 @@ export function renderHome(container, options) {
 
   const dialog = root.querySelector("dialog");
   function updateProgress() {
+    if (dialog.open) {
+      const list = dialog.querySelector("ol");
+      const top = list.scrollTop;
+      const active = [...dialog.querySelectorAll("button,a")].indexOf(
+        document.activeElement,
+      );
+      openChapter(Number(dialog.dataset.chapter));
+      dialog.querySelector("ol").scrollTop = top;
+      dialog
+        .querySelectorAll("button,a")
+        [active]?.focus({ preventScroll: true });
+    }
     const recent = getRecent();
     const start = root.querySelector(".home-start");
     const link = root.querySelector(".home-recent");
@@ -99,8 +111,8 @@ export function renderHome(container, options) {
         : count(lessons.length);
       card.querySelector(".home-meter").style.width =
         (100 * completed) / lessons.length + "%";
-      if (completed === lessons.length)
-        card.querySelector(".home-go").innerHTML = icon("check");
+      card.querySelector(".home-go").innerHTML =
+        completed === lessons.length ? icon("check") : symbol("arrow");
     });
   }
   updateProgress();
@@ -108,6 +120,7 @@ export function renderHome(container, options) {
 
   function openChapter(i) {
     const { title, lessons } = chapters[i];
+    dialog.dataset.chapter = i;
     dialog.innerHTML = `
       <header>
         ${chapterArt(i)}

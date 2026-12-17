@@ -19,6 +19,20 @@ const labels = {
     "All lessons": "Todas las lecciones",
     Print: "Imprimir",
     "Filter lessons": "Filtrar lecciones",
+    "Reset progress": "Restablecer progreso",
+    "Reset all progress?": "¿Restablecer todo el progreso?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Se borrarán de este navegador el registro de lecciones terminadas, los pasos guardados, la actividad y las puntuaciones de los cuestionarios. Se conservarán los ajustes de idioma y apariencia. Esta acción no se puede deshacer.",
+    Cancel: "Cancelar",
+    "Progress reset.": "Progreso restablecido.",
+    "Course progress": "Progreso del curso",
+    "By chapter": "Por capítulo",
+    "Last 7 days": "Últimos 7 días",
+    "Lessons completed": "Lecciones terminadas",
+    "Daily totals start when you complete your next lesson.":
+      "El recuento diario comenzará cuando termines la próxima lección.",
+    "Reset failed. Check your browser storage and try again.":
+      "No se pudo restablecer el progreso. Revisa el almacenamiento del navegador y vuelve a intentarlo.",
   },
   pt: {
     "Which lesson is this from?": "De qual lição é este trecho?",
@@ -40,6 +54,20 @@ const labels = {
     "All lessons": "Todas as lições",
     Print: "Imprimir",
     "Filter lessons": "Filtrar lições",
+    "Reset progress": "Zerar progresso",
+    "Reset all progress?": "Zerar todo o progresso?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Isso apagará deste navegador o registro das lições concluídas, os passos salvos, a atividade e as pontuações dos testes. Suas configurações de idioma e aparência serão mantidas. Essa ação não pode ser desfeita.",
+    Cancel: "Cancelar",
+    "Progress reset.": "Progresso zerado.",
+    "Course progress": "Progresso no curso",
+    "By chapter": "Por capítulo",
+    "Last 7 days": "Últimos 7 dias",
+    "Lessons completed": "Lições concluídas",
+    "Daily totals start when you complete your next lesson.":
+      "A contagem diária começa quando você concluir a próxima lição.",
+    "Reset failed. Check your browser storage and try again.":
+      "Não foi possível zerar o progresso. Verifique o armazenamento do navegador e tente novamente.",
   },
   fr: {
     "Which lesson is this from?": "De quelle leçon vient cet extrait ?",
@@ -61,6 +89,20 @@ const labels = {
     "All lessons": "Toutes les leçons",
     Print: "Imprimer",
     "Filter lessons": "Filtrer les leçons",
+    "Reset progress": "Réinitialiser la progression",
+    "Reset all progress?": "Réinitialiser toute la progression ?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Le suivi des leçons terminées, les étapes enregistrées, l’activité et les scores des quiz seront effacés de ce navigateur. Vos réglages de langue et d’apparence seront conservés. Cette action est irréversible.",
+    Cancel: "Annuler",
+    "Progress reset.": "Progression réinitialisée.",
+    "Course progress": "Progression dans le cours",
+    "By chapter": "Par chapitre",
+    "Last 7 days": "7 derniers jours",
+    "Lessons completed": "Leçons terminées",
+    "Daily totals start when you complete your next lesson.":
+      "Le décompte quotidien commencera dès que vous terminerez votre prochaine leçon.",
+    "Reset failed. Check your browser storage and try again.":
+      "Échec de la réinitialisation. Vérifiez le stockage de votre navigateur et réessayez.",
   },
   it: {
     "Which lesson is this from?": "Da quale lezione è tratto questo testo?",
@@ -82,6 +124,20 @@ const labels = {
     "All lessons": "Tutte le lezioni",
     Print: "Stampa",
     "Filter lessons": "Filtra lezioni",
+    "Reset progress": "Azzera progressi",
+    "Reset all progress?": "Azzerare tutti i progressi?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Verranno eliminati da questo browser i dati sulle lezioni completate, i passi salvati, le attività e i punteggi dei quiz. Le impostazioni di lingua e aspetto resteranno invariate. Questa operazione è irreversibile.",
+    Cancel: "Annulla",
+    "Progress reset.": "Progressi azzerati.",
+    "Course progress": "Progressi nel corso",
+    "By chapter": "Per capitolo",
+    "Last 7 days": "Ultimi 7 giorni",
+    "Lessons completed": "Lezioni completate",
+    "Daily totals start when you complete your next lesson.":
+      "Il conteggio giornaliero inizierà quando completerai la prossima lezione.",
+    "Reset failed. Check your browser storage and try again.":
+      "Impossibile azzerare i progressi. Controlla lo spazio di archiviazione del browser e riprova.",
   },
   de: {
     "Which lesson is this from?":
@@ -104,6 +160,20 @@ const labels = {
     "All lessons": "Alle Lektionen",
     Print: "Drucken",
     "Filter lessons": "Lektionen filtern",
+    "Reset progress": "Fortschritt zurücksetzen",
+    "Reset all progress?": "Gesamten Fortschritt zurücksetzen?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "In diesem Browser werden die Abschlüsse deiner Lektionen, gespeicherte Schritte, Aktivitäten und Quizpunkte gelöscht. Deine Sprach- und Anzeigeeinstellungen bleiben erhalten. Das lässt sich nicht rückgängig machen.",
+    Cancel: "Abbrechen",
+    "Progress reset.": "Fortschritt zurückgesetzt.",
+    "Course progress": "Kursfortschritt",
+    "By chapter": "Nach Kapitel",
+    "Last 7 days": "Letzte 7 Tage",
+    "Lessons completed": "Abgeschlossene Lektionen",
+    "Daily totals start when you complete your next lesson.":
+      "Die Tageszählung beginnt, sobald du die nächste Lektion abschließt.",
+    "Reset failed. Check your browser storage and try again.":
+      "Zurücksetzen fehlgeschlagen. Prüfe den Browserspeicher und versuche es erneut.",
   },
   nl: {
     "Which lesson is this from?": "Uit welke les komt dit fragment?",
@@ -125,6 +195,20 @@ const labels = {
     "All lessons": "Alle lessen",
     Print: "Afdrukken",
     "Filter lessons": "Lessen filteren",
+    "Reset progress": "Voortgang wissen",
+    "Reset all progress?": "Alle voortgang wissen?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "De gegevens over voltooide lessen, opgeslagen stappen, activiteit en quizscores worden uit deze browser gewist. Je instellingen voor taal en weergave blijven behouden. Je kunt dit niet ongedaan maken.",
+    Cancel: "Annuleren",
+    "Progress reset.": "Voortgang gewist.",
+    "Course progress": "Cursusvoortgang",
+    "By chapter": "Per hoofdstuk",
+    "Last 7 days": "Afgelopen 7 dagen",
+    "Lessons completed": "Voltooide lessen",
+    "Daily totals start when you complete your next lesson.":
+      "De dagtelling begint zodra je de volgende les afrondt.",
+    "Reset failed. Check your browser storage and try again.":
+      "Wissen mislukt. Controleer de opslag van je browser en probeer het opnieuw.",
   },
   pl: {
     "Which lesson is this from?": "Z której lekcji pochodzi ten fragment?",
@@ -146,6 +230,20 @@ const labels = {
     "All lessons": "Wszystkie lekcje",
     Print: "Drukuj",
     "Filter lessons": "Filtruj lekcje",
+    "Reset progress": "Wyzeruj postęp",
+    "Reset all progress?": "Wyzerować cały postęp?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Z tej przeglądarki znikną dane o ukończonych lekcjach, zapisane kroki, historia aktywności i wyniki quizów. Ustawienia języka i wyglądu pozostaną bez zmian. Tej operacji nie można cofnąć.",
+    Cancel: "Anuluj",
+    "Progress reset.": "Postęp wyzerowany.",
+    "Course progress": "Postęp w kursie",
+    "By chapter": "Według rozdziałów",
+    "Last 7 days": "Ostatnie 7 dni",
+    "Lessons completed": "Ukończone lekcje",
+    "Daily totals start when you complete your next lesson.":
+      "Dzienne podsumowania pojawią się po ukończeniu kolejnej lekcji.",
+    "Reset failed. Check your browser storage and try again.":
+      "Nie udało się wyzerować postępu. Sprawdź pamięć przeglądarki i spróbuj ponownie.",
   },
   tr: {
     "Which lesson is this from?": "Bu bölüm hangi dersten alınmıştır?",
@@ -167,6 +265,20 @@ const labels = {
     "All lessons": "Tüm dersler",
     Print: "Yazdır",
     "Filter lessons": "Dersleri filtrele",
+    "Reset progress": "İlerlemeyi sıfırla",
+    "Reset all progress?": "Tüm ilerleme sıfırlansın mı?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Bu tarayıcıdaki tamamlanan ders kayıtları, kaydedilen adımlar, etkinlik geçmişi ve test puanları silinecek. Dil ve görünüm ayarların değişmeyecek. Bu işlem geri alınamaz.",
+    Cancel: "İptal",
+    "Progress reset.": "İlerleme sıfırlandı.",
+    "Course progress": "Kurs ilerlemesi",
+    "By chapter": "Bölüme göre",
+    "Last 7 days": "Son 7 gün",
+    "Lessons completed": "Tamamlanan dersler",
+    "Daily totals start when you complete your next lesson.":
+      "Günlük sayım bir sonraki dersi tamamladığında başlar.",
+    "Reset failed. Check your browser storage and try again.":
+      "Sıfırlama başarısız oldu. Tarayıcının depolama alanını kontrol edip tekrar dene.",
   },
   id: {
     "Which lesson is this from?": "Kutipan ini berasal dari pelajaran mana?",
@@ -188,6 +300,20 @@ const labels = {
     "All lessons": "Semua pelajaran",
     Print: "Cetak",
     "Filter lessons": "Filter pelajaran",
+    "Reset progress": "Atur ulang kemajuan",
+    "Reset all progress?": "Atur ulang semua kemajuan?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Catatan pelajaran yang selesai, langkah tersimpan, aktivitas, dan skor kuis akan dihapus dari peramban ini. Pengaturan bahasa dan tampilan tetap sama. Tindakan ini tidak dapat dibatalkan.",
+    Cancel: "Batal",
+    "Progress reset.": "Kemajuan diatur ulang.",
+    "Course progress": "Kemajuan kursus",
+    "By chapter": "Per bab",
+    "Last 7 days": "7 hari terakhir",
+    "Lessons completed": "Pelajaran selesai",
+    "Daily totals start when you complete your next lesson.":
+      "Penghitungan harian dimulai saat kamu menyelesaikan pelajaran berikutnya.",
+    "Reset failed. Check your browser storage and try again.":
+      "Gagal mengatur ulang kemajuan. Periksa penyimpanan peramban dan coba lagi.",
   },
   vi: {
     "Which lesson is this from?": "Đoạn này thuộc bài học nào?",
@@ -209,6 +335,20 @@ const labels = {
     "All lessons": "Tất cả bài học",
     Print: "In",
     "Filter lessons": "Lọc bài học",
+    "Reset progress": "Đặt lại tiến độ",
+    "Reset all progress?": "Đặt lại toàn bộ tiến độ?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Thao tác này sẽ xóa dữ liệu về các bài học đã hoàn thành, các bước đã lưu, lịch sử hoạt động và điểm trắc nghiệm trong trình duyệt này. Cài đặt ngôn ngữ và giao diện sẽ giữ nguyên. Bạn không thể hoàn tác thao tác này.",
+    Cancel: "Hủy",
+    "Progress reset.": "Đã đặt lại tiến độ.",
+    "Course progress": "Tiến độ khóa học",
+    "By chapter": "Theo chương",
+    "Last 7 days": "7 ngày qua",
+    "Lessons completed": "Bài học đã hoàn thành",
+    "Daily totals start when you complete your next lesson.":
+      "Thống kê hằng ngày bắt đầu khi bạn hoàn thành bài học tiếp theo.",
+    "Reset failed. Check your browser storage and try again.":
+      "Không thể đặt lại tiến độ. Hãy kiểm tra bộ nhớ của trình duyệt rồi thử lại.",
   },
   el: {
     "Which lesson is this from?": "Από ποιο μάθημα είναι αυτό το απόσπασμα;",
@@ -230,6 +370,20 @@ const labels = {
     "All lessons": "Όλα τα μαθήματα",
     Print: "Εκτύπωση",
     "Filter lessons": "Φίλτρο μαθημάτων",
+    "Reset progress": "Μηδενισμός προόδου",
+    "Reset all progress?": "Να μηδενιστεί όλη η πρόοδος;",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Θα διαγραφούν από αυτό το πρόγραμμα περιήγησης τα στοιχεία των ολοκληρωμένων μαθημάτων, τα αποθηκευμένα βήματα, η δραστηριότητα και οι βαθμολογίες των κουίζ. Οι ρυθμίσεις γλώσσας και εμφάνισης θα παραμείνουν ίδιες. Η ενέργεια δεν αναιρείται.",
+    Cancel: "Ακύρωση",
+    "Progress reset.": "Η πρόοδος μηδενίστηκε.",
+    "Course progress": "Πρόοδος μαθήματος",
+    "By chapter": "Ανά κεφάλαιο",
+    "Last 7 days": "Τελευταίες 7 ημέρες",
+    "Lessons completed": "Ολοκληρωμένα μαθήματα",
+    "Daily totals start when you complete your next lesson.":
+      "Η ημερήσια καταμέτρηση αρχίζει μόλις ολοκληρώσεις το επόμενο μάθημα.",
+    "Reset failed. Check your browser storage and try again.":
+      "Ο μηδενισμός απέτυχε. Έλεγξε τον χώρο αποθήκευσης του προγράμματος περιήγησης και δοκίμασε ξανά.",
   },
   uk: {
     "Which lesson is this from?": "З якого уроку цей уривок?",
@@ -251,6 +405,20 @@ const labels = {
     "All lessons": "Усі уроки",
     Print: "Друк",
     "Filter lessons": "Фільтрувати уроки",
+    "Reset progress": "Скинути прогрес",
+    "Reset all progress?": "Скинути весь прогрес?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "У цьому браузері буде видалено дані про пройдені уроки, збережені кроки, історію активності й результати тестів. Налаштування мови та вигляду залишаться без змін. Цю дію не можна скасувати.",
+    Cancel: "Скасувати",
+    "Progress reset.": "Прогрес скинуто.",
+    "Course progress": "Прогрес курсу",
+    "By chapter": "За розділами",
+    "Last 7 days": "Останні 7 днів",
+    "Lessons completed": "Пройдені уроки",
+    "Daily totals start when you complete your next lesson.":
+      "Щоденний підрахунок почнеться, коли ти завершиш наступний урок.",
+    "Reset failed. Check your browser storage and try again.":
+      "Не вдалося скинути прогрес. Перевір сховище браузера й спробуй ще раз.",
   },
   ru: {
     "Which lesson is this from?": "Из какого урока этот отрывок?",
@@ -272,6 +440,20 @@ const labels = {
     "All lessons": "Все уроки",
     Print: "Печать",
     "Filter lessons": "Фильтровать уроки",
+    "Reset progress": "Сбросить прогресс",
+    "Reset all progress?": "Сбросить весь прогресс?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "Из этого браузера будут удалены данные о пройденных уроках, сохранённые шаги, история активности и результаты тестов. Настройки языка и оформления останутся прежними. Это действие нельзя отменить.",
+    Cancel: "Отмена",
+    "Progress reset.": "Прогресс сброшен.",
+    "Course progress": "Прогресс по курсу",
+    "By chapter": "По разделам",
+    "Last 7 days": "Последние 7 дней",
+    "Lessons completed": "Пройденные уроки",
+    "Daily totals start when you complete your next lesson.":
+      "Ежедневный подсчёт начнётся, когда ты завершишь следующий урок.",
+    "Reset failed. Check your browser storage and try again.":
+      "Не удалось сбросить прогресс. Проверь хранилище браузера и попробуй ещё раз.",
   },
   "zh-Hans": {
     "Which lesson is this from?": "这段内容出自哪一课？",
@@ -293,6 +475,20 @@ const labels = {
     "All lessons": "全部课程",
     Print: "打印",
     "Filter lessons": "筛选课程",
+    "Reset progress": "重置进度",
+    "Reset all progress?": "重置所有进度？",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "这将清除此浏览器中的课程完成记录、已保存的步骤、活动记录和测验成绩。语言和外观设置保持不变。此操作无法撤销。",
+    Cancel: "取消",
+    "Progress reset.": "进度已重置。",
+    "Course progress": "课程进度",
+    "By chapter": "按章节",
+    "Last 7 days": "最近 7 天",
+    "Lessons completed": "已完成的课程",
+    "Daily totals start when you complete your next lesson.":
+      "完成下一课后，系统将开始按天统计。",
+    "Reset failed. Check your browser storage and try again.":
+      "重置失败。请检查浏览器的存储空间，然后重试。",
   },
   "zh-Hant": {
     "Which lesson is this from?": "這段內容出自哪一課？",
@@ -314,6 +510,20 @@ const labels = {
     "All lessons": "全部課程",
     Print: "列印",
     "Filter lessons": "篩選課程",
+    "Reset progress": "重設進度",
+    "Reset all progress?": "重設所有進度？",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "這會清除此瀏覽器中的課程完成紀錄、已儲存的步驟、活動紀錄和測驗成績。語言與外觀設定會保持不變。此操作無法復原。",
+    Cancel: "取消",
+    "Progress reset.": "已重設進度。",
+    "Course progress": "課程進度",
+    "By chapter": "依章節",
+    "Last 7 days": "最近 7 天",
+    "Lessons completed": "已完成的課程",
+    "Daily totals start when you complete your next lesson.":
+      "完成下一課後，系統會開始每日統計。",
+    "Reset failed. Check your browser storage and try again.":
+      "重設失敗。請檢查瀏覽器的儲存空間，然後再試一次。",
   },
   ja: {
     "Which lesson is this from?": "これはどのレッスンの一節ですか？",
@@ -335,6 +545,20 @@ const labels = {
     "All lessons": "すべてのレッスン",
     Print: "印刷",
     "Filter lessons": "レッスンを絞り込む",
+    "Reset progress": "進捗をリセット",
+    "Reset all progress?": "すべての進捗をリセットしますか？",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "このブラウザーから、レッスンの完了記録、保存したステップ、学習履歴、クイズのスコアが削除されます。言語と表示の設定は変わりません。この操作は取り消せません。",
+    Cancel: "キャンセル",
+    "Progress reset.": "進捗をリセットしました。",
+    "Course progress": "コースの進捗",
+    "By chapter": "章ごと",
+    "Last 7 days": "過去7日間",
+    "Lessons completed": "完了したレッスン",
+    "Daily totals start when you complete your next lesson.":
+      "次のレッスンを完了すると、日ごとの集計が始まります。",
+    "Reset failed. Check your browser storage and try again.":
+      "リセットできませんでした。ブラウザーのストレージを確認して、もう一度お試しください。",
   },
   ko: {
     "Which lesson is this from?": "어느 레슨에서 나온 내용인가요?",
@@ -356,6 +580,20 @@ const labels = {
     "All lessons": "모든 레슨",
     Print: "인쇄",
     "Filter lessons": "레슨 필터링",
+    "Reset progress": "진행 상황 초기화",
+    "Reset all progress?": "진행 상황을 모두 초기화할까요?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "이 브라우저의 레슨 완료 기록, 저장된 단계, 활동 내역, 퀴즈 점수가 삭제됩니다. 언어와 화면 설정은 그대로 유지됩니다. 이 작업은 되돌릴 수 없습니다.",
+    Cancel: "취소",
+    "Progress reset.": "진행 상황이 초기화되었습니다.",
+    "Course progress": "과정 진행률",
+    "By chapter": "챕터별",
+    "Last 7 days": "최근 7일",
+    "Lessons completed": "완료한 레슨",
+    "Daily totals start when you complete your next lesson.":
+      "다음 레슨을 완료하면 일별 집계가 시작됩니다.",
+    "Reset failed. Check your browser storage and try again.":
+      "초기화하지 못했습니다. 브라우저 저장 공간을 확인한 후 다시 시도해 주세요.",
   },
   hi: {
     "Which lesson is this from?": "यह अंश किस पाठ से है?",
@@ -377,6 +615,20 @@ const labels = {
     "All lessons": "सभी पाठ",
     Print: "प्रिंट करें",
     "Filter lessons": "पाठ फ़िल्टर करें",
+    "Reset progress": "प्रगति रीसेट करें",
+    "Reset all progress?": "पूरी प्रगति रीसेट करें?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "इस ब्राउज़र से पूरे किए गए पाठों का रिकॉर्ड, सहेजे गए चरण, गतिविधि का इतिहास और क्विज़ के अंक मिट जाएँगे। भाषा और रूप-रंग की सेटिंग नहीं बदलेंगी। इस कार्रवाई को वापस नहीं लिया जा सकता।",
+    Cancel: "रद्द करें",
+    "Progress reset.": "प्रगति रीसेट हो गई।",
+    "Course progress": "कोर्स की प्रगति",
+    "By chapter": "अध्याय के अनुसार",
+    "Last 7 days": "पिछले 7 दिन",
+    "Lessons completed": "पूरे किए गए पाठ",
+    "Daily totals start when you complete your next lesson.":
+      "अगला पाठ पूरा करते ही रोज़ाना की गिनती शुरू हो जाएगी।",
+    "Reset failed. Check your browser storage and try again.":
+      "प्रगति रीसेट नहीं हो सकी। ब्राउज़र का स्टोरेज जाँचें और फिर से कोशिश करें।",
   },
   ar: {
     "Which lesson is this from?": "من أي درس أُخذ هذا المقطع؟",
@@ -398,6 +650,20 @@ const labels = {
     "All lessons": "كل الدروس",
     Print: "طباعة",
     "Filter lessons": "تصفية الدروس",
+    "Reset progress": "تصفير التقدّم",
+    "Reset all progress?": "هل تريد تصفير التقدّم بالكامل؟",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "سيؤدي هذا إلى حذف سجل الدروس المكتملة والخطوات المحفوظة وسجل النشاط ونتائج الاختبارات من هذا المتصفح. ستبقى إعدادات اللغة والمظهر كما هي. لا يمكن التراجع عن هذا الإجراء.",
+    Cancel: "إلغاء",
+    "Progress reset.": "تم تصفير التقدّم.",
+    "Course progress": "التقدّم في الدورة",
+    "By chapter": "حسب الفصل",
+    "Last 7 days": "آخر 7 أيام",
+    "Lessons completed": "الدروس المكتملة",
+    "Daily totals start when you complete your next lesson.":
+      "يبدأ الإحصاء اليومي عند إكمال الدرس التالي.",
+    "Reset failed. Check your browser storage and try again.":
+      "تعذّر تصفير التقدّم. تحقّق من مساحة التخزين في المتصفح وحاول مرة أخرى.",
   },
   he: {
     "Which lesson is this from?": "מאיזה שיעור נלקח הקטע הזה?",
@@ -419,6 +685,20 @@ const labels = {
     "All lessons": "כל השיעורים",
     Print: "הדפסה",
     "Filter lessons": "סינון שיעורים",
+    "Reset progress": "איפוס ההתקדמות",
+    "Reset all progress?": "לאפס את כל ההתקדמות?",
+    "This clears completed lessons, saved steps, activity, and quiz scores in this browser. Your language and appearance settings stay the same. This cannot be undone.":
+      "הפעולה תמחק מהדפדפן הזה את רישום השיעורים שהושלמו, השלבים שנשמרו, היסטוריית הפעילות וציוני הבחנים. הגדרות השפה והתצוגה יישארו ללא שינוי. לא ניתן לבטל את הפעולה.",
+    Cancel: "ביטול",
+    "Progress reset.": "ההתקדמות אופסה.",
+    "Course progress": "התקדמות בקורס",
+    "By chapter": "לפי פרק",
+    "Last 7 days": "7 הימים האחרונים",
+    "Lessons completed": "שיעורים שהושלמו",
+    "Daily totals start when you complete your next lesson.":
+      "הספירה היומית תתחיל כשתסיימו את השיעור הבא.",
+    "Reset failed. Check your browser storage and try again.":
+      "האיפוס נכשל. בדקו את האחסון בדפדפן ונסו שוב.",
   },
 };
 

@@ -1,30 +1,27 @@
+import { readProgress, saveProgress } from "./progress-store.js";
+
 // Practice identifies a lesson from its opening example. Challenges ask the
 // learner to predict a transition, then play it on the same diagram.
 const roundSize = 5;
-const memory = new Map();
 
 export function readScores(section) {
   const scores = {};
-  try {
-    const saved = JSON.parse(localStorage.getItem(`dsalgolab:${section}`));
-    for (const [key, score] of Object.entries(saved ?? {})) {
-      if (
-        /^(all|[a-z0-9-]+)$/.test(key) &&
-        Number.isSafeInteger(score?.rounds) &&
-        score.rounds > 0 &&
-        Number.isInteger(score.total) &&
-        score.total > 0 &&
-        score.total <= roundSize &&
-        Number.isInteger(score.best) &&
-        score.best >= 0 &&
-        score.best <= score.total
-      )
-        scores[key] = score;
-    }
-  } catch {
-    // Browser storage can be unavailable in private windows.
+  const saved = readProgress(section);
+  for (const [key, score] of Object.entries(saved ?? {})) {
+    if (
+      /^(all|[a-z0-9-]+)$/.test(key) &&
+      Number.isSafeInteger(score?.rounds) &&
+      score.rounds > 0 &&
+      Number.isInteger(score.total) &&
+      score.total > 0 &&
+      score.total <= roundSize &&
+      Number.isInteger(score.best) &&
+      score.best >= 0 &&
+      score.best <= score.total
+    )
+      scores[key] = score;
   }
-  return { ...scores, ...memory.get(section) };
+  return scores;
 }
 
 function record(section, key, score, total) {
@@ -35,12 +32,7 @@ function record(section, key, score, total) {
     total,
     rounds: (previous?.rounds ?? 0) + 1,
   };
-  try {
-    localStorage.setItem(`dsalgolab:${section}`, JSON.stringify(scores));
-    memory.delete(section);
-  } catch {
-    memory.set(section, scores);
-  }
+  saveProgress(section, scores);
 }
 
 function shuffled(values) {
@@ -228,5 +220,10 @@ export function renderExercises(root, context) {
 
   select.onchange = () => start();
   start();
-  return () => scene?.destroy();
+  const study = root.closest(".study");
+  study.addEventListener("progresschange", showBest);
+  return () => {
+    study.removeEventListener("progresschange", showBest);
+    scene?.destroy();
+  };
 }

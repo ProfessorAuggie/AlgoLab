@@ -1,4 +1,6 @@
-import { renderExercises, readScores } from "./exercises.js";
+import { renderExercises } from "./exercises.js";
+import { homeStrings } from "./home-strings.js";
+import { mountProgress } from "./progress.js";
 import { studyLabel } from "./study-strings.js";
 
 export function renderStudy(root, context) {
@@ -7,37 +9,11 @@ export function renderStudy(root, context) {
     studyLabel(lang, key) ?? translate(key, args, id);
   if (section === "practice" || section === "challenges")
     return renderExercises(root, { ...context, translate: t });
-  renderLibrary(root, context, t);
+  return renderLibrary(root, context, t);
 }
 
 function meter(done, total) {
   return `<span class="meter" aria-hidden="true"><span style="width:${(100 * done) / total}%"></span></span>`;
-}
-
-function summary(context, t) {
-  const { lessons, isDone, icon } = context;
-  const ids = Object.keys(lessons);
-  const done = ids.filter(isDone).length;
-  const stats = ["practice", "challenges"].map((section) => {
-    const scores = Object.values(readScores(section));
-    const rounds = scores.reduce((total, entry) => total + entry.rounds, 0);
-    const best = Math.max(
-      0,
-      ...scores.map((entry) => entry.best / entry.total),
-    );
-    return `<a href="#/${section}" class="study__stat panel">
-      <span>${icon(section === "practice" ? "code" : "trophy")}${t(section === "practice" ? "Practice" : "Challenges")}</span>
-      <b>${rounds ? Math.round(best * 100) + "%" : "—"}</b>
-      <small>${t("Best score")} · ${t("Rounds")} ${rounds}</small>
-    </a>`;
-  });
-  return `<div class="study__stats">
-    <div class="study__stat panel">
-      <span>${icon("fileCheck")}${t("Completed")}</span>
-      <b dir="ltr">${done} / ${ids.length}</b>${meter(done, ids.length)}
-    </div>
-    ${stats.join("")}
-  </div>`;
 }
 
 function progressRow(lesson, status, position, t, icon) {
@@ -85,7 +61,7 @@ function renderLibrary(root, context, t) {
     ? ["All lessons", "In progress", "Completed", "Not started"]
     : [];
   root.innerHTML = `
-    ${progress ? summary(context, t) : ""}
+    ${progress ? "<div data-progress-graphs></div>" : ""}
     <div class="study__tools">
       <input type="search" aria-label="${t("Filter lessons")}" placeholder="${t("Filter lessons")}">
       <select aria-label="${t("Course")}" data-chapter-filter>
@@ -111,45 +87,51 @@ function renderLibrary(root, context, t) {
       .toLocaleLowerCase(context.lang)
       .normalize("NFD")
       .replace(/\p{M}/gu, "");
-  const groups = chapters.map(({ title, lessons: items }, i) => {
-    const group = document.createElement("section");
-    group.className = "study__chapter card";
-    const count = items.filter((item) => isDone(item.id)).length;
-    group.innerHTML = `<header class="study__title">
+  const dashboard = progress ? mountProgress(root, context, t) : null;
+  function makeGroups() {
+    results.replaceChildren();
+    return chapters.map(({ title, lessons: items }, i) => {
+      const group = document.createElement("section");
+      group.className = "study__chapter card";
+      const count = items.filter((item) => isDone(item.id)).length;
+      group.innerHTML = `<header class="study__title">
       <span class="eyebrow">${String(i + 1).padStart(2, "0")}</span>
       <h2>${t(title)}</h2>
       ${progress ? `${meter(count, items.length)}<small dir="ltr">${count} / ${items.length}</small>` : ""}
     </header>`;
-    const rows = items.map(({ id }) => {
-      const lesson = lessons[id];
-      const status = isDone(id)
-        ? "Completed"
-        : positions.has(id)
-          ? "In progress"
-          : "Not started";
-      const position = Math.min(
-        positions.get(id) ?? 0,
-        lesson.steps.length - 1,
-      );
-      if (progress)
-        group.insertAdjacentHTML(
-          "beforeend",
-          progressRow(lesson, status, position, t, icon),
+      const rows = items.map(({ id }) => {
+        const lesson = lessons[id];
+        const status = isDone(id)
+          ? "Completed"
+          : positions.has(id)
+            ? "In progress"
+            : "Not started";
+        const position = Math.min(
+          positions.get(id) ?? 0,
+          lesson.steps.length - 1,
         );
-      else group.append(sheet(lesson, t, icon));
-      const row = group.lastElementChild;
-      return {
-        row,
-        status,
-        terms: fold(
-          t(title) + " " + (progress ? lesson.title : row.textContent),
-        ),
-      };
+        if (progress)
+          group.insertAdjacentHTML(
+            "beforeend",
+            progressRow(lesson, status, position, t, icon),
+          );
+        else group.append(sheet(lesson, t, icon));
+        const row = group.lastElementChild;
+        return {
+          row,
+          status,
+          terms: fold(
+            t(title) + " " + (progress ? lesson.title : row.textContent),
+          ),
+        };
+      });
+      results.append(group);
+      return { group, rows };
     });
-    results.append(group);
-    return { group, rows };
-  });
+  }
+  let groups = makeGroups();
   function update() {
+    dashboard?.syncFilters();
     const query = fold(search.value.trim());
     let count = 0;
     groups.forEach(({ group, rows }, i) => {
@@ -166,7 +148,10 @@ function renderLibrary(root, context, t) {
       }
       group.hidden = before === count;
     });
-    root.querySelector("output").textContent = t("{n} lessons", { n: count });
+    root.querySelector("output").textContent =
+      count === 1
+        ? homeStrings(context.lang).lesson
+        : t("{n} lessons", { n: count });
     results.querySelector(".study__empty")?.remove();
     if (!count) {
       const empty = document.createElement("p");
@@ -182,4 +167,22 @@ function renderLibrary(root, context, t) {
     .querySelector("[data-print]")
     ?.addEventListener("click", () => window.print());
   update();
+
+  if (!progress) return;
+  const study = root.closest(".study");
+  function refresh(event) {
+    if (event.detail?.reset) {
+      search.value = "";
+      chapterFilter.selectedIndex = 0;
+      statusFilter.selectedIndex = 0;
+    }
+    dashboard.draw();
+    groups = makeGroups();
+    update();
+  }
+  study.addEventListener("progresschange", refresh);
+  return () => {
+    study.removeEventListener("progresschange", refresh);
+    dashboard.closeDialog();
+  };
 }

@@ -21,7 +21,11 @@ Refresh after saving changes. Press Ctrl+C in the terminal to stop the server. Y
 | **Practice** `#/practice` | Identify a lesson from its diagram and example. Choose one chapter or mix all chapters. |
 | **Cheatsheets** `#/cheatsheets` | Filter all 86 summaries, expand pseudocode where available, and print the filtered selection. |
 | **Challenges** `#/challenges` | Predict the next step, see the answer play out, and retry the round. |
-| **Progress** `#/progress` | Check completions and quiz scores, filter by status, and resume unfinished lessons. |
+| **Progress** `#/progress` | View course progress, daily completions, and quiz scores. Select a chapter bar or status to filter the lesson list. Select it again to clear the filter. |
+
+Each block in **By chapter** represents one lesson. **Last 7 days** counts each lesson once, on the local date it was first completed. Lessons finished before date tracking was added count toward the overall and chapter totals only.
+
+**Reset progress** asks for confirmation before clearing completed lessons, recent lessons, saved steps, daily totals, and Practice and Challenges scores in this browser. Your language, theme, and chapter layout stay the same.
 
 Scores, theme, language, and lesson positions are stored in this browser for this site. If the browser blocks storage, the app can still run, but progress may be lost on refresh. There is no account or cross-device sync.
 
@@ -37,7 +41,7 @@ python -m playwright install chromium
 npm test
 ```
 
-The suite builds the app and serves it under a path prefix. It exercises every lesson and step in Chromium, checks all 21 languages on an early and a late lesson, simulates failed and delayed translations, and covers mobile navigation, search, saved positions, quiz scoring, and print controls. The tests use a fresh browser profile and reduced motion.
+The suite builds the app and serves it under a path prefix. It exercises every lesson and step in Chromium, checks all 21 languages on an early and a late lesson, simulates failed and delayed translations, and covers mobile navigation, search, saved positions, quiz scoring, progress charts, cross-tab resets, and print controls. The tests use a fresh browser profile and reduced motion.
 
 ## Where to edit
 
@@ -45,6 +49,7 @@ The suite builds the app and serves it under a path prefix. It exercises every l
 - `assets/index-*.js` contains the main interface, navigation and early lessons. Search for a lesson title to find its data.
 - `assets/later-*.js` supplies the remaining chapters on demand.
 - `assets/index-*.css` contains the base styles, diagrams and local font declarations.
-- `assets/study.js` and `assets/study.css` contain the progress dashboard and printable cheatsheets.
+- `assets/study.js` and `assets/study.css` contain the lesson filters and printable cheatsheets.
+- `assets/progress.js` and `assets/progress.css` render the Progress dashboard. `assets/progress-store.js` manages lesson history, daily completion dates, scores, and reset.
 - `assets/exercises.js` and `assets/exercises.css` contain the quizzes and score storage.
 - `assets/i18n-*.js` and `assets/study-strings.js` supply translations.

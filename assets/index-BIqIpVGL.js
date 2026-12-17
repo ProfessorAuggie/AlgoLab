@@ -1,3 +1,4 @@
+import { createProgress } from "./progress-store.js";
 import { renderHome } from "./home.js";
 const __vite__mapDeps = (
   i,
@@ -2184,6 +2185,7 @@ var ht = {
   code: `<path d="m17.5 16.5 4.5-4.5-4.5-4.5"/><path d="M6.5 7.5 2 12l4.5 4.5"/><path d="m14.2 4.5-4.4 15"/>`,
   cube: `<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>`,
   trophy: `<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M7.5 21h9"/><path d="M12 15v6"/><path d="M6 3h12v6a6 6 0 0 1-12 0z"/>`,
+  reset: `<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>`,
   chart: `<path d="M4.5 20.5v-7h4v7"/><path d="M10 20.5v-16h4v16"/><path d="M15.5 20.5v-11h4v11"/><path d="M3 20.5h18"/>`,
   search: `<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.4-4.4"/>`,
   arrowLeft: `<path d="M19 12H5"/><path d="m11.5 5.5-6.5 6.5 6.5 6.5"/>`,
@@ -11539,83 +11541,30 @@ function Ec() {
     Object.fromEntries(Object.values(bc).map((e) => [e.id, C(e)])),
   );
 }
-var Dc = `dsalgolab:done`,
-  Oc = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(Dc));
-  if (Array.isArray(saved)) Oc = new Set(saved.filter(Cc));
-} catch {}
-var kc = (e) => Oc.has(e),
-  Ac = () => Oc.size;
-function jc(e) {
-  if (Oc.has(e)) return !1;
-  // Keep completions made in other tabs.
-  try {
-    const saved = JSON.parse(localStorage.getItem(Dc));
-    if (Array.isArray(saved)) saved.filter(Cc).forEach((id) => Oc.add(id));
-  } catch {}
-  Oc.add(e);
-  try {
-    localStorage.setItem(Dc, JSON.stringify([...Oc]));
-  } catch {}
-  return !0;
-}
-var Mc = `dsalgolab:recent`,
-  Nc = 5,
-  Pc = [];
-const positions = new Map();
-function loadLessonHistory() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(Mc));
-    if (Array.isArray(saved)) {
-      Pc = saved.filter(
-        (e) => e && typeof e.id === "string" && Cc(e.id) &&
-          Number.isSafeInteger(e.step) && e.step >= 0,
-      ).slice(0, Nc);
-      for (const { id, step } of Pc) positions.set(id, step);
-    }
-  } catch {}
-  // Keep a position for every lesson even after it drops out of Recent.
-  try {
-    for (const [id, step] of Object.entries(
-      JSON.parse(localStorage.getItem("dsalgolab:positions")) ?? {},
-    ))
-      if (Cc(id) && Number.isSafeInteger(step) && step >= 0)
-        positions.set(id, step);
-  } catch {}
-}
-loadLessonHistory();
-// A lesson opened in another tab can change the next step on the homepage.
-window.addEventListener("storage", ({ key }) => {
-  if (key === Dc) {
-    try {
-      const saved = JSON.parse(localStorage.getItem(Dc));
-      if (Array.isArray(saved)) saved.filter(Cc).forEach((id) => Oc.add(id));
-    } catch {}
-  } else if (key === Mc || key === "dsalgolab:positions") {
-    loadLessonHistory();
-  } else return;
-  if (currentSection === "home") {
-    for (const link of Su.querySelectorAll('[data-section="learn"]'))
-      link.hash = learnLink();
-    Cu.study.dispatchEvent(new Event("progresschange"));
+const progress = createProgress(Cc);
+const {
+  isDone: kc, count: Ac, complete: jc, recent: Fc, visit: Ic, positions,
+} = progress;
+
+function refreshProgress(reset = false) {
+  if (!Cu.study) return;
+  if ($.lesson) Eu();
+  else {
+    Cu.sidebar.innerHTML = Jc(null);
+    qc(Cu.sidebar);
   }
-});
-var Fc = () => Pc;
-function Ic(e, t) {
-  loadLessonHistory();
-  Pc = [{ id: e, step: t }, ...Pc.filter((t) => t.id !== e)].slice(0, Nc);
-  try {
-    localStorage.setItem(Mc, JSON.stringify(Pc));
-  } catch {}
-  positions.set(e, t);
-  try {
-    localStorage.setItem(
-      "dsalgolab:positions",
-      JSON.stringify(Object.fromEntries(positions)),
-    );
-  } catch {}
+  for (const link of Su.querySelectorAll('[data-section="learn"], .study__resume'))
+    link.href = learnLink();
+  Cu.study.dispatchEvent(new CustomEvent("progresschange", { detail: { reset } }));
 }
+function resetProgress() {
+  const cleared = progress.reset();
+  refreshProgress(cleared);
+  return cleared;
+}
+window.addEventListener("storage", (event) => {
+  if (progress.sync(event)) refreshProgress();
+});
 var Lc = [
     { label: "Learn", icon: "book", route: "learn" },
     { label: "Practice", icon: "code", route: "practice" },
@@ -12315,7 +12264,7 @@ function Gl() {
     ));
 }
 function Kl() {
-  Su.querySelector(".home-dialog[open]")?.close();
+  Su.querySelector("dialog[open]")?.close();
   if (du()) gu();
   if (Qc()) $c(false, { focus: true });
   Wl() ||
@@ -12626,7 +12575,7 @@ function Du(e, { intro: t = !1 } = {}) {
       history.replaceState(null, ``, `#/${n.id}/${e + 1}`),
       Ic(n.id, e));
     for (const link of Su.querySelectorAll('[data-section="learn"]'))
-      link.hash = learnLink();
+      link.href = learnLink();
   }
 }
 var Ou = 0;
@@ -12725,7 +12674,7 @@ async function showStudy(item) {
   document.title = S(item.label) + " · DSAlgo Lab";
   Cu.study.innerHTML = `<div class="study__inner">
     <header class="study__head"><h1>${K(item.icon)}${S(item.label)}</h1>
-      <a class="btn study__resume" href="${learnLink()}">${K("book")}${S("Learn")}</a>
+      <a class="btn study__resume" href="${learnLink()}" title="${S("Learn")}" aria-label="${S("Learn")}">${K("book")}<span>${S("Learn")}</span></a>
     </header>
     <div data-study-content><p role="status">${S("Fetching the lessons…")}</p></div>
   </div>`;
@@ -12746,7 +12695,10 @@ async function showStudy(item) {
       translate: S,
       icon: K,
       isDone: kc,
-      recent: Fc(),
+      completedOn: progress.completedOn,
+      getRecent: () => Fc()[0],
+      resetProgress,
+      notify: su,
       lang: _(),
       setLesson: x,
       positions,
