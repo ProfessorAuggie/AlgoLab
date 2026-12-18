@@ -11583,7 +11583,7 @@ var Bc = `
   <svg viewBox="0 0 32 32" aria-hidden="true">
     <rect width="32" height="32" rx="8" style="fill:var(--brand-tile)"/>
     <g fill="none" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round">
-      <path d="M16 6.500 25 11l-9 4.500L7 11z" style="fill:var(--coral);stroke:var(--coral)"/>
+      <path d="M16 6.500 25 11l-9 4.500L7 11z" style="fill:var(--mint);stroke:var(--mint)"/>
       <path d="m7 16 9 4.500 9-4.500" style="stroke:var(--brand-line)"/>
       <path d="m7 21 9 4.500 9-4.500" style="stroke:var(--brand-line)"/>
     </g>
@@ -12326,7 +12326,7 @@ function eu(e) {
   let t = e === `dark`;
   document
     .querySelector(`meta[name="theme-color"]`)
-    ?.setAttribute(`content`, t ? `#0b0c0e` : `#f7f4ee`);
+    ?.setAttribute(`content`, getComputedStyle(document.documentElement).getPropertyValue("--page").trim());
   for (let e of document.querySelectorAll(`[data-theme-toggle]`))
     ((e.innerHTML = K(t ? `sun` : `moon`)),
       e.setAttribute(

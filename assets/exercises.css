@@ -30,7 +30,7 @@
 }
 .exercise-best .icon,
 .exercise-header b {
-  color: var(--coral-deep);
+  color: var(--accent-deep);
 }
 .exercise {
   padding: clamp(15px, 3vw, 28px);
@@ -107,23 +107,27 @@
   cursor: default;
   opacity: 0.65;
 }
-.exercise-choices button:enabled:hover,
-.exercise-choices button.is-wrong {
-  border-color: var(--coral-deep);
-  background: var(--coral-50);
+.exercise-choices button:enabled:hover {
+  border-color: var(--accent-deep);
+  background: var(--accent-50);
   opacity: 1;
 }
-.exercise-choices button.is-wrong span {
-  background: var(--coral-200);
+.exercise-choices button.is-wrong {
+  --feedback: var(--danger);
+  --on-feedback: var(--on-danger);
 }
 .exercise-choices button.is-correct {
-  border-color: #418b74;
-  background: color-mix(in srgb, #54b08c 14%, var(--paper));
+  --feedback: var(--teal);
+  --on-feedback: var(--on-accent);
+}
+.exercise-choices button:is(.is-wrong, .is-correct) {
+  border-color: var(--feedback);
+  background: color-mix(in srgb, var(--feedback) 11%, var(--paper));
   opacity: 1;
 }
-.exercise-choices button.is-correct span {
-  background: #367766;
-  color: white;
+.exercise-choices button:is(.is-wrong, .is-correct) span {
+  background: var(--feedback);
+  color: var(--on-feedback);
 }
 .exercise-answer:not(:empty) {
   margin-block-start: 20px;
@@ -143,7 +147,7 @@
   text-underline-offset: 3px;
 }
 .exercise-actions a:hover {
-  color: var(--coral-deep);
+  color: var(--accent-deep);
 }
 .exercise-actions .btn {
   height: auto;

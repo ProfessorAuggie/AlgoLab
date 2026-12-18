@@ -5,7 +5,7 @@
   display: none;
 }
 .progress-pill:hover {
-  border-color: var(--coral);
+  border-color: var(--accent);
 }
 .is-studying {
   min-height: 0;
@@ -49,7 +49,7 @@
   line-height: 1.2;
 }
 .study__head h1 .icon {
-  color: var(--coral-deep);
+  color: var(--accent-deep);
   font-size: 0.83em;
 }
 .study__resume {
@@ -103,7 +103,7 @@
 .study__stat .icon,
 .study__actions .icon,
 .study__row.is-done .icon {
-  color: var(--coral-deep);
+  color: var(--accent-deep);
 }
 .study__stat b {
   font-size: 26px;
@@ -133,8 +133,8 @@
 }
 .study__title .eyebrow {
   font-family: var(--font-mono);
-  color: var(--coral-ink);
-  background: var(--coral-100);
+  color: var(--accent-ink);
+  background: var(--accent-100);
   padding: 4px 6px;
   border-radius: 5px;
 }
