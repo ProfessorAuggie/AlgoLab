@@ -2,12 +2,14 @@
   "name": "dsalgo-lab",
   "author": "Vaibhav Kushwaha",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "test": "npm run build && python -B tests/run.py"
+    "test": "node tests/verify.mjs && npm run build && python -B tests/run.py",
+    "artwork": "python -B tests/artwork.py"
   },
-  "type": "module"
+  "type": "module",
+  "license": "UNLICENSED"
 }

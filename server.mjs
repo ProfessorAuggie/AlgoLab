@@ -6,8 +6,8 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
-  '.woff2': 'font/woff2',
   '.png': 'image/png',
+  '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
 };
 
@@ -15,7 +15,7 @@ const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0];
   const file = path === '/' ? 'index.html' : path.slice(1);
   const type = types[extname(file)];
-  if (!type || !/^(?:assets\/)?[\w.-]+$/.test(file)) {
+  if (!type || !/^(?:lab\/)?[\w.-]+$/.test(file)) {
     res.writeHead(404).end('Not found');
     return;
   }

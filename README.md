@@ -1,90 +1,51 @@
 # DSAlgo Lab
 
-By **Vaibhav Kushwaha**
+**A project by Vaibhav Kushwaha**
 
-[Open the app](https://dsalgolab.vercel.app/) · [Start with Big-O](https://dsalgolab.vercel.app/#/big-o/1) · [View your progress](https://dsalgolab.vercel.app/#/progress)
+[Open DSAlgo Lab](https://dsalgolab.vercel.app/) · [Browse the lessons](https://dsalgolab.vercel.app/#/lessons) · [Practice](https://dsalgolab.vercel.app/#/practice) · [View progress](https://dsalgolab.vercel.app/#/progress)
 
-DSAlgo Lab teaches data structures and algorithms through **86 interactive lessons** in **14 chapters**. Move through 529 illustrated steps at your own pace, then test yourself with short quizzes. The app supports 21 languages, light and dark themes, and mobile layouts.
+![A graph in DSAlgo Lab showing a shortest route from A to G with a cost of nine](./share.png)
 
-[![Open the Stacks lesson to see how push and pop change the top of a stack](./og.png)](https://dsalgolab.vercel.app/#/stacks/1)
+DSAlgo Lab teaches data structures and algorithms through 92 worked examples in 14 topics. The course has 620 illustrated steps. Each step pairs a change in the data with an explanation and the corresponding line of pseudocode.
 
-## Start learning
+## Try it
 
-Play the bubble sort demo on the [homepage](https://dsalgolab.vercel.app/). Pause it and step through a swap to see which two values change places. Exploring the demo leaves your lesson history untouched.
+1. Pick a destination on the homepage graph. Compare the highlighted path and its cost with a route you choose yourself.
+2. Open [Two pointers](https://dsalgolab.vercel.app/#/two-pointers/1). Predict which end of the sequence to discard before advancing. Use the arrow keys to step through the example or play it at your preferred speed.
+3. Try a challenge from the lesson or take a practice round to identify algorithms from their behavior.
+4. Review time and space costs in the searchable, printable [cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets). Use **Ctrl K** or **⌘ K** to jump to a lesson.
 
-- **Start learning** opens Big-O Notation. On your next visit, **Continue learning** takes you back to your last saved step.
-- **Browse chapters** opens the course catalog. Switch between grid and list views, then select a chapter to see its lessons.
-- Use **←** and **→** or the on-screen controls to move between steps. Copy the address to share a specific step, such as [Binary Search, step 3](https://dsalgolab.vercel.app/#/binary-search/3).
-- Press **Ctrl+K** or **⌘K** to search. On mobile, open the menu for chapters and study tools. Select the DSAlgo Lab logo to return home.
+## Learning history
 
-<details>
-<summary>All 14 chapters and their first lessons</summary>
+Progress, recent lessons, quiz results and preferences stay in the current browser. No sign-in is required. The progress page shows lesson status by topic and completions over the last seven days. Reset requires confirmation and keeps the learner's language, layout and theme.
 
-| Chapter | Lessons | Start here |
-| --- | ---: | --- |
-| 01. Foundations | 4 | [Big-O Notation](https://dsalgolab.vercel.app/#/big-o/1) |
-| 02. Arrays & Strings | 10 | [Arrays](https://dsalgolab.vercel.app/#/arrays/1) |
-| 03. Linked Lists | 6 | [Singly Linked Lists](https://dsalgolab.vercel.app/#/linked-lists/1) |
-| 04. Stacks & Queues | 7 | [Stacks](https://dsalgolab.vercel.app/#/stacks/1) |
-| 05. Hashing | 5 | [Hash Tables](https://dsalgolab.vercel.app/#/hash-tables/1) |
-| 06. Trees | 8 | [Binary Trees](https://dsalgolab.vercel.app/#/binary-trees/1) |
-| 07. Heaps | 6 | [Binary Heaps](https://dsalgolab.vercel.app/#/binary-heaps/1) |
-| 08. Graphs | 13 | [Graph Representation](https://dsalgolab.vercel.app/#/graph-representation/1) |
-| 09. Sorting & Searching | 8 | [Binary Search](https://dsalgolab.vercel.app/#/binary-search/1) |
-| 10. Greedy Algorithms | 3 | [Interval Scheduling](https://dsalgolab.vercel.app/#/interval-scheduling/1) |
-| 11. Backtracking | 4 | [Subsets](https://dsalgolab.vercel.app/#/subsets/1) |
-| 12. Dynamic Programming | 8 | [Memoization](https://dsalgolab.vercel.app/#/memoization/1) |
-| 13. Bit Manipulation | 3 | [Bits & Masks](https://dsalgolab.vercel.app/#/bits-and-masks/1) |
-| 14. Hard Problems | 1 | [P vs NP](https://dsalgolab.vercel.app/#/p-vs-np/1) |
+Version 2 accepts the previous 86 lesson addresses. Saved positions are adjusted to the new example lengths. A step number can now refer to a different explanation. Previous lesson completions and overall quiz scores carry over on the same device and domain. The reorganized topics have their own quiz records.
 
-</details>
+## Languages and accessibility
 
-## Practice and review
+The interface and topic names support 21 languages, including right-to-left layouts for Arabic and Hebrew. Lesson text is written in English. Hindi titles and summaries are included for every lesson. Where available, the browser's on-device Translator API can translate additional text on request. This may require a language model download. Availability and translation quality vary by browser and language.
 
-| Tool | What to try |
-| --- | --- |
-| [Practice](https://dsalgolab.vercel.app/#/practice) | Identify a lesson from its opening diagram and example. |
-| [Challenges](https://dsalgolab.vercel.app/#/challenges) | Predict the next step, then watch the diagram reveal the answer. |
-| [Cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets) | Search lesson summaries, expand available pseudocode, and print the filtered selection. |
+Use the theme switch for light or dark mode. The app respects reduced motion preferences. The graph destinations can be selected with the keyboard.
 
-Both quiz modes let you choose a chapter or mix the whole course. A round has up to five questions. Retry the same questions or start a new round.
+## Run locally
 
-## Track your progress
+Open the extracted project folder in Antigravity or another editor. Use Node.js 22 or newer. The app has no npm runtime dependencies.
 
-Open [Progress](https://dsalgolab.vercel.app/#/progress) to find unfinished lessons and see what you have completed. Opening a lesson marks it **In progress**. Advancing to the final step marks it **Completed**.
+```sh
+npm run dev
+```
 
-| Dashboard view | How to read it |
-| --- | --- |
-| **Course progress** | The ring shows the percentage and number of lessons completed. Select **Completed**, **In progress**, or **Not started** to filter the lesson list. |
-| **By chapter** | Each numbered column represents a chapter. Each block represents one lesson. Select a column to filter by chapter. |
-| **Last 7 days** | Each bar counts lessons first completed on that local calendar day. Repeating a lesson leaves the count unchanged. Older completions without a recorded date still count toward course and chapter totals. |
-| **Practice** and **Challenges** | Each card shows your best score and total rounds played for that mode. Select it to start another round. |
+Open the local address printed in the terminal. Use an HTTP server so the browser can load ES modules.
 
-To resume an unfinished graph lesson, select **08** under **By chapter**, then **In progress** beside the ring. Select a lesson to return to its saved step. Select a filter again to clear it.
+```sh
+npm run build
+```
 
-### Reset progress
+Publish the generated `dist/` folder on a static host. Vercel uses the included `vercel.json`. Set `SITE_URL` to your public base URL for absolute social image links on other hosts. Hash routes require no server rewrites.
 
-Choose **Progress → Reset progress**. Select **Cancel** to keep your records or **Reset progress** to confirm. The reset applies to the whole course, even when a filter is active.
+## Tests and artwork
 
-- **Cleared** — completed lessons, saved steps, recent lessons, daily totals, quiz scores, and round counts.
-- **Kept** — language, theme, and the homepage grid or list preference.
-
-**A confirmed reset cannot be undone.** DSAlgo Lab saves progress in this browser for this site. Tabs share updates, while other browsers, devices, and local development addresses have separate records. If browser storage is blocked, refreshing the page can discard progress.
-
-## Run locally in Antigravity
-
-1. Clone this repository or download and extract its ZIP file.
-2. In Antigravity, choose **File → Open Folder** and select the folder containing `index.html` and `package.json`.
-3. With Node.js 18 or newer installed, open **Terminal → New Terminal** and run `npm run dev`. The app has no npm dependencies.
-4. Open the address printed in the terminal. The default is [http://127.0.0.1:5173/](http://127.0.0.1:5173/). If the port is busy, the server picks another one.
-
-Refresh the browser after saving changes. Press **Ctrl+C** in the terminal to stop the server.
-
-You can also serve the project with Python 3 using `python3 -m http.server 5173 --bind 127.0.0.1` or `py -m http.server 5173 --bind 127.0.0.1` on Windows.
-
-## Test and deploy
-
-The browser tests use Python 3 and Playwright. Skip the Chromium download if Chromium or Chrome is already on your system path.
+Run `node tests/verify.mjs` to check the syllabus, pseudocode references, diagrams, translations and homepage routes. The full browser suite also requires Python 3 and Playwright. From a Python virtual environment, run
 
 ```sh
 python -m pip install playwright
@@ -92,20 +53,12 @@ python -m playwright install chromium
 npm test
 ```
 
-`npm test` builds the site and runs the tests in fresh browser profiles under a subdirectory. The suite covers every lesson and step, all 21 languages, translation failures, mobile navigation, search, quizzes, printing, progress charts, and resets across tabs. Run `python tests/progress.py` to check the dashboard alone.
+The tests start a temporary local server and use disposable browser profiles. `npm run artwork` renders the sharing card and touch icon from the homepage graph and SVG mark.
 
-Run `npm run build` to generate `dist/` for any static host. [Vercel](./vercel.json) runs `node build.mjs` and publishes `dist/`. Relative asset paths also support hosting under a subdirectory.
+## Source and rights
 
-For absolute sharing and canonical links, set `SITE_URL` to the public URL including any path prefix. The [build script](./build.mjs) falls back to `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`. Redeploy after a domain change.
+The current edition was rebuilt with AI assistance. The application source, lessons, diagrams, UI strings and graphics are in `lab/`. The deployment uses the device's system fonts. The build uses Node.js built-ins. Playwright is a development tool and is excluded from the deployed site.
 
-## Where to edit
+The current build excludes the imported bundles, language packs, fonts and images used in earlier revisions. Earlier revisions have separate provenance. This edition's rights notice does not apply retroactively.
 
-| Area | Files |
-| --- | --- |
-| Homepage, sorting demo, and illustrations | [home.js](./assets/home.js), [home-sort.js](./assets/home-sort.js), [home-art.js](./assets/home-art.js), [home.css](./assets/home.css) |
-| Navigation, lessons, and diagrams | `assets/index-*.js`, `assets/later-*.js`, `assets/index-*.css` |
-| Progress charts, history, and reset | [progress.js](./assets/progress.js), [progress-store.js](./assets/progress-store.js), [progress.css](./assets/progress.css) |
-| Lesson filters and printable cheatsheets | [study.js](./assets/study.js), [study.css](./assets/study.css) |
-| Quizzes and scoring | [exercises.js](./assets/exercises.js), [exercises.css](./assets/exercises.css) |
-| Translations | `assets/i18n-*.js`, [home-strings.js](./assets/home-strings.js), [study-strings.js](./assets/study-strings.js) |
-| Browser tests | [tests/](./tests/) |
+See [LICENSE.txt](./LICENSE.txt) for the rights reserved in protectable original contributions. Standard algorithms and mathematical methods remain available to everyone.

@@ -1,0 +1,17 @@
+DSAlgo Lab
+Copyright © 2026 Vaibhav Kushwaha
+
+All rights reserved to the extent permitted by law.
+
+This notice applies only to original, copyrightable contributions to DSAlgo Lab
+in which Vaibhav Kushwaha holds rights. It does not claim ownership of standard
+algorithms, mathematical methods, facts, third-party works or trademarks, or
+material that is ineligible for copyright protection.
+
+You may use the hosted application for study. No additional license to reproduce,
+publish, adapt, redistribute, or commercially exploit the protected contributions
+is granted here. Rights under applicable law and any permissions granted under
+the hosting platform's terms are unaffected.
+
+This notice applies to the current edition. It does not relicense material in
+earlier versions of the project.
