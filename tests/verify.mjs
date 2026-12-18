@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { course, topics, index, lessonUrl, topicById } from '../lab/course.js'
 import { diagram, parseRows } from '../lab/diagram.js'
-import { escape, motif, network, shortest } from '../lab/art.js'
+import { escape, network, shortest } from '../lab/art.js'
+import { miniature } from '../lab/miniatures.js'
+import { insights } from '../lab/insights.js'
 import { languages, words } from '../lab/languages.js'
 import hindi from '../lab/hindi.js'
 import { matchesLesson } from '../lab/translate.js'
@@ -49,7 +51,7 @@ test('the syllabus and lookup tables agree on all 92 lessons', () => {
     assert.equal(topic.i, i, topic.id)
     assert.ok(topic.items.length, topic.id)
     text(topic.name, topic.id)
-    checkMarkup(motif(topic.symbol), topic.id)
+    checkMarkup(miniature(topic.symbol), topic.id)
     for (const lesson of topic.items) {
       assert.equal(lesson.topic, i, lesson.id)
       assert.equal(index.get(lesson.id), lesson, lesson.id)
@@ -62,6 +64,7 @@ test('the syllabus and lookup tables agree on all 92 lessons', () => {
 test('lessons have searchable clues, code, complexity and distinct quiz choices', () => {
   for (const lesson of course) {
     const { id, quiz, code } = lesson
+    text(insights[id], id + " missing key idea")
     for (const key of ['title', 'summary', 'time', 'space']) text(lesson[key], `${id} ${key}`)
     assert.ok(Array.isArray(code) && code.length, id)
     for (const line of code) text(line, `${id} pseudocode`)
@@ -78,7 +81,6 @@ function checkBoard(data, id, where) {
   const rows = parseRows(data)
   assert.ok(rows.length >= 1 && rows.length <= 4, `${where} row count`)
   let cells = 0
-  let drawings = 0
   for (const [i, { label, items }] of rows.entries()) {
     assert.ok(data.split('|')[i].includes(':'), `${where} needs a label separator`)
     text(label, where)
@@ -89,10 +91,8 @@ function checkBoard(data, id, where) {
     }
     if (label === 'Tree') {
       assert.ok(items.length <= 7 && items[0].text !== '_', `${where} invalid tree`)
-      drawings++
     } else if (label === 'Edges') {
       for (const item of items) assert.match(item.text, /^[A-Z][->][A-Z](-?\d+)?$/, where)
-      drawings++
     } else cells += items.length
   }
   const html = diagram(data, id)
@@ -100,8 +100,8 @@ function checkBoard(data, id, where) {
   assert.match(html, /role="img"/, where)
   assert.ok(html.includes(`aria-label="${escape(data)}"`), `${where} missing diagram description`)
   assert.match(html, /class="[^"]*\bfocus\b/, `${where} missing highlight`)
-  assert.equal(html.match(/<span\b/g)?.length ?? 0, cells, `${where} missing cells`)
-  assert.equal(html.match(/<svg\b/g)?.length ?? 0, drawings, `${where} missing drawings`)
+  assert.equal(html.match(/class="diagram-cell\b/g)?.length ?? 0, cells, `${where} missing cells`)
+  assert.equal(html.match(/<svg\b/g)?.length ?? 0, 1, `${where} missing drawings`)
 }
 
 test('every frame has a working bookmark, code line and rendered diagram', t => {

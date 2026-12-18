@@ -1,0 +1,175 @@
+/* The demo has a fixed reading order for its array and media controls. */
+#sort-demo {
+  --sd-ink:#172249;
+  --plain-face:var(--sd-face);
+  --plain-side:var(--sd-side);
+  --plain-top:var(--sd-top);
+  --sd-top:#ffffff;
+  --sd-face:#ecf0ff;
+  --sd-side:#c9d2f2;
+  --sd-active:#9894ff;
+  --sd-active-top:#c2c2ff;
+  --sd-active-side:#746de0;
+  --sd-end:#83e2d1;
+  --sd-end-top:#c1fff1;
+  --sd-end-side:#56bbac;
+  color:var(--ink);
+  width:100%;
+  min-width:0;
+  container-type:inline-size;
+}
+[data-mode=dark] #sort-demo {
+  --sd-ink:#0d1535;
+  --sd-top:#f6f7ff;
+  --sd-face:#d5ddff;
+  --sd-side:#91a1d2;
+}
+#sort-demo .sort-scene {
+  width:100%;
+  height:auto;
+  overflow:visible;
+  text-anchor:middle;
+  user-select:none;
+}
+#sort-demo .sort-paper {color:var(--brand);opacity:.18}
+#sort-demo .sort-shadow {fill:#253375;opacity:.17}
+[data-mode=dark] #sort-demo .sort-shadow {fill:#000;opacity:.42}
+#sort-demo .sort-ink {
+  stroke:var(--sd-ink);
+  stroke-width:2.3;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+}
+#sort-demo .sort-block.pair {
+  --sd-face:var(--sd-active);
+  --sd-top:var(--sd-active-top);
+  --sd-side:var(--sd-active-side);
+}
+#sort-demo .placed {
+  --sd-face:var(--sd-end);
+  --sd-top:var(--sd-end-top);
+  --sd-side:var(--sd-end-side);
+}
+#sort-demo .sort-mark {stroke-width:4;stroke:#c7cde8}
+#sort-demo .sort-mark.pair {stroke:#584de5}
+#sort-demo .sort-mark.placed {stroke:#128f7f}
+#sort-demo .sort-face {fill:var(--sd-face)}
+#sort-demo .sort-top {fill:var(--sd-top)}
+#sort-demo .sort-side {fill:var(--sd-side)}
+#sort-demo .sort-value {
+  font-size:26px;
+  font-weight:750;
+  fill:var(--sd-ink);
+  stroke:none;
+}
+#sort-demo .sort-badge {
+  stroke:var(--ink);
+  fill:none;
+  stroke-width:2.65;
+  font-size:17px;
+  font-weight:670;
+}
+#sort-demo .sort-badge rect {
+  fill:var(--surface);
+  stroke-width:2;
+}
+#sort-demo .sort-badge circle {fill:var(--ink)}
+#sort-demo .sort-badge text {stroke:none;fill:var(--ink)}
+#sort-demo .sort-badge .sort-divider {stroke-width:1.5;stroke:var(--border)}
+#sort-demo .sort-badge .sort-pair {fill:var(--brand);font-variant-numeric:tabular-nums;direction:ltr}
+@container (max-width:450px) {
+  #sort-demo .sort-caption {transform:scale(1.15)}
+}
+#sort-demo .sort-badge.placed {stroke:var(--mint)}
+#sort-demo .sort-badge.placed rect {fill:var(--aqua)}
+#sort-demo .sort-badge.placed text {fill:var(--mint)}
+#sort-demo .sort-controls {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(0px,1cqw,7px);
+  margin-top:2px;
+}
+#sort-demo .sort-controls a {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  margin-right:4px;
+  font-size:clamp(13px,3.6cqw,15px);
+  font-weight:650;
+  letter-spacing:-.02em;
+  min-height:38px;
+  white-space:nowrap;
+}
+#sort-demo .sort-controls a:after {
+  content:"";
+  width:1px;
+  height:20px;
+  background:var(--border);
+  margin-inline-start:clamp(1px,1cqw,9px);
+}
+#sort-demo .sort-controls a svg {transform:rotate(-45deg)}
+#sort-demo .sort-controls a:hover {color:var(--brand)}
+#sort-demo [data-sort] {
+  display:grid;
+  place-items:center;
+  color:var(--ink);
+  width:clamp(34px,11cqw,42px);
+  aspect-ratio:1;
+  border-radius:50%;
+}
+#sort-demo [data-sort=prev] svg {transform:scaleX(-1)}
+#sort-demo [data-sort]:disabled {opacity:.44}
+#sort-demo [data-sort=play] {
+  background:var(--ink);
+  color:var(--page);
+  box-shadow:0 3px 7px #17265525;
+}
+#sort-demo [data-sort]:hover:enabled {background:var(--accent);color:var(--brand)}
+#sort-demo [data-sort=play]:hover {background:var(--brand);color:var(--action)}
+#sort-demo .sort-status {
+  position:absolute;
+  height:1px;
+  width:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  #sort-demo .exchanging :is(.pass-ahead,.pass-behind) .sort-shift {
+    animation:sd-swap .54s ease-in-out both,sd-arc .54s ease-in-out both;
+  }
+  #sort-demo .exchanging :is(.sort-top,.sort-face,.sort-side) {
+    animation:sd-color .17s .34s linear backwards;
+  }
+  #sort-demo .exchanging .was-pair {
+    --old-face:var(--sd-active);
+    --old-top:var(--sd-active-top);
+    --old-side:var(--sd-active-side);
+  }
+  #sort-demo .exchanging .was-placed {
+    --old-face:var(--sd-end);
+    --old-top:var(--sd-end-top);
+    --old-side:var(--sd-end-side);
+  }
+  #sort-demo .exchanging .was-waiting {
+    --old-face:var(--plain-face);
+    --old-top:var(--plain-top);
+    --old-side:var(--plain-side);
+  }
+  #sort-demo .exchanging .sort-side {--old-color:var(--old-side)}
+  #sort-demo .exchanging .sort-face {--old-color:var(--old-face)}
+  #sort-demo .exchanging .sort-top {--old-color:var(--old-top)}
+  @keyframes sd-color {from {fill:var(--old-color)}}
+  @keyframes sd-arc {
+    0%,100% {translate:0}
+    50% {translate:0 var(--lift)}
+  }
+  #sort-demo .pass-behind {--lift:-29px}
+  #sort-demo .pass-ahead {--lift:20px}
+  #sort-demo .exchanging .sort-badge {animation:sd-annotate .18s .4s ease-out both}
+  @keyframes sd-swap {
+    from {transform:translate(var(--from-x),var(--from-y))}
+    to {transform:translate(0,0)}
+  }
+  @keyframes sd-annotate {from{opacity:0}to{opacity:1}}
+}

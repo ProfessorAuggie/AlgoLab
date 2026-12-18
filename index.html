@@ -6,13 +6,13 @@
   <title>DSAlgo Lab | Interactive data structures and algorithms</title>
   <meta name="author" content="Vaibhav Kushwaha">
   <meta name="description" content="Trace examples of algorithms, compare their costs, and practice making the next decision. Study at your own pace with DSAlgo Lab.">
-  <meta name="theme-color" content="#f6f8ff">
+  <meta name="theme-color" content="#f4f6fe">
   <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="DSAlgo Lab">
   <meta property="og:description" content="Follow the data through each decision, then test what you know.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="./share.png">
-  <meta property="og:image:alt" content="DSAlgo Lab with a weighted network tracing the shortest path">
+  <meta property="og:image:alt" content="DSAlgo Lab showing two columns about to swap in bubble sort">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./lab/mark.svg" type="image/svg+xml">
   <link rel="license" href="./LICENSE.txt">
@@ -26,11 +26,18 @@
     document.documentElement.dataset.mode = mode
   </script>
   <link rel="stylesheet" href="./lab/screen.css">
+  <link rel="stylesheet" href="./lab/workspace.css">
+  <link rel="stylesheet" href="./lab/diagram.css">
+  <link rel="stylesheet" href="./lab/sort-demo.css">
+  <link rel="stylesheet" href="./lab/study.css">
   <script type="module" src="./lab/main.js"></script>
 </head>
 <body>
   <header id="mast"></header>
-  <main id="body"></main>
+  <div id="workspace">
+    <aside id="rail"></aside>
+    <main id="body"></main>
+  </div>
   <footer id="end"></footer>
   <dialog id="dialog"></dialog>
   <noscript>Enable JavaScript to run DSAlgo Lab.</noscript>

@@ -4,16 +4,22 @@
 
 [Open DSAlgo Lab](https://dsalgolab.vercel.app/) · [Browse the lessons](https://dsalgolab.vercel.app/#/lessons) · [Practice](https://dsalgolab.vercel.app/#/practice) · [View progress](https://dsalgolab.vercel.app/#/progress)
 
-![A graph in DSAlgo Lab showing a shortest route from A to G with a cost of nine](./share.png)
+![DSAlgo Lab with an illustrated bubble sort demonstration](./share.png)
 
 DSAlgo Lab teaches data structures and algorithms through 92 worked examples in 14 topics. The course has 620 illustrated steps. Each step pairs a change in the data with an explanation and the corresponding line of pseudocode.
 
 ## Try it
 
-1. Pick a destination on the homepage graph. Compare the highlighted path and its cost with a route you choose yourself.
+1. Play the bubble sort demo on the homepage. Use the step controls to predict which two columns will swap. Select the second dot to explore the shortest path between points on a graph.
 2. Open [Two pointers](https://dsalgolab.vercel.app/#/two-pointers/1). Predict which end of the sequence to discard before advancing. Use the arrow keys to step through the example or play it at your preferred speed.
 3. Try a challenge from the lesson or take a practice round to identify algorithms from their behavior.
 4. Review time and space costs in the searchable, printable [cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets). Use **Ctrl K** or **⌘ K** to jump to a lesson.
+
+## Navigate the course
+
+Choose a chapter on the homepage to see its lessons without leaving the page. The course sidebar lets you open another chapter, jump to a saved lesson or see your completion count. On smaller screens, open the menu to reach the same controls.
+
+Each lesson has a diagram, a short explanation, a key idea and a pseudocode panel that highlights the current operation. Select a step on the timeline to replay it. On mobile, **Back** and **Next** stay at the bottom of the screen.
 
 ## Learning history
 
@@ -53,7 +59,7 @@ python -m playwright install chromium
 npm test
 ```
 
-The tests start a temporary local server and use disposable browser profiles. `npm run artwork` renders the sharing card and touch icon from the homepage graph and SVG mark.
+The tests start a temporary local server and use disposable browser profiles. `npm run artwork` renders the sharing card and touch icon from the homepage sorting demo and SVG mark.
 
 ## Source and rights
 

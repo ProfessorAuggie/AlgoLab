@@ -1,7 +1,11 @@
+import { miniature } from './miniatures.js'
+import { mountSort } from './sort-demo.js'
+import { insights } from './insights.js'
+import { outline, bindOutline, refreshOutline, revealCurrent } from './outline.js'
 import { course, topics, index, lessonUrl, topicById } from './course.js'
 import { languageMenu, searchMenu, confirmReset, popup, dismiss } from './menus.js'
 import { visit, stepIndex, done, positions, last, save, setting, watch, reset } from './records.js'
-import { icon, escape as h, motif, network } from './art.js'
+import { icon, escape as h, network } from './art.js'
 import { diagram } from './diagram.js'
 import { library, quiz, codeBlock, costs } from './study.js'
 import { words, languages } from './languages.js'
@@ -21,10 +25,15 @@ let lang = setting('lang') || (browserLocale.language === 'zh'
   : browserLocale.language)
 if (!Object.hasOwn(languages,lang)) lang = 'en'
 let t,names, timer=0, delay=2400, target=6
-const keys = ['home','course','practice','challenges','reference','progress']
-const routes = ['','lessons','practice','challenges','cheatsheets','progress']
-const icons = ['home','book','pulse','flag','file','chart']
-const brand = `<a class="identity" href="#/"><img src="./lab/mark.svg" width="37" height="37" alt=""><span>DSAlgo <b>Lab</b></span></a>`
+const keys = ['course','practice','reference','challenges','progress']
+const routes = ['lessons','practice','cheatsheets','challenges','progress']
+const icons = ['book','code','file','trophy','chart']
+const brand = `<a class="identity" href="#/"><img src="./lab/mark.svg" width="34" height="34" alt="">
+  <span>DSAlgo <b>Lab</b><small lang="en">By Vaibhav Kushwaha</small></span></a>`
+let disposeDemo, demo=0
+const rail = $('#rail')
+new ResizeObserver(()=>doc.style.setProperty('--bar-height',mast.offsetHeight+'px')).observe(mast)
+
 function button(key, label, action, extra='') {
   return `<button type="button" class="square ${extra}" id="${action}" aria-label="${h(label)}" title="${h(label)}">${icon(key,20)}</button>`
 }
@@ -53,7 +62,7 @@ system.addEventListener('change',e=>{
   if (!setting('theme')) applyMode(e.matches?'dark':'light')
 })
 
-function shell(section) {
+function shell(section, sub) {
   setLocale(lang)
   doc.lang=lang
   doc.dir=['he','ar'].includes(lang)?'rtl':'ltr'
@@ -61,18 +70,21 @@ function shell(section) {
   names=topicNames(lang)
   mast.classList.toggle('localized',lang!=='en')
   const current = index.has(section) ? 'lessons' : section
+  document.body.dataset.view = index.has(section)?'lesson':routes.includes(current)?current:'home'
   const links = keys.map((key,i)=>`<a href="#/${routes[i]}" ${current===routes[i]?'aria-current="page"':''}>
-     ${icon(icons[i],17)}<span>${t[key]}</span></a>`).join('')
-  mast.innerHTML=`<div class="wrap bar">${brand}
+     ${icon(icons[i],18)}<span>${key==='course' && lang==='en'?'Learn':t[key]}</span></a>`).join('')
+  mast.innerHTML=`<div class="wrap bar">${button('menu',t.course,'menu')}${brand}
     <nav>${links}</nav>
     <div class="utilities">
-    ${button('search',t.search+' (Ctrl K)','search')}
-    <button id="language" title="${t.language}" aria-label="${t.language}">${icon('globe',17)} <span>${lang.slice(0,2).toUpperCase()}</span></button>
+    <button type="button" id="search" aria-label="${h(t.search)} (Ctrl K)" title="${h(t.search)} (Ctrl K)">
+      ${icon('search',18)}<span>${lang==='en'?'Search topics, algorithms…':h(t.search)}</span></button>
+    <button id="language" title="${t.language}" aria-label="${t.language}">${icon('globe',16)} <span>${lang.slice(0,2).toUpperCase()}</span>${icon('expand',13)}</button>
     ${button('moon',t.theme,'theme')}
-    ${button('menu',t.course,'menu')}
     </div></div>
     ${lang!=='en' && !enabled() ? `<div class="notice"><span lang="en">English · ${course.length} lessons</span><button id="translate">${t.translation} ${icon('down',14)}</button></div>`:''}`
-  $('#end').innerHTML=`<div class="wrap foot"><span>DSAlgo Lab <i>•</i> <span lang="en">A project by <strong>Vaibhav Kushwaha</strong> <a class="rights" href="./LICENSE.txt" aria-label="Copyright notice">©</a></span></span><a href="#/progress">${t.progress} · ${done.size} / ${course.length} ${icon('right',16)}</a></div>`
+  $('#end').innerHTML=`<div class="wrap foot"><span>DSAlgo Lab <i>•</i> <span lang="en">A project by <strong>Vaibhav Kushwaha</strong> <a class="rights" href="./LICENSE.txt" aria-label="Copyright notice">©</a></span></span><a href="#/progress">${t.progress} · ${done.size} / ${course.length}${icon('right',16)}</a></div>`
+  rail.innerHTML=document.body.dataset.view==='home'?'':outline(section,sub,names,t)
+  bindOutline(rail)
   applyMode(doc.dataset.mode)
   $('#theme').onclick=()=>{
     const next=doc.dataset.mode==='light'?'dark':'light'
@@ -85,7 +97,9 @@ function shell(section) {
   }
   $('#menu').onclick=()=>{
     stop()
-    popup('DSAlgo Lab',`<nav class="stacked">${links}</nav>`,t)
+    popup('DSAlgo Lab',`<nav class="stacked">${links}</nav>${outline(section,sub,names,t)}`,t)
+    bindOutline($('#dialog'))
+    translateVisible()
   }
   $('#search').onclick=openSearch
   if($('#translate')) $('#translate').onclick=async e=>{
@@ -100,24 +114,48 @@ function shell(section) {
 }
 
 function hero() {
-  const title=lang==='en'?'Learn algorithms by<br><em>tracing every move.</em>':h(t.headline)
+  const title=lang==='en'?`Data structures<br>&amp; algorithms,<br><em>step by step.<svg aria-hidden="true" viewBox="0 0 400 19" preserveAspectRatio="none"><path d="M4 15Q158 -5 396 12Q384 15 333 14Q180 5 6 19Z"/></svg></em>`:h(t.headline)
   const start=last ?? course[0]
+  const intro=lang==='en'?`Explore ${course.length} interactive lessons with visual walkthroughs, pseudocode, and practice questions.`:h(t.intro)
   return `<section class="hero">
     <div class="welcome">
-      <div class="details">${icon('layers',17)} ${course.length} ${t.course} <i></i> ${topics.length} ${t.topics}</div>
       <h1>${title}</h1>
-      <p>${t.intro}</p>
-      <div class="actions"><a class="btn hero-btn" href="${lessonUrl(start,positions.get(start.id))}">${last?t.resume:t.start} ${icon('right',18)}</a>
-        <button id="browse" class="btn">${t.browse} ${icon('down',17)}</button></div>
+      <p>${intro}</p>
+      <div class="actions"><a class="btn primary hero-btn" href="${lessonUrl(start,positions.get(start.id))}">${last?t.resume:t.start} ${icon('right',19)}</a>
+        <button id="browse" class="btn">${lang==='en'?'Browse chapters':t.browse} ${icon('down',18)}</button></div>
     </div>
-    <div class="map-wrap"><div id="network">${network(target)}</div>
-      <a class="map-link" href="#/shortest-paths/1"><span data-translate>${h(index.get('shortest-paths').title)}</span> ${icon('chevron',14)}</a>
+    <div class="demos">
+      <div id="sort-demo"></div>
+      <div class="map-wrap" hidden>
+        <div id="network">${network(target)}</div>
+        <a class="map-link" href="#/shortest-paths/1"><span data-translate>${h(index.get('shortest-paths').title)}</span> ${icon('chevron',14)}</a>
+      </div>
+      <div class="demo-selector">
+        <button data-demo="0" aria-label="${h(index.get('simple-sorts').title)}" title="${h(index.get('simple-sorts').title)}"></button>
+        <button data-demo="1" aria-label="${h(index.get('shortest-paths').title)}" title="${h(index.get('shortest-paths').title)}"></button>
+      </div>
+      <button id="switch-demo" aria-label="${t.next}" title="${t.next}">${icon('chevron',20)}</button>
     </div>
   </section>`
 }
-function bindMap() {
+function bindDemos() {
   $('#browse').onclick=()=>$('#topics').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-  const wrap=$('#network')
+  const sort=$('#sort-demo'), map=$('.map-wrap'), wrap=$('#network')
+  const switchTo=i=>{
+    demo=i
+    sort.hidden=demo===1
+    map.hidden=demo===0
+    if(!sort.hidden && !disposeDemo) disposeDemo=mountSort(sort,t)
+    for (const button of main.querySelectorAll('[data-demo]')) {
+      button.setAttribute('aria-pressed',String(Number(button.dataset.demo)===demo))
+    }
+    const title=$('[data-demo="'+(1-demo)+'"]').title
+    $('#switch-demo').title=title
+    $('#switch-demo').setAttribute('aria-label',title)
+  }
+  for (const btn of main.querySelectorAll('[data-demo]')) btn.onclick=()=>switchTo(Number(btn.dataset.demo))
+  $('#switch-demo').onclick=()=>switchTo(1-demo)
+  switchTo(demo)
   const update=e=>{
     const node=e.target.closest('[data-dest]')
     if (!node) return
@@ -128,26 +166,37 @@ function bindMap() {
   wrap.onclick=update
   wrap.onkeydown=e=>{ if(['Enter',' '].includes(e.key)){e.preventDefault();update(e)} }
 }
+
+
 function catalogue(home) {
   const layout=setting('layout')==='list'?'list':'grid'
   main.innerHTML=`<div class="wrap catalogue">${home?hero():''}
     <section id="topics">
-      <div class="titlebar"><div><h${home?2:1}>${home?t.topics:t.course} <small>${home?topics.length:course.length}</small></h${home?2:1}></div>
-        <div class="topic-tools"><button class="quick-search" id="find">${icon('search',17)} <span>${t.search}</span><kbd>Ctrl K</kbd></button>
+      <div class="titlebar"><div><h${home?2:1}>${home?(lang==='en'?'Course chapters':t.topics):t.course} <small>${home?topics.length:course.length}</small></h${home?2:1}></div>
+        <div class="topic-tools">
           <div class="switch">${button('grid',t.grid,'grid')}${button('list',t.list,'list')}</div></div></div>
       <div id="catalog" class="${layout}">${topics.map(({items,i,symbol,id})=>{
         const n=items.filter(item=>done.has(item.id)).length
-        return `<a class="topic family-${i%6}" href="#/lessons/${id}">
-          <div class="tile"><small>${num(i+1)}</small>${motif(symbol)}</div>
+        return `<a class="topic" href="#/lessons/${id}">
+          <div class="tile"><small>${num(i+1)}</small>${miniature(symbol)}</div>
           <div class="topic-text"><strong>${h(names[i])}</strong>
-            <span>${n?n+' / ':''}${items.length} ${t.course}</span></div>
-          ${icon(n===items.length?'check':'chevron',18)}
+            <span>${n?n+' / ':''}${items.length} ${t.course.toLocaleLowerCase(lang)}</span></div>
+          ${icon(n===items.length?'check':'diagonal',18)}
           ${n?`<i style="width:${100*n/items.length}%"></i>`:''}
         </a>`
       }).join('')}</div>
     </section></div>`
-  if(home) bindMap()
-  $('#find').onclick=openSearch
+  if(home) {
+    bindDemos()
+    for (const link of main.querySelectorAll('.topic')) {
+      link.setAttribute('aria-haspopup','dialog')
+      link.onclick=e=>{
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        chapterDialog(topicById(link.hash.split('/').at(-1)))
+      }
+    }
+  }
   const setLayout=value=>{
     $('#catalog').className=value
     for(const mode of ['grid','list']) $('#'+mode).setAttribute('aria-pressed',String(mode===value))
@@ -155,11 +204,28 @@ function catalogue(home) {
   setLayout(layout)
   for(const mode of ['grid','list']) $('#'+mode).onclick=()=>{save('layout',mode); setLayout(mode)}
 }
+function chapterDialog(topic) {
+  const {i,items,symbol,id}=topic
+  const count=items.filter(item=>done.has(item.id)).length
+  popup(names[i],`<section class="chapter-picker">
+      <div class="chapter-summary">${miniature(symbol)}
+        <div><strong>${num(i+1)} / ${topics.length}</strong>
+        <p>${t.done} · ${count} / ${items.length}</p></div></div>
+      <div class="syllabus">${items.map((item,k)=>`<a href="${lessonUrl(item,positions.get(item.id))}">
+        <b>${done.has(item.id)?icon('check',17):num(k+1)}</b>
+        <span data-translate>${h(item.title)}</span>${icon('chevron',16)}
+      </a>`).join('')}</div>
+      <div class="actions"><a class="btn" href="#/practice/${id}">${icon('code',17)}${t.practice}</a>
+        <a class="btn primary" href="#/challenges/${id}">${icon('trophy',17)}${t.challenges}</a></div>
+    </section>`,t)
+  translateVisible()
+}
+
 function topicPage(topic) {
   const {i, items, symbol,id}=topic
   main.innerHTML=`<div class="wrap focused">
     <a href="#/lessons" class="backlink">${icon('left',16)} ${t.course}</a>
-    <div class="topic-intro family-${i%6}"><div><div class="eyebrow">${num(i+1)} / ${topics.length}</div><h1>${h(names[i])}</h1><p>${items.length} ${t.course}</p></div>${motif(symbol)}</div>
+    <div class="topic-intro"><div><div class="eyebrow">${num(i+1)} / ${topics.length}</div><h1>${h(names[i])}</h1><p>${items.length} ${t.course.toLocaleLowerCase(lang)}</p></div>${miniature(symbol)}</div>
     <section class="surface syllabus">${items.map((item,j)=>
       `<a href="${lessonUrl(item,positions.get(item.id))}"><b>${done.has(item.id)?icon('check',20):num(j+1)}</b><div><h3 data-translate>${h(item.title)}</h3><p data-translate>${h(item.summary)}</p></div>${icon('chevron',18)}</a>`).join('')}</section>
     <div class="actions"><a class="btn" href="#/practice/${id}">${icon('pulse')} ${t.practice}</a><a class="btn primary" href="#/challenges/${id}">${icon('flag')} ${t.challenges}</a></div>
@@ -178,6 +244,7 @@ function stop() {
 function go(item,i,auto=false) {
   if(!auto) stop()
   if(i<0 || i>=item.steps.length) return
+  if (!auto && window.innerWidth<800 && window.scrollY>60) window.scrollTo(0,0)
   const url=lessonUrl(item,i)
   if(location.hash!==url) {
     if(auto) history.replaceState(null,'',url)
@@ -199,19 +266,23 @@ function showFrame(item,i) {
   const next = course[course.indexOf(item)+1]
   const field=$('#field')
   field.innerHTML=diagram(data,item.id)
-  $('#narration').innerHTML=`<span class="eyebrow">${t.step} ${i+1} / ${item.steps.length}</span>
+  const counter=`${t.step} ${i+1} / ${item.steps.length}`
+  $('#step-count').textContent=counter
+  $('#narration').innerHTML=`<div class="eyebrow"><span>${counter}</span><span class="step-line">${icon('code',14)} ${line}</span></div>
     <h2 data-translate>${h(name)}</h2><p data-translate>${h(explanation)}</p>`
   $('#previous').disabled=i===0
+  $('#previous').title=t.previous
   const forward=$('#next')
-  forward.innerHTML=(lastStep?(next?t.nextLesson:t.progress):t.next)+icon('right',16)
+  const title=lastStep?next?.title:item.steps[i+1][0]
+  const label=lastStep?(next?t.nextLesson:t.progress):t.next
+  forward.title=title || label
+  forward.innerHTML=`<span>${label}${title?`<span class="upcoming"> · <span data-translate>${h(title)}</span></span>`:''}</span>`+icon('right',16)
   forward.onclick=()=>{
     if(lastStep) location.hash=next?lessonUrl(next):'#/progress'
     else go(item,i+1)
   }
-  $('#timeline').innerHTML=item.steps.map(([title],k)=>
-    `<button aria-label="${t.step} ${k+1} · ${h(title)}" title="${h(title)}" ${k===i?'aria-current="step"':''} class="${k<i?'passed':''}" data-k="${k}">${k+1}</button>`
-  ).join('')
-  $('#timeline').onclick = e=>{const btn=e.target.closest('button'); if(btn) go(item,Number(btn.dataset.k))}
+  refreshOutline(item,i)
+  selectStep(i)
   $('#previous').onclick=()=>go(item,i-1)
   $('#restart').onclick=()=>go(item,0)
   $('#play').onclick=()=>{
@@ -238,36 +309,95 @@ function lesson(item,raw) {
   const requested = Number(raw)-1
   const i=Number.isInteger(requested)?stepIndex(item,requested):positions.get(item.id)||0
   if(location.hash!==lessonUrl(item,i)) history.replaceState(null,'',lessonUrl(item,i))
-  main.innerHTML=`<article class="wrap lesson">
-    <div class="breadcrumbs"><a href="#/lessons">${t.course}</a>${icon('chevron',15)}
-    <a href="#/lessons/${topic.id}">${h(names[item.topic])}</a></div>
-    <div class="titlebar"><h1 data-translate>${h(item.title)}</h1>
-      <button id="jump" class="btn">${icon('list',18)}${t.course}</button></div>
-    <div class="workbench">
-      <section class="surface experiment">
-        <div class="toolbar">${button('reset',t.restart,'restart')}${button('play',t.play,'play')}
-        <select aria-label="Playback speed" dir="ltr" id="speed">${[4800,2400,1200,600].map(n=>`<option value="${n}" ${delay===n?'selected':''}>${2400/n}×</option>`).join('')}</select>
-        <div id="timeline" dir="ltr"></div></div>
-        <div id="field"></div>
-        <section id="narration" aria-live="polite"></section>
-        <div class="frame-actions"><button class="btn" id="previous">${icon('left',16)} ${t.previous}</button>
-          <button class="btn primary" id="next"></button></div>
-      </section>
-      <aside><div class="surface explanation"><h2>${icon('info',18)}${t.untitled}</h2>
-        <p data-translate>${h(item.summary)}</p>${costs(item,t)}</div>
-        <section class="surface coding"><h2>${icon('code',18)}${t.code}</h2>${codeBlock(item)}</section>
-        <a class="challenge" href="#/challenges/${item.id}">${icon('flag',18)}${t.challenges} ${icon('right',17)}</a></aside>
-    </div></article>`
-  $('#jump').onclick=openSearch
+  const chapter=topic.items.indexOf(item)+1
+  main.innerHTML=`<article class="lesson">
+    <section class="surface experiment">
+      <header class="lesson-intro">
+        <h1 data-translate>${h(item.title)}</h1>
+        <a href="#/lessons/${topic.id}">
+          <span><strong><b>${num(topic.i+1)}</b> ${h(names[item.topic])}</strong>
+            <small>${t.lesson} ${chapter} / ${topic.items.length}</small></span>
+          ${miniature(topic.symbol)}
+        </a>
+      </header>
+      <div id="field"></div>
+      <div class="steps">
+        <div class="toolbar">
+          <strong>${lang==='en'?'In this lesson':t.lesson}</strong>
+          <span class="shortcut"><kbd>←</kbd><kbd>→</kbd></span>
+          <span id="step-count"></span>
+          ${button('reset',t.restart,'restart')}${button('play',t.play,'play')}
+          <select aria-label="Playback speed" dir="ltr" id="speed">${[4800,2400,1200,600].map(n=>`<option value="${n}" ${delay===n?'selected':''}>${2400/n}×</option>`).join('')}</select>
+        </div>
+        <div class="step-strip">
+          ${button('chevron',t.previous,'earlier')}
+          <div id="timeline" dir="ltr">${item.steps.map(([title],k)=>
+            `<div class="step-mark"><button aria-label="${t.step} ${k+1} · ${h(title)}" title="${h(title)}" data-k="${k}">${k+1}</button><span data-translate>${h(title)}</span></div>`
+          ).join('')}</div>
+          ${button('chevron',t.next,'later')}
+        </div>
+      </div>
+    </section>
+    <section class="surface guidance">
+      <div id="narration" aria-live="polite"></div>
+      <div class="insight">${icon('bulb',19)}
+        <div><strong>${lang==='en'?'Key idea':t.untitled}</strong><p data-translate>${h(insights[item.id])}</p></div>
+      </div>
+      <div class="frame-actions"><button class="btn" id="previous">${icon('left',16)} <span>${lang==='en'?'Back':t.previous}</span></button>
+        <button class="btn primary" id="next"></button></div>
+    </section>
+    <aside class="lesson-notes">
+      <section class="surface coding"><h2>${icon('code',18)}${t.code}</h2>${codeBlock(item)}</section>
+      <section class="surface explanation"><h2>${icon('info',18)}${t.untitled}</h2>
+        <p data-translate>${h(item.summary)}</p>${costs(item,t)}</section>
+      <a class="challenge" href="#/challenges/${item.id}">${icon('trophy',18)}${t.challenges} ${icon('right',17)}</a>
+    </aside>
+  </article>`
+  const tape=$('#timeline')
+  const scrollSteps=dir=>tape.scrollBy({left:dir*tape.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  $('#earlier').onclick=()=>scrollSteps(-1)
+  $('#later').onclick=()=>scrollSteps(1)
+  tape.onscroll=updateScrollButtons
+  tape.onclick=e=>{
+    const btn=e.target.closest('.step-mark')?.querySelector('button')
+    if(btn) go(item,Number(btn.dataset.k))
+  }
   showFrame(item,i)
 }
+function updateScrollButtons() {
+  const tape=$('#timeline')
+  if(!tape) return
+  $('#earlier').disabled=tape.scrollLeft<=1
+  $('#later').disabled=tape.scrollLeft+tape.clientWidth>=tape.scrollWidth-1
+}
+function selectStep(i) {
+  const tape=$('#timeline')
+  const active=tape.children[i]
+  for (const [k,btn] of tape.querySelectorAll('button').entries()) {
+    if(i===k) btn.setAttribute('aria-current','step')
+    else btn.removeAttribute('aria-current')
+    btn.classList.toggle('passed',k<i)
+  }
+  if(active.offsetLeft<tape.scrollLeft || active.offsetLeft+active.offsetWidth>tape.scrollLeft+tape.clientWidth)
+    tape.scrollLeft=active.offsetLeft+(active.offsetWidth-tape.clientWidth)/2
+  updateScrollButtons()
+}
+window.addEventListener('resize',()=>{
+  const step=$('#timeline [aria-current]')
+  if(step) selectStep(Number(step.dataset.k))
+  revealCurrent(rail)
+})
+
+
 function resetDialog() {
   confirmReset(t,()=>{reset();render()})
 }
 function render() {
   const [section,sub]=parts()
   if ($('#dialog').open) dismiss()
-  shell(section)
+  disposeDemo?.()
+  disposeDemo=null
+  shell(section,sub)
   const item=index.get(section)
   if (item) lesson(item,sub)
   else if (['practice','challenges'].includes(section)) quiz(main,section,sub,t,names,translateVisible)

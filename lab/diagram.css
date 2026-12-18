@@ -1,0 +1,132 @@
+/* The illustrated stage is self-contained in lessons and practice. */
+.board[role="img"] {
+  --line: #17264d;
+  --paper: #fcfdff;
+  --front: #f5f7ff;
+  --flank: #a9b8ee;
+  --plane: #e8edff;
+  --base: #1b2851;
+  --value: #152448;
+  --focal: #524ae4;
+  --pin: #4941cd;
+  --muted-line: #8192bc;
+  --complete: #147e72;
+  --faint: #dce5fe;
+  isolation: isolate;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  background: var(--surface);
+  container-type: inline-size;
+}
+[data-mode=dark] .board {
+  --line: #b6c4ed;
+  --paper: #1d2948;
+  --front: #e5e9ff;
+  --flank: #8798d4;
+  --plane: #bdcaff;
+  --base: #233362;
+  --focal: #564cd9;
+  --pin: #b2adff;
+  --complete: #5bdfca;
+  --muted-line: #8496c3;
+  --faint: #243456;
+}
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: repeating-linear-gradient(26.565deg, transparent 0 15px, var(--faint) 15px 16px),
+    repeating-linear-gradient(-26.565deg, transparent 0 15px, var(--faint) 15px 16px);
+  mask-image: radial-gradient(ellipse closest-side, #000 20%, transparent 145%);
+}
+.board .scene {
+  width: 100%;
+  max-width: 710px;
+  max-height: 100%;
+  text-anchor: middle;
+  font-family: var(--mono);
+  font-weight: 650;
+  fill: var(--ink);
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.board .label {font-family: system-ui,sans-serif;font-weight: 670}
+.board .guide {fill:none;stroke:var(--muted-line);stroke-width:1.5;stroke-dasharray:4 5}
+.board .pin {stroke:var(--pin);fill:var(--pin)}
+.board .wire {stroke:var(--line);fill:none;stroke-width:2.2}
+.board .wire.fixed {stroke:var(--complete);stroke-width:3.3}
+.board .wire.focus {stroke:var(--pin);stroke-width:3.9}
+.board .wire.past {stroke:var(--muted-line);stroke-dasharray:5 5}
+.board .weight {fill:var(--surface);stroke:var(--line);stroke-width:1.45}
+.board .weight.fixed {fill:var(--aqua);stroke:var(--mint)}
+.board .weight.focus {fill:var(--focal);stroke:var(--pin)}
+.board .weight.past {stroke:var(--muted-line)}
+.board .plate {fill:var(--base);stroke:var(--line)}
+.board .edge {fill:var(--plane);stroke:var(--line)}
+.board .platform {fill:var(--front);stroke:var(--line)}
+.board .tile3d {
+  --face: var(--front);
+  --side: var(--flank);
+  --lid: #fff;
+  --outline: #17264d;
+  --digit: var(--value);
+}
+.board .tile3d.focus {
+  --face: var(--focal);
+  --side: #352ea3;
+  --lid: #9d9aff;
+  --digit: white;
+}
+.board .tile3d.fixed {
+  --face: #b2f6e5;
+  --side: #5dcab6;
+  --lid: #e2fff6;
+  --digit: #05564f;
+  --outline: #075c52;
+}
+.board .tile3d.past {
+  --face: var(--paper);
+  --side: var(--faint);
+  --lid: var(--surface);
+  --digit: var(--quiet);
+  --outline: var(--muted-line);
+}
+.board .tile3d .panel {fill:var(--face);stroke:var(--outline)}
+.board .tile3d .flank {fill:var(--side);stroke:var(--outline)}
+.board .tile3d .lid {fill:var(--lid);stroke:var(--outline)}
+.board .tile3d .hatch {fill:none;stroke:var(--outline);stroke-width:.8;opacity:.45}
+.board .tile3d .digit {fill:var(--digit)}
+.board .tile3d.empty .panel {fill:var(--paper);stroke:var(--muted-line);stroke-dasharray:4 4}
+.board .tile3d.empty .digit {fill:var(--quiet)}
+.board .count-work {fill:var(--pin)}
+.board .count-size {fill:var(--complete)}
+.board .count-blank {fill:var(--border)}
+.board .flag {fill:var(--base);stroke:var(--line)}
+.board .flag.focus {fill:var(--focal)}
+.board .flag.fixed {fill:#106d61}
+.board .flag.past {fill:var(--quiet)}
+.board .bright {fill:#fff}
+.board .dark-digit {fill:#17264d}
+.board .readout {fill:var(--paper);stroke:var(--muted-line);stroke-width:1.1}
+.board .readout.focus {stroke:var(--pin);stroke-width:2.3}
+.board .readout.fixed {stroke:var(--complete)}
+.board .readout.past {stroke-dasharray:3 4}
+.board .read-value {fill:var(--ink)}
+.board .read-value.focus {fill:var(--pin)}
+.board .read-value.fixed {fill:var(--mint)}
+.board .read-value.past {fill:var(--quiet)}
+@media (prefers-reduced-motion: no-preference) {
+  .board .tile3d.focus {animation: trace-mark .28s ease-out}
+  .board .wire.focus {animation: trace-wire .35s ease-out}
+  @keyframes trace-mark {from {translate:0 7px} to {translate:0 0}}
+  @keyframes trace-wire {from {stroke-width:6} to {stroke-width:3.9}}
+}

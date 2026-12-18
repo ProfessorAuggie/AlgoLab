@@ -8,19 +8,18 @@ def render(browser, url):
         locale="en-US", color_scheme="light", reduced_motion="reduce",
     )
     page.goto(url)
-    page.wait_for_selector(".hero .map")
+    page.wait_for_selector(".hero .sort-scene")
     page.add_style_tag(content="""
-        #mast, #end, .hero .actions, .map-link, .catalogue > :not(.hero) {display: none}
+        #mast, #end, .actions, .map-link, #sort-demo .sort-controls,
+        #switch-demo, .demo-selector, .catalogue > :not(.hero) {display: none}
         .hero {position: fixed; inset: 0; width: 100%; height: 100%; margin: 0;
-               border-radius: 0; padding: 56px; grid-template-columns: 1fr 1fr}
-        .welcome .identity {font-size: 39px; color: white; margin-bottom: 50px; gap: 14px}
-        .welcome .identity b {color: #85ecd8}
-        .welcome .identity img {width: 60px; height: 60px}
-        .welcome .details {font-size: 18px}
-        .welcome .details svg {width: 22px; height: 22px}
-        .welcome h1 {font-size: 54px; margin-block: 22px}
-        .welcome p {font-size: 21px; max-width: 480px}
-        .path-stats {font-size: 18px; margin-top: 32px; padding: 12px 20px}
+               padding: 50px 47px 56px 62px; grid-template-columns: 1fr 1.31fr;
+               gap: 0; border: none; background: var(--page)}
+        .welcome .identity {font-size: 34px; margin-bottom: 52px; gap: 14px}
+        .welcome .identity img {width: 56px; height: 56px; border-radius: 14px}
+        .welcome .identity small {font-size: 15px; margin-top: 8px}
+        .welcome h1 {font-size: 61px; margin-block: 22px}
+        .welcome p {font-size: 20px; max-width: 450px}
     """)
     page.evaluate("""() => {
         document.querySelector('.welcome').prepend(document.querySelector('.identity'))
@@ -28,7 +27,7 @@ def render(browser, url):
     page.screenshot(path=ROOT / "share.png", animations="disabled")
     page.set_viewport_size({"width": 180, "height": 180})
     page.set_content("""
-      <body style="margin:0;background:#5147df">
+      <body style="margin:0;background:#141d41">
         <img style="display:block" src="./lab/mark.svg" width="180" height="180">
       </body>
     """)
