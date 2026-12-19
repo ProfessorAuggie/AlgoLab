@@ -2,7 +2,7 @@ import { cp, mkdir, readFile, writeFile, readdir, unlink } from 'node:fs/promise
 import { join } from 'node:path'
 
 // Use a dedicated build directory. Remove outdated browser bundles left by older builds.
-const files = ['lab', 'icon.png', 'share.png', 'LICENSE.txt']
+const files = ['lab', 'favicon.ico', 'icon.png', 'share.png', 'LICENSE.txt']
 await mkdir('dist', { recursive: true })
 for (const item of await readdir('dist', {withFileTypes:true})) {
   if (item.isDirectory() && item.name === 'assets') {
