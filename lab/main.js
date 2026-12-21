@@ -93,7 +93,15 @@ function shell(section, sub) {
     ${button('moon',t.theme,'theme')}
     </div></div>
     ${lang!=='en' && !enabled() ? `<div class="notice"><span lang="en">English · ${course.length} lessons</span><button id="translate">${t.translation} ${icon('down',14)}</button></div>`:''}`
-  $('#end').innerHTML=`<div class="wrap foot"><span>DSAlgo Lab <i>•</i> <span lang="en">A project by <strong>Vaibhav Kushwaha</strong> <a class="rights" href="./LICENSE.txt" aria-label="Copyright notice">©</a></span></span><a href="#/progress">${t.progress} · ${done.size} / ${course.length}${icon('right',16)}</a></div>`
+  $('#end').innerHTML=`<div class="wrap foot">
+    <span>DSAlgo Lab <i>•</i> <span lang="en">A project by <strong>Vaibhav Kushwaha</strong> <a class="rights" href="./LICENSE.txt" aria-label="Copyright notice">©</a></span></span>
+    <a href="#/progress">${t.progress} · ${done.size} / ${course.length}${icon('right',16)}</a>
+    <nav lang="en" dir="ltr" aria-label="Other projects">
+      <a href="https://algohub-auggie.vercel.app/">AlgoHub</a>
+      <a href="https://codenerve.vercel.app/">CodeNerve</a>
+      <a href="https://algonerve.vercel.app/">AlgoNerve</a>
+    </nav>
+  </div>`
   rail.innerHTML=document.body.dataset.view==='home'?'':outline(section,sub,names,t)
   bindOutline(rail)
   applyMode(doc.dataset.mode)
