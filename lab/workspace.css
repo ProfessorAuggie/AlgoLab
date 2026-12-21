@@ -340,3 +340,35 @@ dialog:has(.chapter-picker){border:1px solid var(--border);border-radius:16px}
 @media (min-width:800px) and (max-width:1230px){
  .lesson-intro{min-height:57px}
 }
+
+/* Project switcher */
+.projects-trigger {anchor-name:--projects}
+.projects-trigger span {display:none}
+#projects-list {
+  position:fixed;inset:64px 10px auto auto;margin:0;padding:7px;width:min(292px,100vw - 20px);
+  max-height:calc(100dvh - 76px);overflow:auto;background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule);border-radius:15px;box-shadow:0 15px 45px #10193930;text-align:left;
+}
+@supports (top:anchor(bottom)) {
+  #projects-list {position-anchor:--projects;top:calc(anchor(bottom) + 9px);right:clamp(10px,anchor(right),100vw - 302px)}
+}
+#projects-list strong {display:block;font-size:13px;padding:6px 10px 9px}
+#projects-list :is(a,div) {display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:9px;padding:10px;font-size:14px;line-height:1.35;font-weight:680;color:inherit;text-decoration:none}
+#projects-list small {display:block;font-size:12px;font-weight:450;margin-top:2px;opacity:.8}
+#projects-list b {color:var(--brand);font-size:12px}
+#projects-list a b {font-size:18px}
+#projects-list a:is(:hover,:focus-visible),#projects-list [aria-current] {background:var(--accent)}
+@media(min-width:1440px) {
+  button.projects-trigger {display:flex;align-items:center;justify-content:center;width:auto;gap:7px;padding-inline:10px}
+  .projects-trigger span {display:inline;font-size:13px;font-weight:620}
+}
+@media(max-width:365px) { .identity img {display:none} }
+@media(min-width:1100px) {
+  .bar nav a {padding-inline:8px}
+  #search {width:clamp(135px,12vw,176px)}
+}
+@media(min-width:366px) and (max-width:399px) {
+  .bar,body:not([data-view=home]) .bar {gap:6px;padding-inline:7px}
+  .utilities {gap:4px}
+  .utilities button,#menu,#language,#search {min-width:35px;width:35px}
+}

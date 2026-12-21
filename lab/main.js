@@ -79,6 +79,17 @@ function shell(section, sub) {
     <button type="button" id="search" aria-label="${h(t.search)} (Ctrl K)" title="${h(t.search)} (Ctrl K)">
       ${icon('search',18)}<span>${lang==='en'?'Search topics, algorithms…':h(t.search)}</span></button>
     <button id="language" title="${t.language}" aria-label="${t.language}">${icon('globe',16)} <span>${lang.slice(0,2).toUpperCase()}</span>${icon('expand',13)}</button>
+    <button type="button" class="square projects-trigger" popovertarget="projects-list" title="Projects" aria-label="Projects">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z"/></svg>
+      <span>Projects</span>
+    </button>
+    <div id="projects-list" popover="auto" role="navigation" aria-label="All projects" lang="en" dir="ltr">
+      <strong>Projects</strong>
+      <a href="https://algohub-auggie.vercel.app/"><span>AlgoHub<small>Explore the collection</small></span><b aria-hidden="true">→</b></a>
+      <div aria-current="true"><span>DSAlgo Lab<small>Learn data structures</small></span><b>Current</b></div>
+      <a href="https://codenerve.vercel.app/"><span>CodeNerve<small>Practice coding problems</small></span><b aria-hidden="true">→</b></a>
+      <a href="https://algonerve.vercel.app/"><span>AlgoNerve<small>Visualize algorithms</small></span><b aria-hidden="true">→</b></a>
+    </div>
     ${button('moon',t.theme,'theme')}
     </div></div>
     ${lang!=='en' && !enabled() ? `<div class="notice"><span lang="en">English · ${course.length} lessons</span><button id="translate">${t.translation} ${icon('down',14)}</button></div>`:''}`
