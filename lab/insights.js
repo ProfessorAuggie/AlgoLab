@@ -1,7 +1,7 @@
 // One short observation per lesson, keyed by its stable URL identifier.
 export const insights = {
-  'big-o': 'For a linear scan, doubling the input doubles the number of checks even if the result stays the same.',
-  'memory': 'A temporary variable reused a million times still needs only one slot at a time.',
+  'big-o': 'Big-O describes a growth bound. These exact cube counts belong to the four examples shown here.',
+  'memory': 'An address tells you where to look. A read through that address tells you what is there.',
   'recursion': 'Check that every recursive call moves closer to a case you can answer immediately.',
   'divide-and-conquer': 'In a knockout tournament, each comparison eliminates one player, so finding a champion among n players takes n − 1 matches.',
   'binary-exponentiation': 'Read 13 as 8 + 4 + 1 to see exactly which powers of the base belong in the product.',

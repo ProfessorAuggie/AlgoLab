@@ -422,3 +422,27 @@ dialog .popup:has(.outline){padding-bottom:max(14px,env(safe-area-inset-bottom))
  .lesson-intro h1{font-size:clamp(23px,6.9vw,30px)}
  #narration p{font-size:16px;line-height:1.49}
 }
+.example{min-width:0;overflow:hidden}
+.example summary{cursor:pointer;font-weight:700;padding:var(--inset)}
+.sample h3,.sample p,.sample .actions{padding:0 var(--inset) 10px}
+.sample .actions{justify-content:space-between;padding-top:10px}
+.sample-field{aspect-ratio:1.4}
+.lesson .coding .source span:not(.lit){color:#b6bfd2}
+@media(max-width:799px){
+ body[data-view=lesson] #mast{position:relative}
+ body[data-view=lesson] #field{position:sticky;top:0;z-index:4;height:var(--pinned)}
+ body[data-view=lesson]{overflow-anchor:none;--pinned:min(95vw,44svh)}
+ body[data-view=lesson] #body :is(button,a,summary,select,pre){scroll-margin-block:calc(var(--pinned) + 8px) 80px}
+ .lesson .frame-actions{z-index:6}
+ .lesson .guidance{min-height:280px}
+ .lesson .coding .source{max-height:none}
+ .lesson .steps{order:2}
+ .lesson .lesson-notes{order:1}
+ .lesson .toolbar .square,.lesson .step-strip .square{width:38px;height:38px}
+ .lesson .step-mark button{width:38px;height:38px}
+ .lesson .step-mark:before,.lesson .step-mark:after{top:23px}
+}
+
+.source bdi{min-width:0}
+.source em{font-style:normal;color:#83cbff}
+.source .lit em{color:#b6e2ff}

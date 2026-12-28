@@ -133,7 +133,7 @@ function arrayBench(rows,id) {
     const bottom=b-offset*slope-lift
     const empty=['·','_','.'].includes(item.text)
     s+=cell(item,empty?(selected?dot('joint',a+18+w,b-8,5):''):solid(a+offset,bottom,w,d,height,face))
-    if(selected) focus.push({i,x:a+offset+(w+d)/2,y:bottom-height})
+    if(selected) focus.push({i,x:a+offset+(w+d)/2,y:empty?b-8:bottom-height})
     if(search&&(i===low||i===high)) {
       const word=low===high?'low = high':i===low?'low':'high'
       labels+=leader(word,a+w/2,b+w*slope/2+16,40,'',word.length>5?112:55)
@@ -168,9 +168,9 @@ function arrayBench(rows,id) {
     if(pointers&&first!==last) {
       labels+=leader('left',first.x,first.y,-44)+leader('right',last.x,last.y,-44)
     } else {
-      const name=id==='arrays'&&!ticks?row.label:first===last?`${row.label}[${first.i}] = ${items[first.i].text}`:
+      const name=id==='arrays'&&items[first.i].text==='_'?'Gap at '+first.i:id==='arrays'&&!ticks?row.label:first===last?`${row.label}[${first.i}] = ${items[first.i].text}`:
         `${row.label}[${focus.map(p=>p.i).join(', ')}]`
-      labels+=leader(name,first.x,first.y,-Math.min(43,first.y-22),'focus',Math.min(248,22+name.length*10))
+      labels+=leader(name,first.x,first.y,-Math.min(items[first.i].text==='_'?92:43,first.y-22),'focus',Math.min(248,22+name.length*10))
     }
   } else labels+=tag(row.label,x+60,Math.max(24,y-depth*slope-31),110)
   return s+labels+svg
@@ -178,7 +178,7 @@ function arrayBench(rows,id) {
 
 // Use the same input size for the drawing and the comparison table.
 export function growthSeries(input) {
-  const n=input.label==='n'?Number(input.items.find(t=>t.state==='focus').text):input.items.length
+  const n=Number(input.items[0].text)
   return {n,series:[
     ['O(1)','constant',1],
     ['O(log n)','logarithmic',Math.ceil(Math.log2(n))],
@@ -187,40 +187,82 @@ export function growthSeries(input) {
   ]}
 }
 
-function growth([input,counts,tests]) {
-  const scaling=input.label==='n'
+function growth([input,model]) {
   const {n,series}=growthSeries(input)
-  const intro=counts.label==='n'
+  const selected=['O(1)','log','O(n)','O(n²)'].indexOf(model?.items[0].text)
   let s=''
-  // Paint back to front so each riser meets the preceding landing.
   for(let i=3;i>=0;i--) {
     const [title,,count]=series[i]
-    const x=45+77*i, y=(intro?303:288)-54*i, h=24+20*i
+    const x=45+77*i, y=303-54*i, h=24+20*i
     const size=Math.ceil(Math.sqrt(count)), pitch=Math.min(24,59/size)
     const margin=(77-pitch*size)/2
-    s+=solid(x,y+h,77,77,h,{text:title,labelY:11-h,size:14},true)
+    const active=i===selected
+    let platform=solid(x,y+h,77,77,h,{text:title,labelY:11-h,size:14},true)
     for(let j=0;j<count;j++){
-      const a=(j%size)*pitch+margin,b=(size-1-Math.floor(j/size))*pitch+margin
-      const item=i===2&&!scaling?input.items[j]:null
-      const block=solid(x+a+b,y+(a-b)*slope+(i===3?0:7),pitch*.87,pitch*.87,pitch*.75,{text:'',state:item?.state||''})
-      s+=item?cell(item,block):block
+      const a=(j%size)*pitch+margin,b=count===2?(77-pitch)/2:(size-1-Math.floor(j/size))*pitch+margin
+      platform+=solid(x+a+b,y+(a-b)*slope+(i===3?0:7),pitch*.87,pitch*.87,pitch*.75,
+        {text:'',state:active?'focus':''})
     }
-    const cy=y+19+h*.52
     const mark=path('leader','M0 0h32')+dot('joint',0,0,4)+
-      flag(count+(count===1?' step':' steps'),78,0,94)
-    s+=group('work-count',mark,translate(x+102,cy))
+      flag(count+(count===1?' step':' steps'),78,0,94,active?'focus':'')
+    platform+=group('work-count',mark,translate(x+102,y+19+h*.52))
+    s+=group('growth-level'+(selected>=0&&!active?' dimmed':''),active?cell(model.items[0],platform):platform)
   }
   const marker=path('leader','M0 0l-72 -42')+dot('joint',0,0,5)+flag('n = '+n,-87,-46,88,'focus')
-  s+=group('input-size',intro?cell(counts.items[0],marker):marker,translate(353,intro?100:85))
-  if(intro) s=cell(tests.items[0],'<title>Tests: '+escape(tests.items[0].text)+'</title>'+s)
-  else {
-    if(!scaling) input.items.forEach((item,i)=>{
-      const x=45+i*40
-      s+=rect('readout '+item.state,x-18,63,36,33,5)+print(item.text,x,79,17,'read-value '+item.state)
+  return s+group('input-size',cell(input.items[0],marker),translate(353,100))
+}
+
+// Both allocations keep their positions during a resize. The old block is
+// still readable until the last element has been copied.
+function resizeArray(rows) {
+  const storage=rows.filter(r=>['Data','Old','Next'].includes(r.label))
+  const old=storage[0].items.length===2
+  let s=gauges(rows.filter(r=>!storage.includes(r))).svg
+  for(const row of storage) {
+    const small=row.items.length===2
+    const x=small?16:156, y=small?97:196
+    s+=deck(x,y,row.items.length*70+16,84,small?'Original':old?'New':'Active',28)
+    row.items.forEach((item,i)=>{
+      const a=x+30+i*70,b=y+(a-x-26)*slope
+      const value=item.text==='_'?slot(a,b,55,55):solid(a,b,55,55,42,item)
+      s+=cell(item,value)
     })
-    s+=gauges(scaling?[input,counts]:[counts,tests]).svg
+  }
+  if(storage.length===2) {
+    const target=storage[1].items.findIndex(item=>item.state==='focus')
+    if(target>=0&&target<2&&storage[1].items[target].text!=='_') {
+      const x=113+target*70,y=43+target*70*slope
+      s+=path('address-link',`M${x} ${y}q117 -54 130 97m-8 -10l8 10 5 -12`)
+    }
   }
   return s
+}
+
+function memory([addresses,values]) {
+  const x=38,y=137,pitch=63
+  let s=deck(x,y,396,88,'',32), labels=''
+  values.items.forEach((item,i)=>{
+    const a=x+16+i*pitch, b=y+(a-x)*slope
+    const address=addresses.items[i]
+    const mark=print(address.text,0,0,16,'bright')
+    s+=cell(address,group('index',mark,translate(a+25,b+27)+' skewY(23.75)'))
+    s+=slot(a+19,b-19*slope,50,50)
+    if(item.text==='_') {
+      s+=cell(item,address.state?dot('joint',a+69,b+3,6):'')
+      return
+    }
+    s+=cell(item,solid(a+19,b-19*slope,50,50,40,item))
+    const name=i===1?'score':i===3?'p':'q'
+    labels+=leader(name,a+69,b-48,-47,item.state||'',name==='score'?75:40)
+    if(i!==1&&item.text!=='null') {
+      const target=addresses.items.findIndex(t=>t.text===item.text)
+      const tx=x+16+target*pitch+85, ty=y+(16+target*pitch)*slope-52
+      const sx=a+88,sy=b-58
+      const top=i===3?44:6
+      labels+=path('address-link',`M${sx} ${sy}C${sx+64} ${top} ${tx+44} ${top} ${tx} ${ty}m-1 -11l1 11 10 -4`)
+    }
+  })
+  return s+labels
 }
 
 function tower(rows,id) {
@@ -442,6 +484,8 @@ const matrixViews = new Set(['hash-tables','lru-cache','bits-and-masks','bit-tri
 
 function scene(rows,id) {
   if(id==='big-o') return growth(rows)
+  if(id==='memory') return memory(rows)
+  if(id==='dynamic-arrays') return resizeArray(rows)
   if(id==='circular-buffer') return circularBuffer(rows)
   if(rows[0].label==='Tree') return tree(rows)
   if(rows[0].label==='Edges') return network(rows,id)
@@ -463,7 +507,9 @@ export function diagram(data,id) {
 function blocks(field) {
   return Array.from(field.querySelectorAll('.tile3d'),node=>{
     const {e:x,f:y}=node.transform.baseVal.getItem(0).matrix
-    return {node,x,y,value:node.querySelector('.digit').textContent}
+    const level=node.closest('.growth-level')
+    const value=level?level.querySelector('.deck text').textContent:node.querySelector('.digit').textContent
+    return {node,x,y,value}
   })
 }
 export function showDiagram(field,data,id,delay) {

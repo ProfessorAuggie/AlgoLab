@@ -19,7 +19,9 @@ DSAlgo Lab teaches data structures and algorithms through 92 worked examples in 
 
 Open the menu beside the DSAlgo Lab logo on any page. The navigation panel links to all six sections and lets you resume your last lesson at its saved step. Search by topic or lesson, then press Enter to open the first match. Press Escape to clear the filter. The desktop course sidebar also supports search and shows your completion count by chapter.
 
-Each lesson has a diagram, a short explanation, a key idea and a pseudocode panel that highlights the current operation. Select a step on the timeline to replay it. On mobile, **Back** and **Next** stay at the bottom of the screen.
+Each lesson has a diagram, a short explanation, a key idea and a pseudocode panel that highlights the current operation. Select a step on the timeline to replay it. On mobile, the diagram stays in view as you scroll through the pseudocode. **Back** and **Next** stay at the bottom of the screen.
+
+[Big-O](https://dsalgolab.vercel.app/#/big-o/1) compares four growth patterns for two, four and eight inputs. [Memory and pointers](https://dsalgolab.vercel.app/#/memory/1) shows two pointers sharing a target. [Arrays](https://dsalgolab.vercel.app/#/arrays/1) demonstrates insertion, removal and appending. Each of these lessons includes an extra example below the challenge link. Its controls let you step through a second problem without moving your lesson bookmark.
 
 ## Learning history
 
@@ -60,6 +62,8 @@ npm test
 ```
 
 The tests start a temporary local server and use disposable browser profiles. `npm run artwork` renders the sharing card and touch icon from the homepage sorting demo and SVG mark.
+
+For a full mobile layout check, run `npm run build` followed by `python -B tests/mobile_frames.py`. This uses one fresh browser session to open every lesson and checks the drawing bounds, navigation and page width at 320 × 640.
 
 ## Source and rights
 

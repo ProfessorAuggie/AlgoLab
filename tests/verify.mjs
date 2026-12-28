@@ -1,3 +1,4 @@
+import { examples } from '../lab/examples.js'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { course, topics, index, lessonUrl, topicById } from '../lab/course.js'
@@ -185,17 +186,27 @@ test('Hindi lesson titles and overviews are complete and searchable', () => {
 test('isometric diagrams reflect the current lesson data', () => {
   const frame = (key, i) => diagram(index.get(key).steps[i-1][2], key)
   const growth = frame('big-o', 1)
-  for (const label of ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'n = 4']) {
+  for (const label of ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'n = 2']) {
     assert.ok(growth.includes('>' + label + '</text>'), label)
   }
   assert.equal((growth.match(/class="deck"/g) || []).length, 4)
-  assert.match(growth, />16 steps</)
-  assert.match(frame('big-o', 8), />n = 8</)
-  assert.match(frame('big-o', 8), />64 steps</)
+  assert.match(growth, />4 steps</)
+  assert.match(frame('big-o', 7), />n = 8</)
+  assert.match(frame('big-o', 7), />64 steps</)
   assert.match(frame('recursion', 3), />sumTo\(1\)</)
   assert.match(frame('arrays', 2), />Cells\[1\] = 4</)
   assert.match(frame('stacks', 6), />OUTPUT</)
   assert.match(frame('queues', 2), />Head</)
   assert.match(frame('linked-lists', 3), /class="link-tip"/)
   assert.match(frame('binary-search', 8), />Found</)
+})
+
+test('supplementary examples retain working diagrams and code lines', () => {
+  for (const [id,example] of examples) {
+    assert.ok(index.has(id))
+    for (const [name,,data,line] of example.steps) {
+      checkBoard(data,'example-'+id,name)
+      assert.ok(example.code[line-1])
+    }
+  }
 })

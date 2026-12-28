@@ -5,9 +5,13 @@ import { diagram } from './diagram.js'
 import { matchesLesson } from './translate.js'
 
 const stamp = n => String(n).padStart(2,'0')
+function highlight(source) {
+  return h(source).replace(/\b(if|else|for|in|to|while|do|return|break|continue|then|repeat|until|true|false|null|and|or)\b/g,
+    '<em>$1</em>')
+}
 export function codeBlock(item,line=0) {
   return `<pre class="source" dir="ltr"><code>${item.code.map((s,i)=>
-    `<span class="${line===i+1?'lit':''}"><i>${i+1}</i>${h(s)}</span>`).join('')}</code></pre>`
+    `<span class="${line===i+1?'lit':''}"><i>${i+1}</i><bdi dir="ltr">${highlight(s)}</bdi></span>`).join('')}</code></pre>`
 }
 export function costs(item,t) {
   return `<div class="costs">${icon('clock',16)} ${t.time} <b dir="ltr" lang="en">${h(item.time)}</b>

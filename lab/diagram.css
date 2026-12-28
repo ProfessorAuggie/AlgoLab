@@ -155,3 +155,5 @@
 .board .work-count .joint{fill:var(--base);stroke:none}
 .board .work-count .label{font:500 16px system-ui,sans-serif}
 .board .input-size .bright{font:600 16px var(--mono)}
+.board .dimmed{opacity:.38}
+.board .address-link{stroke:var(--pin);stroke-width:3;fill:none}

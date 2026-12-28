@@ -1,52 +1,48 @@
 export default [
   {
     id:'big-o',
-    title:'Big O notation',
-    summary:'Describe how the work of an algorithm grows as its input gets larger, ignoring fixed costs and constant factors.',
-    time:'O(n)', space:'O(1)',
+    title:'Big-O notation',
+    summary:'Compare constant, logarithmic, linear and quadratic work as the size of a collection grows.',
+    time:'O(1) – O(n²)', space:'O(1)',
     code:[
-      'countPositive(a)',
-      '  hits = 0',
-      '  for value in a',
-      '    if value > 0',
-      '      hits = hits + 1',
-      '  return hits'
+      'n = length(samples)',
+      'last = samples[n − 1]',
+      'width = n',
+      'while width > 1',
+      '  width = ceil(width / 2)',
+      'for sample in samples',
+      '  record(sample)',
+      'for x in samples',
+      '  for y in samples',
+      '    compare(x, y)'
     ],
     steps:[
-      ['Choose what to count','Let n be the number of values. Count each test against zero as one unit of work.','Input: 4 -2 0 9 | n: *4 | Tests: 0',1],
-      ['Start the counter','Setting hits to zero takes the same work for any input length.','Input: 4 -2 0 9 | Hits: *0 | Tests: 0',2],
-      ['Test the first value','Four is positive, so the first test earns one hit.','Input: *4 -2 0 9 | Hits: *1 | Tests: 1',5],
-      ['Skip the negative','The test on −2 still counts as work even though hits stays at one.','Input: +4 *-2 0 9 | Hits: 1 | Tests: *2',4],
-      ['Test zero','The strict comparison rejects zero. Three tests have produced one hit.','Input: +4 +-2 *0 9 | Hits: 1 | Tests: *3',4],
-      ['Count the last hit','Nine passes. The loop has tested all four values exactly once.','Input: +4 +-2 +0 *9 | Hits: *2 | Tests: 4',5],
-      ['Separate the result from the cost','The function returns two. Even an input with no positives would still require four tests.','Input: +4 +-2 +0 +9 | Result: *2 | Tests: 4',6],
-      ['Scale the input','Doubling n doubles the number of tests. One counter and one current value suffice, giving linear time and constant extra space.','n: 4 *8 16 | Tests: 4 *8 16',3]
+      ['Measure the work','Imagine two recordings. You can read the last one, halve the search range, play each recording or compare every ordered pair. Which task grows fastest as you add recordings?','n: *2',1],
+      ['Try four recordings','Reading the last recording still costs one lookup. Halving takes two rounds, playback takes four visits and comparing all pairs takes sixteen checks.','n: *4',1],
+      ['Grow to eight','Look at the tallest platform. Eight choices for the first recording times eight for the second give 64 comparisons. Doubling the input has quadrupled that work.','n: *8',1],
+      ['One lookup · O(1)','The length is already known. Subtract one to find the final index and read it directly. A longer list still needs a single lookup.','n: 8 | Model: *O(1)',2],
+      ['Halving · O(log n)','Start with eight candidates. Keeping half leaves four, then two, then one. A list twice as long adds just one more round.','n: 8 | Model: *log',5],
+      ['One pass · O(n)','Recording a result for each sample takes eight visits. With sixteen samples you would make sixteen visits. Each extra sample adds the same amount of work.','n: 8 | Model: *O(n)',7],
+      ['Ordered pairs · O(n²)','Each recording gets a turn against all eight, including itself. The inner loop makes eight comparisons on each of eight passes. At sixteen recordings that becomes 256.','n: 8 | Model: *O(n²)',10]
     ],
-    quiz:['How many tests against zero does an array of 17 negative values require?','17','0','34','Every value reaches the comparison once, even when the counter never changes.']
+    quiz:['A loop checks every ordered pair of 12 readings, including self-pairs. How many checks does it run?','144','24','66','Each of the 12 choices for the first reading allows 12 choices for the second.']
   },
   {
     id:'memory',
-    title:'Space complexity',
-    summary:'Estimate the peak storage a routine needs by tracking which values stay live together.',
-    time:'O(n)', space:'O(n)',
-    code:[
-      'doubled(a)',
-      '  out = new array(length(a))',
-      '  for i = 0 to length(a) - 1',
-      '    temp = 2 × a[i]',
-      '    out[i] = temp',
-      '  return out'
-    ],
+    title:'Memory and pointers',
+    summary:'Trace an address from a pointer to its target, update a shared value and recognize a null pointer.',
+    time:'O(1)',space:'O(1)',
+    code:['reserve six cells','score = 18','p = &score','seen = *p','*p = 27','q = p','p = null','if q != null: read(*q)'],
     steps:[
-      ['Set the boundary','The caller already owns three input cells. Count new space, including the returned array.','Input: 6 1 8 | New: *0',1],
-      ['Reserve the result','A three-cell result needs all three slots at once, even before any values have been written.','Input: 6 1 8 | Output: *_ *_ *_',2],
-      ['Compute one value','Doubling six puts twelve in a temporary variable. Its size stays fixed.','Input: *6 1 8 | Temp: *12 | Output: _ _ _',4],
-      ['Keep the first answer','Store twelve at index zero. That cell survives the next iteration.','Input: +6 1 8 | Temp: 12 | Output: *12 _ _',5],
-      ['Reuse the temporary','The same variable now holds two. Write it into the second output slot.','Input: +6 *1 8 | Temp: *2 | Output: +12 *2 _',5],
-      ['Fill the last slot','The third product is sixteen. Both earlier products still occupy their cells.','Input: +6 +1 *8 | Temp: 16 | Output: +12 +2 *16',5],
-      ['Account for the peak','The result uses n slots. Excluding the result, only a fixed number of working variables are needed.','Output: +12 +2 +16 | Slots: *3',6]
+      ['Addresses identify cells','This model uses six slots numbered 40 through 45. A slot keeps its address even when you replace the value inside it.','Address: *40 41 42 43 44 45 | Cells: _ _ _ _ _ _',1],
+      ['Give a cell a name','Place the score 18 at address 41. The name score lets the program refer to this location without spelling out the address.','Address: 40 *41 42 43 44 45 | Cells: _ *18 _ _ _ _',2],
+      ['Store an address','The & operator asks where score lives. Store 41 in p at address 43. The pointer holds the location of the score, not the score itself.','Address: 40 41 42 *43 44 45 | Cells: _ 18 _ *41 _ _',3],
+      ['Read through p','The star in *p means follow the stored address. Read 41 from p and visit cell 41 to get 18.','Address: 40 *41 42 43 44 45 | Cells: _ *18 _ 41 _ _',4],
+      ['Write through p','Assign 27 through the pointer. Only the target changes. The address stored in p is still 41.','Address: 40 *41 42 43 44 45 | Cells: _ *27 _ 41 _ _',5],
+      ['Share a target','Copy p into q at address 45. Both arrows lead to the same score. A write through either pointer is visible through the other.','Address: 40 41 42 43 44 *45 | Cells: _ 27 _ 41 _ *41',6],
+      ['Disconnect one pointer','Setting p to null removes its arrow. Never follow a null pointer. The score is still live, and q still leads to 27.','Address: 40 41 42 *43 44 45 | Cells: _ 27 _ *null _ 41',7]
     ],
-    quiz:['How many output cells would this routine reserve for 25 input values?','25','50','1','Each input produces one output. Multiplying a value by two leaves the number of cells unchanged.']
+    quiz:['Two pointers refer to score. One pointer is set to null. What does the other hold?','The address of score','Null','A copy of the score','Copying an address creates two independent pointer variables with one shared target.']
   },
   {
     id:'recursion',
@@ -99,26 +95,19 @@ export default [
   {
     id:'arrays',
     title:'Arrays',
-    summary:'Use a zero-based index to read or replace a value directly in a sequence of equally sized cells.',
-    time:'O(1)', space:'O(1)',
-    code:[
-      'swap(a, i, j)',
-      '  require 0 ≤ i < length(a)',
-      '  require 0 ≤ j < length(a)',
-      '  saved = a[i]',
-      '  a[i] = a[j]',
-      '  a[j] = saved',
-      '  return a'
-    ],
+    summary:'Use direct indexing and trace how insertion, removal and appending move values in a fixed block of storage.',
+    time:'O(1) read · O(n) insert', space:'O(1) extra',
+    code:['a = [8, 4, 6, 2, 9, _, _]','read a[1]','for j = 4 down to 2: a[j + 1] = a[j]','a[2] = 7','for j = 3 to 5: a[j − 1] = a[j]','clear a[5]','a[5] = 3','a[6] = 5','if size == capacity: request more space'],
     steps:[
-      ['Choose two positions','Swap the second and fourth values. With zero-based indexing their positions are one and three.','Index: 0 *1 2 *3 4 | Cells: 8 4 6 2 9',1],
-      ['Check the first index','Index one lies inside the five-cell array. It points to four.','Index: 0 *1 2 3 4 | Cells: 8 *4 6 2 9',2],
-      ['Check the second index','Index three also lies in bounds. Direct indexing reaches two without scanning the earlier cells.','Index: 0 1 2 *3 4 | Cells: 8 4 6 *2 9',3],
-      ['Save the original','Copy four into one temporary cell so the next write cannot lose it.','Cells: 8 *4 6 2 9 | Saved: *4',4],
-      ['Copy across','Write two at index one. Both positions briefly contain two.','Cells: 8 *2 6 2 9 | Saved: 4',5],
-      ['Restore the saved value','Write four at index three. The number of reads and writes stays fixed as the array grows.','Index: 0 1 2 *3 4 | Cells: 8 +2 6 *4 9',6]
+      ['Map the slots','Five numbers occupy the first five of seven slots. Index zero is the first position. Outlined slots are available for future values.','Index: *0 1 2 3 4 5 6 | Cells: *8 4 6 2 9 _ _',1],
+      ['Read by index','Read index one. Every slot has equal width, so one offset from the start reaches four directly.','Index: 0 *1 2 3 4 5 6 | Cells: 8 *4 6 2 9 _ _',2],
+      ['Open a gap','To insert at index two, move 9, 2 and 6 one slot right in that order. Starting at the far end protects values that have yet to move.','Index: 0 1 *2 3 4 5 6 | Cells: 8 4 *_ 6 2 9 _',3],
+      ['Fill the gap','Store seven at index two. The three shifted numbers keep their original order. One spare slot remains.','Index: 0 1 *2 3 4 5 6 | Cells: 8 4 *7 6 2 9 _',4],
+      ['Remove and close up','Remove seven. Move 6, 2 and 9 left, starting with the nearest neighbor. Clear the old final position.','Index: 0 1 *2 3 4 5 6 | Cells: 8 4 *6 2 9 _ _',6],
+      ['Append directly','The size is five. Index five is therefore the first spare slot. Write three there without moving any earlier values.','Index: 0 1 2 3 4 *5 6 | Cells: 8 4 6 2 9 *3 _',7],
+      ['Reach capacity','Five fills the last free slot at index six. A further append needs more storage. The next lesson shows how to grow the array.','Index: 0 1 2 3 4 5 *6 | Cells: 8 4 6 2 9 3 *5',8]
     ],
-    quiz:['Which pair of indices swaps the first and last values of a nine-cell array?','0 and 8','1 and 9','0 and 9','The first index is zero and the last valid index is the length minus one.']
+    quiz:['How many existing values shift when inserting at index 2 in a packed array of size 5 with spare capacity?','3','2','5','Move the occupants of indices 4, 3 and 2 to open a gap.']
   },
   {
     id:'dynamic-arrays',

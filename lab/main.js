@@ -1,3 +1,4 @@
+import { examples } from './examples.js'
 import { miniature } from './miniatures.js'
 import { mountSort } from './sort-demo.js'
 import { insights } from './insights.js'
@@ -275,7 +276,7 @@ function stop() {
 function go(item,i,auto=false) {
   if(!auto) stop()
   if(i<0 || i>=item.steps.length) return
-  if (!auto && window.innerWidth<800 && window.scrollY>60) window.scrollTo(0,0)
+
   const url=lessonUrl(item,i)
   if(location.hash!==url) {
     if(auto) history.replaceState(null,'',url)
@@ -309,12 +310,16 @@ function showFrame(item,i) {
   const lastStep = i===item.steps.length-1
   const next = course[course.indexOf(item)+1]
   const field=$('#field')
+  const codePanel=$('.coding')
+  const anchored=matchMedia('(max-width:799px)').matches && field.getBoundingClientRect().top<=0 &&
+    codePanel.getBoundingClientRect().top<innerHeight-64
+  const before=anchored?codePanel.getBoundingClientRect().top:0
   showDiagram(field,data,item.id,delay)
   $('#values').innerHTML=frameTable(data,item.id)
   const counter=`${t.step} ${i+1} / ${item.steps.length}`
   $('#step-count').textContent=counter
   $('#narration').innerHTML=`<div class="eyebrow"><span>${counter}</span><span class="step-line">${icon('code',14)} ${line}</span></div>
-    <h2 data-translate>${h(name)}</h2><p data-translate>${h(explanation)}</p>${item.id==='big-o'&&i===0?'<p data-translate>Each block represents one operation. Compare the four stacks for the same four inputs. Our loop follows the linear pattern.</p>':''}`
+    <h2 data-translate>${h(name)}</h2><p data-translate>${h(explanation)}</p>${item.id==='big-o'&&i===0?'<p data-translate>Each cube stands for one operation. Watch the four platforms as the collection grows from two recordings to eight.</p>':''}`
   $('#previous').disabled=i===0
   $('#previous').title=t.previous
   const forward=$('#next')
@@ -341,11 +346,12 @@ function showFrame(item,i) {
   }
   if(lastStep) stop()
   else if(timer) autoplay(item,i)
-  const code=$('.source')
+  const code=$('.coding .source')
   const rows=code.querySelectorAll('span')
   rows.forEach((row,k)=>row.classList.toggle('lit',k===line-1))
   const active=rows[line-1]
   if (active) code.scrollTop=active.offsetTop-code.clientHeight/2+active.offsetHeight/2
+  if(anchored) window.scrollBy(0,codePanel.getBoundingClientRect().top-before)
   $('#end [href="#/progress"]').innerHTML=t.progress+' · '+done.size+' / '+course.length+icon('right',16)
   translateVisible()
 }
@@ -399,6 +405,30 @@ function lesson(item,raw) {
       <a class="challenge" href="#/challenges/${item.id}">${icon('trophy',18)}${t.challenges} ${icon('right',17)}</a>
     </aside>
   </article>`
+  const example=examples.get(item.id)
+  if(example) {
+    const details=document.createElement('details')
+    details.className='surface example'
+    const title=example.title
+    details.innerHTML=`<summary data-translate>${h(title)}</summary><div class="sample"></div>`
+    $('.lesson-notes').append(details)
+    const sample=details.querySelector('.sample')
+    const draw=k=>{
+      const [heading,body,data,line]=example.steps[k]
+      sample.innerHTML=`<h3 data-translate>${h(heading)}</h3><p data-translate>${h(body)}</p>
+        <div class="sample-field"></div>${codeBlock(example,line)}
+        <div class="actions"><button class="btn" ${k===0?'disabled':''}>${t.previous}</button>
+        <span>${k+1} / ${example.steps.length}</span>
+        <button class="btn primary" ${k===example.steps.length-1?'disabled':''}>${t.next}</button></div>`
+      showDiagram(sample.querySelector('.sample-field'),data,'example-'+item.id,delay)
+      const activeLine=sample.querySelector('.lit')
+      sample.querySelector('pre').scrollTop=activeLine.offsetTop-80
+      sample.querySelector('button').onclick=()=>draw(k-1)
+      sample.querySelector('button:last-child').onclick=()=>draw(k+1)
+      translateVisible()
+    }
+    details.ontoggle=()=>{if(details.open&&!sample.children.length) draw(0)}
+  }
   const tape=$('#timeline')
   const scrollSteps=dir=>tape.scrollBy({left:dir*tape.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   $('#earlier').onclick=()=>scrollSteps(-1)
@@ -471,7 +501,7 @@ window.addEventListener('keydown',e=>{
     openSearch()
     return
   }
-  if(e.target.closest('#mast,#rail,#end')) return
+  if(e.target.closest('#mast,#rail,#end,.example')) return
   if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea') || !$('#timeline')) return
   const item=index.get(parts()[0]), i=Number(parts()[1])-1
   if(e.key==='ArrowLeft') go(item,i-1)

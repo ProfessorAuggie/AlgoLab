@@ -90,7 +90,7 @@ def home_and_lessons(browser, url):
         expect(el("#rail a[aria-current]")).to_have_attribute("href", "#/big-o/1")
         expect(el("#field svg.scene")).to_be_visible()
         expect(el("#narration p")).to_have_count(2)
-        expect(el("#values dd")).to_have_text(["1", "2", "4", "16"])
+        expect(el("#values dd")).to_have_text(["1", "1", "2", "4"])
         expect(el(".insight p")).not_to_be_empty()
         expect(el("#previous")).to_be_disabled()
         board = el("#field .board").get_attribute("aria-label")
@@ -297,7 +297,27 @@ def mobile_and_rtl(browser, url):
         el('#dialog button[data-lang="en"]').tap()
         expect(el("html")).to_have_attribute("dir", "ltr")
 
-    print("Mobile controls and right-to-left layout passed")
+        page.goto(url + "#/arrays/1")
+        check_frame(page, "arrays", 1)
+        page.evaluate("scrollTo(0,600)")
+        field=el("#field")
+        assert abs(field.bounding_box()["y"]) < 1
+        code_y=el(".coding").bounding_box()["y"]
+        el("#next").tap()
+        check_frame(page, "arrays", 2)
+        assert abs(field.bounding_box()["y"]) < 1
+        assert abs(el(".coding").bounding_box()["y"] - code_y) < 2
+        page.goto(url + "#/memory/6")
+        expect(el("#field .address-link")).to_have_count(2)
+        el("#next").tap()
+        expect(el("#field .address-link")).to_have_count(1)
+        el(".example summary").evaluate("s=>s.click()")
+        expect(el(".sample .board")).to_be_visible()
+        el(".sample button:last-child").evaluate("b=>b.click()")
+        expect(el(".sample h3")).to_have_text("Reserve the result")
+        expect(page).to_have_url(re.compile(r"#/memory/7$"))
+        fits_viewport(page)
+    print("Mobile controls, pinned diagrams, extra examples and right-to-left layout passed")
 
 
 def illustrated_steps(browser, url):
