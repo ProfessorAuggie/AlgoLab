@@ -35,7 +35,10 @@ def check_frame(page, slug, number):
     expect(page.locator('#timeline [aria-current="step"]')).to_have_text(str(number))
     expect(page.locator("#field .board .focus").first).to_be_visible()
     expect(page.locator(".source .lit")).to_have_count(1)
-    expect(page.locator("#narration p")).not_to_be_empty()
+    expect(page.locator("#narration p").first).to_be_visible()
+    for paragraph in page.locator("#narration p").all():
+        expect(paragraph).not_to_be_empty()
+    expect(page.locator("#values dd").first).not_to_be_empty()
 
 
 def home_and_lessons(browser, url):
@@ -86,6 +89,8 @@ def home_and_lessons(browser, url):
         expect(el("#rail a[data-lesson]")).to_have_count(92)
         expect(el("#rail a[aria-current]")).to_have_attribute("href", "#/big-o/1")
         expect(el("#field svg.scene")).to_be_visible()
+        expect(el("#narration p")).to_have_count(2)
+        expect(el("#values dd")).to_have_text(["1", "2", "4", "16"])
         expect(el(".insight p")).not_to_be_empty()
         expect(el("#previous")).to_be_disabled()
         board = el("#field .board").get_attribute("aria-label")
@@ -107,6 +112,7 @@ def home_and_lessons(browser, url):
         total = el("#timeline button").count()
         el("#timeline button").last.click()
         check_frame(page, "big-o", total)
+        expect(el("#values dd")).to_have_text(["1", "3", "8", "64"])
         expect(el("#rail .rail-meter b")).to_have_text("1 / 92")
         expect(el("#end .rights")).to_have_text("©")
         expect(el('#end [href="#/progress"]')).to_contain_text("1 / 92")

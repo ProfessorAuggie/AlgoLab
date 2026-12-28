@@ -1,18 +1,18 @@
 /* The illustrated stage is self-contained in lessons and practice. */
 .board[role="img"] {
   --line: #17264d;
-  --hatching:#325ed2;
+  --hatching:#449ee6;
   --paper: #fcfdff;
   --front: #f5f7ff;
   --flank: #f7f9ff;
   --plane: #f9fbff;
-  --base: #1b2851;
+  --base: #202738;
   --value: #152448;
   --focal: #09649e;
   --pin: #1559c2;
   --muted-line: #8192bc;
   --complete: #147e72;
-  --faint: #dce5fe;
+  --faint: #d6e0ef;
   isolation: isolate;
   position: relative;
   min-width: 0;
@@ -45,9 +45,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: repeating-linear-gradient(23.75deg, transparent 0 18px, var(--faint) 18px 19px),
-    repeating-linear-gradient(-23.75deg, transparent 0 18px, var(--faint) 18px 19px);
-  mask-image: radial-gradient(ellipse closest-side, #000 20%, transparent 145%);
+  background-image: repeating-linear-gradient(26deg, transparent 0 26px, var(--faint) 26px 27px),
+    repeating-linear-gradient(-26deg, transparent 0 26px, var(--faint) 26px 27px);
+  mask-image: radial-gradient(ellipse closest-side, #000 30%, transparent 109%);
 }
 .board .scene {
   width: 100%;
@@ -104,7 +104,7 @@
 .board .tile3d .panel {fill:var(--face);stroke:var(--outline)}
 .board .tile3d .flank {fill:var(--side);stroke:var(--outline)}
 .board .tile3d .lid {fill:var(--lid);stroke:var(--outline)}
-.board .tile3d .hatch {fill:none;stroke:var(--hatching);stroke-width:1.7}
+.board .tile3d .hatch {fill:none;stroke:var(--hatching);stroke-width:1.85}
 .board .tile3d .digit {fill:var(--digit)}
 .board .flag {fill:var(--base);stroke:var(--line)}
 .board .flag.focus {fill:var(--focal)}
@@ -112,7 +112,7 @@
 .board .flag.past {fill:var(--quiet)}
 .board .bright {fill:#fff}
 .board .readout {fill:var(--paper);stroke:var(--muted-line);stroke-width:1.1}
-.board .readout.focus {stroke:var(--pin);stroke-width:2.3}
+.board .readout.focus {stroke:var(--pin);stroke-width:3.3}
 .board .readout.fixed {stroke:var(--complete)}
 .board .readout.past {stroke-dasharray:3 4}
 .board .read-value {fill:var(--ink)}
@@ -126,7 +126,7 @@
   @keyframes trace-wire {from {stroke-width:6} to {stroke-width:3.9}}
 }
 
-.board .deck .hatch {stroke:var(--hatching);stroke-width:2.3}
+.board .deck .hatch {stroke:var(--hatching);stroke-width:2.4}
 .board .parcel .tile3d {--digit:#122445;--outline:#17264d}
 .board .parcel.blue {--front:#a4d8ff;--flank:#61afef}
 .board .parcel.red {--front:#ffb4ad;--flank:#ed7979}
@@ -151,3 +151,7 @@
 .board .muted.flag + text {fill:var(--ink)}
 .board .link-tip {fill:var(--ink);stroke:var(--surface);stroke-width:2;paint-order:stroke}
 .board .tile3d.past .hatch {opacity:.17}
+.board .input-size .leader{stroke:var(--pin);stroke-width:2}
+.board .work-count .joint{fill:var(--base);stroke:none}
+.board .work-count .label{font:500 16px system-ui,sans-serif}
+.board .input-size .bright{font:600 16px var(--mono)}

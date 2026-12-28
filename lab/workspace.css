@@ -260,12 +260,10 @@ body[data-view=lessons] .catalogue{padding-top:20px}
 .lesson-notes h2{display:flex;align-items:center;gap:9px;font-size:17px;letter-spacing:-.03em}
 .lesson-notes h2 svg{color:var(--brand)}
 .coding h2{padding:14px var(--inset);border-bottom:1px solid var(--rule)}
-.coding .source{background:var(--surface);color:var(--ink);font-size:13px;line-height:1.55;max-height:clamp(200px,33vh,375px);padding-block:12px}
-[data-mode=dark] .coding .source{background:#0f162d}
-.coding .source span{padding-block:3px}
-.coding .source i{color:var(--quiet);width:39px;padding-right:12px}
-.coding .source .lit{border-color:var(--brand);color:var(--ink);background:var(--accent);font-weight:630}
-.coding .source .lit i{color:var(--brand)}
+.coding .source{background:#202634;color:#f7f9ff;max-height:clamp(100px,15vh,190px);font-size:12.5px;line-height:1.45;padding-block:8px}
+.coding .source i{color:#acb7cb}
+.coding .source .lit{background:#30445d;color:white;border-color:var(--ice)}
+.coding .source .lit i{color:#a6dcff}
 .explanation{padding:var(--inset)}
 .explanation p{font-size:14px;color:var(--body)}
 .explanation .costs{margin-top:12px;padding-top:10px}
@@ -399,4 +397,28 @@ dialog .popup:has(.outline){padding-bottom:max(14px,env(safe-area-inset-bottom))
 @media(min-width:1100px) and (max-width:1450px) {
   .bar nav a{padding-inline:6px;gap:5px}
   .bar #search{width:115px}
+}
+
+/* Lesson reading column */
+#values{padding:15px var(--inset);min-width:0}
+#values dl{margin:13px 0 0;display:grid;gap:10px;font-size:14px}
+#values dl div,#values dd{display:flex;align-items:baseline;gap:6px}
+#values dl div{justify-content:space-between}
+#values small{color:var(--quiet);font-size:12px;margin-inline-start:4px}
+#values dt{overflow-wrap:anywhere}
+#values dd{margin:0;flex-wrap:wrap;justify-content:flex-end}
+#values b{padding:3px 7px;background:var(--pale);border-radius:6px;font:600 14px/1.25 var(--mono)}
+#values .focus{background:var(--ice);color:var(--on-ice)}
+#values .fixed{background:var(--aqua);color:var(--mint)}
+#values .past{color:var(--quiet);text-decoration:line-through}
+@media(min-width:1231px){
+ .lesson{grid-template-columns:minmax(0,1.64fr) minmax(335px,1fr)}
+ .step-mark{flex-basis:24.95%}
+ .lesson-intro{min-height:69px}
+ .step-mark span{font-size:12px}
+}
+@media(max-width:799px){
+ #field{height:clamp(225px,95vw,46dvh);box-shadow:0 12px 20px -16px #17204488}
+ .lesson-intro h1{font-size:clamp(23px,6.9vw,30px)}
+ #narration p{font-size:16px;line-height:1.49}
 }

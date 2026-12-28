@@ -6,7 +6,7 @@ import { course, topics, index, lessonUrl, topicById } from './course.js'
 import { languageMenu, searchMenu, confirmReset, popup, dismiss } from './menus.js'
 import { visit, stepIndex, done, positions, last, save, setting, watch, reset } from './records.js'
 import { icon, escape as h, network } from './art.js'
-import { showDiagram } from './diagram.js'
+import { showDiagram, parseRows, growthSeries } from './diagram.js'
 import { library, quiz, codeBlock, costs } from './study.js'
 import { words, languages } from './languages.js'
 import { topicNames } from './topicNames.js'
@@ -290,6 +290,19 @@ function autoplay(item,i) {
   $('#play').setAttribute('aria-label',t.pause)
   $('#play').title=t.pause
 }
+function frameTable(data,id) {
+  const rows=parseRows(data)
+  if(id==='big-o') {
+    const {n,series}=growthSeries(rows[0])
+    return `<h2><span data-translate>Steps for</span> n = ${n}</h2><dl>${series.map(([label,name,count])=>
+      `<div><dt dir="ltr">${label} <small data-translate>${name}</small></dt><dd><b>${count}</b></dd></div>`
+    ).join('')}</dl>`
+  }
+  return `<h2 data-translate>Current values</h2><dl>${rows.map(({label,items})=>
+    `<div><dt data-translate>${h(label)}</dt><dd dir="ltr">${items.map(({text,state})=>
+      `<b class="${state}">${h(text)}</b>`).join('')}</dd></div>`
+  ).join('')}</dl>`
+}
 function showFrame(item,i) {
   visit(item,i)
   const [name, explanation,data,line]=item.steps[i]
@@ -297,10 +310,11 @@ function showFrame(item,i) {
   const next = course[course.indexOf(item)+1]
   const field=$('#field')
   showDiagram(field,data,item.id,delay)
+  $('#values').innerHTML=frameTable(data,item.id)
   const counter=`${t.step} ${i+1} / ${item.steps.length}`
   $('#step-count').textContent=counter
   $('#narration').innerHTML=`<div class="eyebrow"><span>${counter}</span><span class="step-line">${icon('code',14)} ${line}</span></div>
-    <h2 data-translate>${h(name)}</h2><p data-translate>${h(explanation)}</p>`
+    <h2 data-translate>${h(name)}</h2><p data-translate>${h(explanation)}</p>${item.id==='big-o'&&i===0?'<p data-translate>Each block represents one operation. Compare the four stacks for the same four inputs. Our loop follows the linear pattern.</p>':''}`
   $('#previous').disabled=i===0
   $('#previous').title=t.previous
   const forward=$('#next')
@@ -379,6 +393,7 @@ function lesson(item,raw) {
     </section>
     <aside class="lesson-notes">
       <section class="surface coding"><h2>${icon('code',18)}${t.code}</h2>${codeBlock(item)}</section>
+      <section id="values" class="surface"></section>
       <section class="surface explanation"><h2>${icon('info',18)}${t.untitled}</h2>
         <p data-translate>${h(item.summary)}</p>${costs(item,t)}</section>
       <a class="challenge" href="#/challenges/${item.id}">${icon('trophy',18)}${t.challenges} ${icon('right',17)}</a>

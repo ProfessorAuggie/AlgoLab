@@ -21,7 +21,7 @@ function distinct(values, where) {
 
 // The renderers emit a small subset of HTML and SVG with quoted attributes.
 // Check that subset and tag nesting without requiring a DOM or an HTML parser.
-const tags = new Set('div strong b span svg g text path polyline circle rect'.split(' '))
+const tags = new Set('div strong b span svg g text title path polyline circle rect'.split(' '))
 function checkMarkup(html, where) {
   text(html, where)
   assert.doesNotMatch(html, /\b(?:undefined|NaN|Infinity)\b|\son\w+\s*=/i, where)
@@ -189,7 +189,9 @@ test('isometric diagrams reflect the current lesson data', () => {
     assert.ok(growth.includes('>' + label + '</text>'), label)
   }
   assert.equal((growth.match(/class="deck"/g) || []).length, 4)
+  assert.match(growth, />16 steps</)
   assert.match(frame('big-o', 8), />n = 8</)
+  assert.match(frame('big-o', 8), />64 steps</)
   assert.match(frame('recursion', 3), />sumTo\(1\)</)
   assert.match(frame('arrays', 2), />Cells\[1\] = 4</)
   assert.match(frame('stacks', 6), />OUTPUT</)

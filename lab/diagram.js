@@ -35,12 +35,12 @@ function solid(x,y,w,d,h,item,base=false) {
   const roof=path(base?'platform':'lid',`M0 -${h}l${d} -${rise}l${w} ${drop}l-${d} ${rise}Z`)
   const side=path(base?'edge':'flank',`M0 0h${d}v-${h}H0Z`)
   let lines=''
-  for(let t=3;t<d+h;t+=4.5) {
+  for(let t=3;t<d+h;t+=5.6) {
     const a=Math.max(0,t-h), b=Math.min(t,d)
-    lines+=`M${a} ${a-t}L${b} ${b-t}`
+    lines+=`M${a} ${t-a-h}L${b} ${t-b-h}`
   }
   const wall=group('wall',side+path('hatch',lines),translate(w,drop)+' skewY(-23.75)')
-  const value=group('number',print(item.text,w/2,-h/2,Math.min(24,h*.6),base?'bright':'digit',w-9),'skewY(23.75)')
+  const value=group('number',print(item.text,w/2,item.labelY??-h/2,Math.min(item.size??24,h*.6),base?'bright':'digit',w-9),'skewY(23.75)')
   return group(base?'deck':'tile3d '+item.state,roof+face+wall+value,translate(x,y))
 }
 
@@ -176,37 +176,51 @@ function arrayBench(rows,id) {
   return s+labels+svg
 }
 
-// The lesson's four input values take four tests. The other columns show
-// illustrative growth functions for the same n, not measured clock time.
+// Use the same input size for the drawing and the comparison table.
+export function growthSeries(input) {
+  const n=input.label==='n'?Number(input.items.find(t=>t.state==='focus').text):input.items.length
+  return {n,series:[
+    ['O(1)','constant',1],
+    ['O(log n)','logarithmic',Math.ceil(Math.log2(n))],
+    ['O(n)','linear',n],
+    ['O(n²)','quadratic',n*n]
+  ]}
+}
+
 function growth([input,counts,tests]) {
   const scaling=input.label==='n'
-  const n=scaling?Number(input.items.find(t=>t.state==='focus').text):input.items.length
-  const work=[1,Math.ceil(Math.log2(n)),n,n*n]
-  const titles=['O(1)','O(log n)','O(n)','O(n²)']
+  const {n,series}=growthSeries(input)
+  const intro=counts.label==='n'
   let s=''
-  work.forEach((count,i)=>{
-    const x=14+117*i, y=289-i*62, h=29+i*13
-    const size=Math.ceil(Math.sqrt(count)), pitch=53/size
-    s+=deck(x,y,66,66,titles[i],h)
+  // Paint back to front so each riser meets the preceding landing.
+  for(let i=3;i>=0;i--) {
+    const [title,,count]=series[i]
+    const x=45+77*i, y=(intro?303:288)-54*i, h=24+20*i
+    const size=Math.ceil(Math.sqrt(count)), pitch=Math.min(24,59/size)
+    const margin=(77-pitch*size)/2
+    s+=solid(x,y+h,77,77,h,{text:title,labelY:11-h,size:14},true)
     for(let j=0;j<count;j++){
-      const a=(j%size)*pitch+7,b=(Math.floor(j/size))*pitch+7
-      const state=i===2&&!scaling?input.items[j].state:''
-      const block=solid(x+a+b,y+(a-b)*slope,pitch*.86,pitch*.86,Math.min(26,pitch*.72),{text:'',state:state||''})
-      s+=i===2&&!scaling?cell(input.items[j],block):block
+      const a=(j%size)*pitch+margin,b=(size-1-Math.floor(j/size))*pitch+margin
+      const item=i===2&&!scaling?input.items[j]:null
+      const block=solid(x+a+b,y+(a-b)*slope+(i===3?0:7),pitch*.87,pitch*.87,pitch*.75,{text:'',state:item?.state||''})
+      s+=item?cell(item,block):block
     }
-    s+=tag(String(count),x+134,y+h*.65,54,i===2?'focus':'')
-  })
-  s+=leader('n = '+n,314,133,-76,'focus',84)
-  if(!scaling) {
-    const active=input.items.find(i=>i.state==='focus')
-    const note=active?`${active.text} ${+active.text>0?'>':'≤'} 0`:'O(n)'
-    s+=tag(note,112,80,110,'focus')
-    input.items.forEach((item,i)=>{
-      const x=49+i*42
-      s+=rect('readout '+item.state,x-19,108,38,33,5)+print(item.text,x,124,17,'read-value '+item.state)
-    })
+    const cy=y+19+h*.52
+    const mark=path('leader','M0 0h32')+dot('joint',0,0,4)+
+      flag(count+(count===1?' step':' steps'),78,0,94)
+    s+=group('work-count',mark,translate(x+102,cy))
   }
-  return s+gauges(scaling?[input,counts]:[counts,tests]).svg
+  const marker=path('leader','M0 0l-72 -42')+dot('joint',0,0,5)+flag('n = '+n,-87,-46,88,'focus')
+  s+=group('input-size',intro?cell(counts.items[0],marker):marker,translate(353,intro?100:85))
+  if(intro) s=cell(tests.items[0],'<title>Tests: '+escape(tests.items[0].text)+'</title>'+s)
+  else {
+    if(!scaling) input.items.forEach((item,i)=>{
+      const x=45+i*40
+      s+=rect('readout '+item.state,x-18,63,36,33,5)+print(item.text,x,79,17,'read-value '+item.state)
+    })
+    s+=gauges(scaling?[input,counts]:[counts,tests]).svg
+  }
+  return s
 }
 
 function tower(rows,id) {
