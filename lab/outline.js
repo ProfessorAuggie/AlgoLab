@@ -1,5 +1,6 @@
 import { course, topics, index, topicById, lessonUrl } from './course.js'
 import { done, positions, last } from './records.js'
+import { matchesLesson } from './translate.js'
 import { icon, escape as h } from './art.js'
 
 const expanded = new Set()
@@ -15,7 +16,10 @@ export function outline(section, sub, names, t) {
   return `<div class="outline">
     <a class="outline-title" href="#/lessons">${icon('library',18)}<strong>${heading}</strong>
       <small>${course.length} ${t.course.toLocaleLowerCase(document.documentElement.lang)}</small></a>
-    <div class="chapters">${topics.map(group=>`<details data-topic="${group.id}" ${expanded.has(group.id)?'open':''}>
+    <label class="query chapter-search">${icon('search',16)}
+      <input type="search" placeholder="${h(t.search)}" aria-label="${h(t.search)}" autocomplete="off">
+    </label>
+    <div class="chapters"><p class="empty" role="status" hidden>${h(t.noResults)}</p>${topics.map(group=>`<details data-topic="${group.id}" ${expanded.has(group.id)?'open':''}>
       <summary>${icon('chevron',13)}${icon('folder',16)}
         <span>${number(group.i)}. ${h(names[group.i])}</span>
         <small>${completed(group)}/${group.items.length}</small></summary>
@@ -28,12 +32,45 @@ export function outline(section, sub, names, t) {
     </div>`
 }
 
-export function bindOutline(container) {
+export function bindOutline(container, names) {
   const list=container.querySelector('.chapters')
   if (!list) return
-  for (const folder of list.querySelectorAll('details')) {
+  const input=container.querySelector('.chapter-search input')
+  const folders=[...list.querySelectorAll('details')]
+  let saved
+  input.oninput=()=>{
+    const term=input.value.trim().toLowerCase()
+    if (term && !saved) saved=folders.map(folder=>folder.open)
+    let found=false
+    folders.forEach((folder,i)=>{
+      let visible=false
+      for (const link of folder.querySelectorAll('a')) {
+        const item=index.get(link.dataset.lesson)
+        link.hidden=!!term && !matchesLesson(item,names,term) && !link.textContent.toLowerCase().includes(term)
+        if (!link.hidden) visible=true
+      }
+      folder.hidden=!visible
+      folder.open=term ? visible : saved?.[i] ?? folder.open
+      if (visible) found=true
+    })
+    list.querySelector('.empty').hidden=found
+    list.scrollTop=0
+    if (!term) {
+      saved=undefined
+      revealCurrent(container)
+    }
+  }
+  input.onkeydown=e=>{
+    if(e.key==='Enter' && input.value.trim()) list.querySelector('details[open]:not([hidden]) a:not([hidden])')?.click()
+    if(e.key==='Escape' && input.value) {
+      e.preventDefault()
+      input.value=''
+      input.oninput()
+    }
+  }
+  for (const folder of folders) {
     folder.ontoggle=()=>{
-      if (!folder.isConnected) return
+      if (!folder.isConnected || saved) return
       if (folder.open) expanded.add(folder.dataset.topic)
       else expanded.delete(folder.dataset.topic)
     }

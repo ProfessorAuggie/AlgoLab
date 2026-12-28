@@ -73,7 +73,8 @@ function shell(section, sub) {
   document.body.dataset.view = index.has(section)?'lesson':routes.includes(current)?current:'home'
   const links = keys.map((key,i)=>`<a href="#/${routes[i]}" ${current===routes[i]?'aria-current="page"':''}>
      ${icon(icons[i],18)}<span>${key==='course' && lang==='en'?'Learn':t[key]}</span></a>`).join('')
-  mast.innerHTML=`<div class="wrap bar">${button('menu',t.course,'menu')}${brand}
+  mast.innerHTML=`<div class="wrap bar"><button id="menu" class="square" type="button" aria-haspopup="dialog" aria-controls="dialog"
+    aria-label="${lang==='en'?'Open navigation':h(t.course)}" title="${lang==='en'?'Open navigation':h(t.course)}">${icon('menu',20)}</button>${brand}
     <nav>${links}</nav>
     <div class="utilities">
     <button type="button" id="search" aria-label="${h(t.search)} (Ctrl K)" title="${h(t.search)} (Ctrl K)">
@@ -103,7 +104,7 @@ function shell(section, sub) {
     </nav>
   </div>`
   rail.innerHTML=document.body.dataset.view==='home'?'':outline(section,sub,names,t)
-  bindOutline(rail)
+  bindOutline(rail,names)
   applyMode(doc.dataset.mode)
   $('#theme').onclick=()=>{
     const next=doc.dataset.mode==='light'?'dark':'light'
@@ -116,8 +117,19 @@ function shell(section, sub) {
   }
   $('#menu').onclick=()=>{
     stop()
-    popup('DSAlgo Lab',`<nav class="stacked">${links}</nav>${outline(section,sub,names,t)}`,t)
-    bindOutline($('#dialog'))
+    const start=last ?? course[0]
+    const home=document.body.dataset.view==='home'
+    popup('DSAlgo Lab',`
+      <nav class="stacked">
+        <a href="#/" ${home?'aria-current="page"':''}>${icon('home',18)}<span>${h(t.home)}</span></a>
+        ${links}
+      </nav>
+      <a class="panel-resume" href="${lessonUrl(start,positions.get(start.id))}">
+        ${icon('play',18)}<span><small>${last?t.resume:t.start} · ${t.step} ${(positions.get(start.id)??0)+1}</small>
+        <strong data-translate>${h(start.title)}</strong></span>${icon('right',17)}
+      </a>
+      ${outline(section,sub,names,t)}`,t)
+    bindOutline($('#dialog'),names)
     translateVisible()
   }
   $('#search').onclick=openSearch
@@ -444,11 +456,12 @@ window.addEventListener('keydown',e=>{
     openSearch()
     return
   }
+  if(e.target.closest('#mast,#rail,#end')) return
   if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea') || !$('#timeline')) return
   const item=index.get(parts()[0]), i=Number(parts()[1])-1
   if(e.key==='ArrowLeft') go(item,i-1)
   else if(e.key==='ArrowRight') go(item,i+1)
-  else if(e.key===' ' && !e.target.closest('button,a')) $('#play').click()
+  else if(e.key===' ' && !e.target.closest('button,a,summary')) $('#play').click()
   else return
   e.preventDefault()
 })

@@ -17,7 +17,7 @@ DSAlgo Lab teaches data structures and algorithms through 92 worked examples in 
 
 ## Navigate the course
 
-Choose a chapter on the homepage to see its lessons without leaving the page. The course sidebar lets you open another chapter, jump to a saved lesson or see your completion count. On smaller screens, open the menu to reach the same controls.
+Open the menu beside the DSAlgo Lab logo on any page. The navigation panel links to all six sections and lets you resume your last lesson at its saved step. Search by topic or lesson, then press Enter to open the first match. Press Escape to clear the filter. The desktop course sidebar also supports search and shows your completion count by chapter.
 
 Each lesson has a diagram, a short explanation, a key idea and a pseudocode panel that highlights the current operation. Select a step on the timeline to replay it. On mobile, **Back** and **Next** stay at the bottom of the screen.
 

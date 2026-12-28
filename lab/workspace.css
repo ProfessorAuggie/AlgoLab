@@ -6,12 +6,12 @@
 body:not([data-view=home]) .bar{width:min(1880px,100% - 40px)}
 .identity{font-size:20px;line-height:1.06;gap:9px}
 .identity img{border-radius:9px;box-shadow:0 2px 3px #111e4926}
-.identity b{font-weight:inherit;padding:0 5px 2px;color:inherit;background:#cfd4fd;border-radius:6px}
-[data-mode=dark] .identity b{background:#dddeff;color:#161e43}
+.identity b{font-weight:inherit;padding:0 5px 2px;color:inherit;background:#bce3ff;border-radius:6px}
+[data-mode=dark] .identity b{background:#bce3ff;color:#161e43}
 .identity small{display:block;font-weight:560;font-size:11px;line-height:1.1;letter-spacing:-.025em;margin-top:5px}
 .bar nav{gap:4px}
 .bar nav a{color:var(--ink);padding:10px clamp(7px,.9vw,18px);border-radius:8px;font-size:14px;font-weight:640;white-space:nowrap}
-.bar nav a[aria-current],.stacked a[aria-current]{background:var(--brand);color:var(--action);box-shadow:0 3px 8px -4px #4c4bd894}
+.bar nav a[aria-current],.stacked a[aria-current]{background:var(--ice);color:var(--on-ice);box-shadow:0 3px 8px -4px #3282b994}
 .bar nav a:hover:not([aria-current]){background:var(--accent);color:var(--brand)}
 .utilities{gap:8px}
 .utilities button,#menu{border:1px solid var(--border);background:var(--surface);border-radius:9px;height:39px;color:var(--ink);box-shadow:0 2px 3px #263f9006}
@@ -108,7 +108,7 @@ main>.catalogue{padding-top:0}
 .hero p{font-size:clamp(16px,1.34vw,19px);max-width:480px;line-height:1.55;margin-top:clamp(22px,2.45vw,38px);letter-spacing:-.015em;color:var(--body)}
 .hero .actions{margin-top:26px;gap:13px}
 .hero .btn{min-height:50px;padding:12px 20px;gap:13px;border-radius:10px;font-size:15px;letter-spacing:-.015em}
-.hero-btn,.frame-actions .primary{box-shadow:inset 0 1px 2px #fff4,0 4px 10px -3px #4233cb60}
+.hero-btn,.frame-actions .primary{box-shadow:inset 0 1px 2px #fff4,0 4px 10px -3px #3282b960}
 .demos{position:relative;min-width:0;align-self:center;display:grid;place-items:center;grid-template-columns:minmax(0,1fr)}
 #switch-demo{position:absolute;top:40%;inset-inline-end:-16px;width:32px;height:32px;display:grid;place-items:center;color:var(--body);border-radius:50%;border:1px solid var(--border);background:var(--surface);opacity:0}
 .demos:hover #switch-demo,#switch-demo:focus-visible{opacity:1}
@@ -117,7 +117,7 @@ main>.catalogue{padding-top:0}
 .demo-selector button:after{content:"";display:block;width:7px;height:6px;background:var(--border);border-radius:6px;transition:width .2s}
 .demo-selector button[aria-pressed=true]:after{background:var(--brand);width:20px}
 .demo-selector button:hover:after{background:var(--mint)}
-.map-wrap{aspect-ratio:1.49;border-radius:20px;background:radial-gradient(ellipse at 85% 0,#484297,transparent 70%),#16204a;padding:20px;align-content:center;color:white}
+.map-wrap{aspect-ratio:1.49;border-radius:20px;background:radial-gradient(ellipse at 85% 0,#195f97,transparent 70%),#16204a;padding:20px;align-content:center;color:white}
 #topics{scroll-margin-top:calc(var(--bar-height) + 18px)}
 #topics h2,#topics h1{font-size:clamp(24px,2.1vw,31px);font-weight:760;letter-spacing:-.053em}
 #topics h1{margin-block:6px}
@@ -240,7 +240,7 @@ body[data-view=lessons] .catalogue{padding-top:20px}
 .step-mark:has(.passed):after,.step-mark:has(.passed,[aria-current]):before{background:var(--brand)}
 .step-mark button{background:var(--surface);border-radius:100%;width:30px;height:30px;position:relative;z-index:1;border:1px solid var(--border);font-size:13px;font-weight:635}
 .step-mark button.passed,.step-mark:hover button{color:var(--brand);border-color:var(--brand);background:var(--accent)}
-.step-mark button[aria-current]{color:var(--action);border-color:var(--brand);background:var(--brand);box-shadow:0 0 0 4px var(--accent)}
+.step-mark button[aria-current]{color:var(--on-ice);border-color:var(--ice);background:var(--ice);box-shadow:0 0 0 4px var(--accent)}
 .step-mark span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:11px;margin-top:8px;color:var(--body);text-wrap:balance}
 .step-mark button[aria-current]+span{font-weight:680;color:var(--ink)}
 .guidance{padding:var(--inset);min-width:0;display:flex;flex-direction:column;min-height:clamp(288px,39vh,388px)}
@@ -371,4 +371,32 @@ dialog:has(.chapter-picker){border:1px solid var(--border);border-radius:16px}
   .bar,body:not([data-view=home]) .bar {gap:6px;padding-inline:7px}
   .utilities {gap:4px}
   .utilities button,#menu,#language,#search {min-width:35px;width:35px}
+}
+
+/* Navigation is available from the homepage and every study view. */
+#menu{flex:none}
+.chapter-search{flex:none;display:flex;align-items:center;gap:8px;margin:0 2px 10px}
+.chapter-search input{width:100%;background:transparent;border:0;padding:0}
+.outline .empty{font-size:14px;color:var(--quiet);padding:18px 8px}
+dialog:has(.outline){width:min(400px,96vw)}
+dialog .stacked{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-bottom:0;border:0}
+dialog .stacked a{font-size:13px;padding:9px;min-height:40px;overflow-wrap:anywhere}
+dialog .stacked a:not([aria-current]){background:var(--pale)}
+dialog .stacked a:hover{box-shadow:inset 0 0 0 1px var(--brand)}
+.panel-resume{display:flex;flex:none;align-items:center;gap:12px;border:1px solid var(--border);background:var(--accent);padding:12px;border-radius:12px;margin-block:13px 3px;font-size:14px}
+.panel-resume small{display:block;color:var(--brand);font-weight:650;font-size:12px}
+.panel-resume>svg:first-child{background:var(--ice);color:var(--on-ice);border-radius:50%;width:32px;height:32px;padding:8px}
+.panel-resume>svg:last-child{margin-inline-start:auto}
+[dir=rtl] .panel-resume>svg:last-child{transform:rotate(180deg)}
+dialog .chapter-search input{font-size:16px}
+dialog .popup:has(.outline){padding-bottom:max(14px,env(safe-area-inset-bottom))}
+@media(max-height:610px) {
+  dialog .popup:has(.outline){overflow:auto}
+  dialog .outline{overflow:visible;flex:none;max-height:none}
+  dialog .chapters{overflow:visible}
+  dialog .popup:has(.outline) .titlebar{position:sticky;top:-15px;background:var(--surface);z-index:1}
+}
+@media(min-width:1100px) and (max-width:1450px) {
+  .bar nav a{padding-inline:6px;gap:5px}
+  .bar #search{width:115px}
 }

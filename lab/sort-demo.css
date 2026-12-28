@@ -7,9 +7,9 @@
   --sd-top:#ffffff;
   --sd-face:#ecf0ff;
   --sd-side:#c9d2f2;
-  --sd-active:#9894ff;
-  --sd-active-top:#c2c2ff;
-  --sd-active-side:#746de0;
+  --sd-active:#61AFEF;
+  --sd-active-top:#b5e1ff;
+  --sd-active-side:#287bb9;
   --sd-end:#83e2d1;
   --sd-end-top:#c1fff1;
   --sd-end-side:#56bbac;
@@ -51,7 +51,7 @@
   --sd-side:var(--sd-end-side);
 }
 #sort-demo .sort-mark {stroke-width:4;stroke:#c7cde8}
-#sort-demo .sort-mark.pair {stroke:#584de5}
+#sort-demo .sort-mark.pair {stroke:#106698}
 #sort-demo .sort-mark.placed {stroke:#128f7f}
 #sort-demo .sort-face {fill:var(--sd-face)}
 #sort-demo .sort-top {fill:var(--sd-top)}
@@ -126,7 +126,7 @@
   box-shadow:0 3px 7px #17265525;
 }
 #sort-demo [data-sort]:hover:enabled {background:var(--accent);color:var(--brand)}
-#sort-demo [data-sort=play]:hover {background:var(--brand);color:var(--action)}
+#sort-demo [data-sort=play]:hover {background:var(--ice);color:var(--on-ice)}
 #sort-demo .sort-status {
   position:absolute;
   height:1px;

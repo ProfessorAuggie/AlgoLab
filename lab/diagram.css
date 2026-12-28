@@ -7,8 +7,8 @@
   --plane: #e8edff;
   --base: #1b2851;
   --value: #152448;
-  --focal: #524ae4;
-  --pin: #4941cd;
+  --focal: #09649e;
+  --pin: #09649e;
   --muted-line: #8192bc;
   --complete: #147e72;
   --faint: #dce5fe;
@@ -32,8 +32,8 @@
   --flank: #8798d4;
   --plane: #bdcaff;
   --base: #233362;
-  --focal: #564cd9;
-  --pin: #b2adff;
+  --focal: #126599;
+  --pin: #61AFEF;
   --complete: #5bdfca;
   --muted-line: #8496c3;
   --faint: #243456;
@@ -81,10 +81,10 @@
   --digit: var(--value);
 }
 .board .tile3d.focus {
-  --face: var(--focal);
-  --side: #352ea3;
-  --lid: #9d9aff;
-  --digit: white;
+  --face: var(--ice);
+  --side: #287bb9;
+  --lid: #b5e1ff;
+  --digit: var(--on-ice);
 }
 .board .tile3d.fixed {
   --face: #b2f6e5;

@@ -236,6 +236,33 @@ def fits_viewport(page):
     assert width <= viewport + 1, f"{page.url} overflows by {width - viewport}px"
 
 
+def navigation_panel(browser, url):
+    with visit(browser, url) as page:
+        el = page.locator
+        el('#menu').click()
+        expect(el('#dialog .stacked a')).to_have_count(6)
+        expect(el('#dialog .chapters [data-lesson]')).to_have_count(92)
+        search = el('#dialog .chapter-search input')
+        search.fill('not-a-real-lesson')
+        expect(el('#dialog .empty')).to_be_visible()
+        search.press('Escape')
+        expect(search).to_have_value('')
+        search.fill('binary search tree')
+        expect(el('#dialog [data-lesson=binary-search-trees]')).to_be_visible()
+        el('#dialog [data-lesson=binary-search-trees]').click()
+        check_frame(page, 'binary-search-trees', 1)
+        el('#next').click()
+        el('#rail summary').first.press('Space')
+        check_frame(page, 'binary-search-trees', 2)
+        el('#menu').click()
+        el('#dialog .stacked [href="#/"]').click()
+        expect(el('.hero')).to_be_visible()
+        el('#menu').click()
+        el('.panel-resume').click()
+        check_frame(page, 'binary-search-trees', 2)
+    print("Navigation, lesson filtering, keyboard controls and resume passed")
+
+
 def mobile_and_rtl(browser, url):
     with visit(browser, url, width=360) as page:
         el = page.locator
@@ -294,4 +321,4 @@ def existing_progress(browser, url):
 
 
 if __name__ == "__main__":
-    run(home_and_lessons, quiz_and_progress, mobile_and_rtl, existing_progress, prefix="dist/")
+    run(home_and_lessons, navigation_panel, quiz_and_progress, mobile_and_rtl, existing_progress, prefix="dist/")
