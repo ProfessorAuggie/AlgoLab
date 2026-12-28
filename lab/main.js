@@ -6,7 +6,7 @@ import { course, topics, index, lessonUrl, topicById } from './course.js'
 import { languageMenu, searchMenu, confirmReset, popup, dismiss } from './menus.js'
 import { visit, stepIndex, done, positions, last, save, setting, watch, reset } from './records.js'
 import { icon, escape as h, network } from './art.js'
-import { diagram } from './diagram.js'
+import { showDiagram } from './diagram.js'
 import { library, quiz, codeBlock, costs } from './study.js'
 import { words, languages } from './languages.js'
 import { topicNames } from './topicNames.js'
@@ -296,7 +296,7 @@ function showFrame(item,i) {
   const lastStep = i===item.steps.length-1
   const next = course[course.indexOf(item)+1]
   const field=$('#field')
-  field.innerHTML=diagram(data,item.id)
+  showDiagram(field,data,item.id,delay)
   const counter=`${t.step} ${i+1} / ${item.steps.length}`
   $('#step-count').textContent=counter
   $('#narration').innerHTML=`<div class="eyebrow"><span>${counter}</span><span class="step-line">${icon('code',14)} ${line}</span></div>

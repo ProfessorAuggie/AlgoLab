@@ -130,3 +130,28 @@
   @keyframes trace-mark {from {translate:0 7px} to {translate:0 0}}
   @keyframes trace-wire {from {stroke-width:6} to {stroke-width:3.9}}
 }
+
+.board .flow {fill:none;stroke:var(--pin);stroke-width:2.3;stroke-dasharray:6 5}
+.board .deck .hatch {stroke:var(--pin);stroke-width:1.6}
+.board .parcel .tile3d {--digit:#122445;--outline:#17264d}
+.board .parcel.blue {--front:#a4d8ff;--flank:#61afef}
+.board .parcel.red {--front:#ffb4ad;--flank:#ed7979}
+.board .parcel.green {--front:#a7f0d7;--flank:#3bc5ad}
+.board .parcel.gold {--front:#ffdc82;--flank:#efaf36}
+.board .parcel .tile3d {--face:var(--front);--side:var(--flank);--lid:color-mix(in srgb,var(--front) 38%,white)}
+.board .index-mark {stroke:var(--muted-line);stroke-width:3.5}
+.board .index-mark.focus {stroke:var(--ice)}
+.board .index-mark.fixed {stroke:#4cd4b7}
+.board .runner {opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .board .flow {animation: travel-path 1.2s linear 2}
+  .board .runner {animation: travel-edge .85s ease-out 2}
+  @keyframes travel-path {to {stroke-dashoffset:-44}}
+  @keyframes travel-edge {
+    0% {opacity:0;translate:0 0}
+    15%,85% {opacity:1}
+    100% {opacity:0;translate:100px 0}
+  }
+}
+.board .instrument {fill:var(--surface);stroke:var(--border);stroke-width:1.35}
+.board .cursor .pin {stroke-width:2.4}

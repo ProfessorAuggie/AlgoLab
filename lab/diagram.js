@@ -1,3 +1,4 @@
+import { index as lessons } from './course.js'
 import { escape } from './art.js'
 
 const states = { '*':'focus', '+':'fixed', '~':'past' }
@@ -28,7 +29,7 @@ function print(value,x,y,size=22,name='',width=500) {
 const cell = (item,html) => group('diagram-cell '+item.state,html)
 const flag = (label,x,y,w=96,state='') =>
   rect('flag '+state,x-w/2,y-17,w,34,9)+print(label,x,y,19,'label bright',w-12)
-const pointer = (x,y) => path('pin',`M${x} ${y}l-7 -9h14Z M${x} ${y-9}v-13`)
+const pointer = (x,y) => group('cursor',path('pin','M0 0l-7 -9h14Z M0 -9v-13'),translate(x,y))
 
 function prism({text,state},x,y,w=60,h=49,d=18,angle=-.22,base=false) {
   const left=-w/2, top=-h/2, lift=d*.74
@@ -37,12 +38,13 @@ function prism({text,state},x,y,w=60,h=49,d=18,angle=-.22,base=false) {
   const face = `M${left} ${top}h${w}v${h}h${-w}Z`
   const outline = path(base?'edge':'flank',flank)+path(base?'platform':'lid',lid)+path(base?'plate':'panel',face)
   const pos = translate(x,y)+` skewY(${Math.atan(angle)*180/Math.PI})`
-  if (base) return group('deck',outline,pos)
+
   let hatch=''
   for (let n=4;n<d+h;n+=5) {
     const a=Math.min(d,n), b=Math.max(0,n-h)
     hatch += `M${left-a} ${top+n-1.74*a}L${left-b} ${top+n-1.74*b} `
   }
+  if(base) return group('deck',outline+path('hatch',hatch),pos)
   const empty = !state && ['_','·','.'].includes(text)
   const digit = print(text,0,0,Math.min(29,h*.61),'digit',w-7)
   return group('tile3d '+state+(empty?' empty':''),outline + path('hatch',hatch) + digit,pos)
@@ -68,7 +70,7 @@ function gauges(rows) {
     let x=(560-total)/2
     const y=360-height+i*80+15
     return list.map(({label,items,size,width})=>{
-      let html=print(label,x+size/2,y,18,'label')
+      let html=rect('instrument',x+1,y-12,size-2,70,10)+print(label,x+size/2,y,17,'label')
       let start=x+(size-width)/2
       for(const item of items) {
         const w=Math.max(38,item.text.length*14+12)
@@ -101,6 +103,8 @@ function strip(items,x,y,step,slant,w,heights,index) {
     const bottom=by-19-raised
     const top=bottom-h-depth*.53
     const shape = prism(item,bx,bottom-h/2,w,h,depth,slant)
+    const stripe=path('index-mark '+item.state,`M${bx-w*.32} ${by-17-w*.32*slant}l${w*.64} ${w*.64*slant}`)
+    deck+=stripe
     const active=item.state==='focus'?pointer(bx-depth/2,top-7):''
     faces+=cell(item,shape+active)
     const value=index?.items[i]
@@ -122,7 +126,8 @@ function sequence(rows,id) {
   const max=numericBars.has(id)?Math.max(...items.map(t=>Number(t.text)||0)):0
   const h=Math.min(66,Math.max(42,w*.72))
   const heights=items.map(t=>max?36+((Number(t.text)||0)/max)*Math.min(76,room*.245):h)
-  const x=290, y=room*.52+Math.max(...heights)*.45+21
+  const ranged=id==='two-pointers'||id==='sliding-window'
+  const x=290, y=room*.52+Math.max(...heights)*.45+(ranged?58:21)
   const deck=strip(items,x,y,pitch,slant,w,heights,index)
   const labelX= Math.max(83,x-(n-1)*pitch/2-7)
   const labelY= Math.max(23,Math.min(45,room*.14))
@@ -132,6 +137,19 @@ function sequence(rows,id) {
   const last=x+(n-1)*pitch/2
   const indexY=y+(last-x)*slant+40
   const indexName=index?path('guide',`M${last} ${indexY-23}v11`)+print(index.label,last,indexY,18,'label'):''
+  if(ranged) {
+    const slots=items.flatMap((item,i)=>item.state==='focus'||item.state==='fixed'?[i]:[])
+    if(slots.length) {
+      const left=slots[0],right=slots.at(-1)
+      const tip=i=>x+(i-(n-1)/2)*pitch-Math.min(27,pitch*.34)/2
+      const a=tip(left),b=tip(right)
+      const bar=path('wire focus',`M${a} 61V54H${b}V61`)
+      const tags=id==='two-pointers'&&left!==right?
+        flag('L',a,33,44,'focus')+flag('R',b,33,44,'focus'):
+        flag(values.label,(a+b)/2,33,124,'focus')
+      return deck+bar+tags+indexName+svg
+    }
+  }
   return guide+deck+title+indexName+svg
 }
 
@@ -166,7 +184,17 @@ function countExample([input,counts,tests]) {
     return cell(item,panel)
   }).join('')
   const leader=path('guide','M102 62V102L129 125')
-  return leader+flag(input.label,102,44,105)+deck+modules
+  const focus=items.findIndex(item=>item.state==='focus')
+  let comparison=''
+  if(focus>=0) {
+    const x=291+(focus-1.5)*101
+    const y=184+(x-291)*-.215-115
+    const sign=Number(items[focus].text)>0?'>':'≤'
+    const cx=focus<2?413:141
+    comparison=path('guide',`M${cx} 41H${x-14}V${y-25}`)+
+      flag(items[focus].text+' '+sign+' 0',cx,41,114,'focus')
+  }
+  return (focus<0?leader+flag(input.label,102,44,105):comparison)+deck+modules
 }
 
 function queue([line,...other],id) {
@@ -222,6 +250,93 @@ function circularBuffer([slots,...other]) {
   return links+cells+flag(slots.label,275,room/2,85)+svg
 }
 
+// Project a block along two ground axes. The anchor is the lower left
+// corner of the numbered face. Clip the hatch to the right parallelogram.
+function solid(x,y,w,d,h,item,base=false) {
+  const slope=.34, rise=d*slope, drop=w*slope
+  const face=path(base?'plate':'panel',`M0 0l${w} ${drop}v-${h}l-${w} -${drop}Z`)
+  const roof=path(base?'platform':'lid',`M0 -${h}l${d} -${rise}l${w} ${drop}l-${d} ${rise}Z`)
+  const side=path(base?'edge':'flank',`M0 0h${d}v-${h}H0Z`)
+  let lines=''
+  for(let t=3;t<d+h;t+=4) {
+    const a=Math.max(0,t-h), b=Math.min(t,d)
+    lines+=`M${a} ${a-t}L${b} ${b-t}`
+  }
+  const wall=group('wall',side+path('hatch',lines),translate(w,drop)+' skewY(-18.78)')
+  const value=group('number',print(item.text,w/2,-h/2,Math.min(24,h*.6),base?'bright':'digit',w-9),'skewY(18.78)')
+  return group(base?'deck':'tile3d '+item.state,roof+face+wall+value,translate(x,y))
+}
+
+function traySystem([trays,readout]) {
+  const empty=trays.items[0].text==='∅'
+  const size=empty?0:trays.items.length
+  const popped=readout.label==='Popped', peek=readout.label==='Peek'
+  const top=trays.items.at(-1)
+  const op=empty?'Empty':popped?'Pop':peek?'Peek':'Push'
+  const nextY=236-39*size
+  const base=(x,y,w,text)=>solid(x,y,w,w,22,{text},true)
+  const tray=(item,x,y,w)=>group('parcel '+escape(item.text),solid(x,y,w,w,34,item))
+  let s=base(160,251,114,'STACK')+base(15,251,61,'IN')+base(411,288,65,'OUT')
+  // The dotted rails mark the next free layer, even on an empty stack.
+  s+=path('guide',`M198 225V${nextY-48}l76 -26 76 26V226 M198 ${nextY-48}l76 26 76 -26 M274 ${nextY-22}v35`)
+  s+=path('flow', 'M77 202V89Q77 75 91 75H169')+path('pin','M170 75l-10 -5v10Z')
+  s+=path('flow','M369 123H463Q476 123 476 136V212')+path('pin','M476 214l-5 -10h10Z')
+  s+=flag(op,77,42,92,'focus')
+  if(empty) {
+    s+=cell(top,flag('∅',274,207,55,'focus'))
+  } else {
+    trays.items.forEach((item,i)=>{s+=cell(item,tray(item,198,235-i*39,76))})
+    const y=nextY+32
+    s+=path('wire focus',`M146 ${y}H191`)+path('pin',`M193 ${y}l-9 -5v10Z`)
+    s+=flag('top',114,y,64,'focus')
+  }
+  const item=readout.items[0]
+  if(popped) s+=cell(item,tray(item,420,261,56))
+  else if(!empty&&!peek) s+=path('guide','M24 225l52 -18 52 18 -52 18Z')
+  s+=flag(readout.label,475,43,116)
+  const read=print(item.text,475,86,20,'read-value '+item.state,102)
+  s+=rect('readout '+item.state,417,67,116,38,8)+(popped?read:cell(item,read))
+  return s+flag('LIFO',272,331,90)+print('Size '+size,128,307,18,'label')
+}
+
+// Retain the discarded values on a higher, faded row. The original array
+// indices stay on the front edge of the platform as the window narrows.
+function searchWindow([values,...other]) {
+  const {items}=values
+  const index=other.find(row=>row.label==='Index')
+  const result=other.some(row=>row.label==='Result')
+  const low=result?items.findIndex(t=>t.state==='focus'):items.findIndex(t=>t.state!=='past')
+  const high=result?low:items.findLastIndex(t=>t.state!=='past')
+  const x=i=>62+i*48, y=i=>115+i*48*.34
+  let s=solid(35,154,444,65,33,{text:''},true)
+  const target=other.find(row=>row.label==='Target')
+  const goal=target||parseRows(lessons.get('binary-search').steps[0][2]).find(r=>r.label==='Target')
+  const targetBlock=solid(429,74,61,44,43,{text:goal.items[0].text,state:'focus'})
+  s+=solid(414,100,76,60,23,{text:goal.label},true)+(target?cell(target.items[0],targetBlock):targetBlock)
+  for(let i=0;i<items.length;i++){
+    const item=items[i], past=i<low||i>high
+    const tick=index?.items[i]
+    const number=print(i,x(i),146+i*48*.34,17,'bright')
+    s+=tick?cell(tick,number):number
+    const lift=past?39:item.state==='focus'?16:0
+    const face={text:item.text,state:past?'past':result?'fixed':item.state}
+    s+=cell(item,solid(x(i)-4,y(i)-lift,40,32,41,face))
+    if(!past&&item.state==='focus') s+=pointer(x(i)+30,y(i)-lift-60)
+  }
+  for(const i of new Set([low,high])) {
+    const label=low===high?'low = high':i===low?'low':'high'
+    const px=x(i), py=y(i)+50
+    s+=dot('pin',px,py,4)+path('guide',`M${px} ${py}v22`)+flag(label,px,py+39,label.length>5?124:67,'focus')
+  }
+  const notes=other.filter(r=>r!==index&&r!==target)
+  const caption=notes[0]
+  if(caption) {
+    s+=flag(caption.label,218,34,105)
+    caption.items.forEach((item,i)=>{s+=cell(item,flag(item.text,300+i*49,34,42,item.state))})
+  }
+  return s
+}
+
 function stack(rows) {
   const main=rows.find(row=>['Trays','Stack','Need','Calls'].includes(row.label))
   const remaining=rows.filter(row=>row!==main)
@@ -257,7 +372,7 @@ function stack(rows) {
   return group('trays',result,translate(active?0:48,0))+svg
 }
 
-function chains(rows) {
+function chains(rows,id) {
   const links=rows.filter(row=>row.label==='Chain'||row.items.some(t=>/^[→←↔]$/.test(t.text)))
   if(!links.length) return sequence(rows)
   const {svg,room}=gauges(rows.filter(r=>!links.includes(r)))
@@ -267,7 +382,16 @@ function chains(rows) {
     const step=Math.min(116,490/nodes.length)
     const width=step*.56, x=i=>290+(i-(nodes.length-1)/2)*step
     const y=i=>(room/links.length)*(k+.58)-(x(i)-290)*.17
-    let lane=flag(label,82,k*room/links.length+29)
+    let lane=id==='fast-slow'?'':flag(label,82,k*room/links.length+29)
+    if(id==='fast-slow' && rows[2]?.label==='Fast') {
+      const [slow,fast]=rows.slice(1).map(row=>nodes.findIndex(t=>t.text===row.items[0].text))
+      for(const i of new Set([slow,fast])) {
+        if(i<0) continue
+        const px=x(i)-6
+        const name=slow===fast?'S + F':i===slow?'Slow':'Fast'
+        lane+=flag(name,px,34,66,'focus')+path('guide',`M${px} 51V${y(i)-36}`)
+      }
+    }
     nodes.forEach((item,i)=>{
       const h=Math.min(55,width)
       lane+=cell(item,prism(item,x(i),y(i),width,h,step*.17,-.17))
@@ -345,6 +469,10 @@ function network(rows,id) {
     const r=u-dy*offset, q=v+dx*offset
     const rot=Math.atan2(dy,dx)*180/Math.PI
     wires+=path('wire '+state,`M${s} ${t}L${r} ${q}`)
+    if(state==='focus' && directed) {
+      const travel=Math.max(0,len-80)
+      wires+=group('signal',dot('pin runner',0,0,4),translate(s+dx*39,t+dy*39)+` rotate(${rot}) scale(${travel/100} 1)`)
+    }
     if(directed) {
       const arrow=`M-10 -5L0 0L-10 5`
       wires+=group('tip',path('wire '+state,arrow),translate(r-dx*40,q-dy*40)+` rotate(${rot})`)
@@ -377,6 +505,10 @@ function tree(rows) {
     if(i) {
       const [a,b]=pt((i-1)>>1)
       links+=path('wire '+item.state,`M${a} ${b}L${x} ${y}`)
+      if(item.state==='focus') {
+        const angle=Math.atan2(y-b,x-a)*180/Math.PI
+        links+=group('tip',path('pin','M0 0l-12 -6v12Z'),translate((x+a)/2,(y+b)/2)+` rotate(${angle})`)
+      }
     }
     nodes+=prism(item,x+7,y+4,63,48,17,-.18)
   })
@@ -389,6 +521,8 @@ const matrixViews = new Set(['hash-tables','lru-cache','bits-and-masks','bit-tri
   'union-find','huffman-coding','subsets','permutations','sieve-of-eratosthenes','pattern-matching',
   'kmp','interval-scheduling','prefix-sums','euclid-gcd','merge-sorted-lists'])
 function scene(rows,id) {
+  if(id==='stacks') return traySystem(rows)
+  if(id==='binary-search') return searchWindow(rows)
   if(id==='big-o') return countExample(rows)
   if(id==='circular-buffer') return circularBuffer(rows)
   if(id==='queues'||id==='deques') return queue(rows,id)
@@ -396,7 +530,7 @@ function scene(rows,id) {
   if(rows[0].label==='Edges') return network(rows,id)
   if(['stacks','recursion','balanced-brackets','monotonic-stack'].includes(id)
     && rows.some(row=>['Trays','Stack','Need','Calls'].includes(row.label))) return stack(rows)
-  if(rows.some(row=>row.label==='Chain'||row.items.some(t=>/^[→↔←]$/.test(t.text)))) return chains(rows)
+  if(rows.some(row=>row.label==='Chain'||row.items.some(t=>/^[→↔←]$/.test(t.text)))) return chains(rows,id)
   if(rows.every(row=>row.items.length===1)) return registers(rows)
   if(matrixViews.has(id)) return grid(rows,id)
   return sequence(rows,id)
@@ -405,4 +539,61 @@ function scene(rows,id) {
 export function diagram(data,id) {
   return `<div class="board" dir="ltr" role="img" aria-label="${escape(data)}">
     <svg class="scene" viewBox="0 0 560 360" aria-hidden="true">${scene(parseRows(data),id)}</svg></div>`
+}
+
+// Read the previous SVG coordinates before replacing the frame. Match by
+// value, reserving stationary duplicates first so repeated keys don't jump.
+function blocks(field) {
+  return Array.from(field.querySelectorAll('.tile3d'),node=>{
+    const {e:x,f:y}=node.transform.baseVal.getItem(0).matrix
+    return {node,x,y,value:node.querySelector('.digit').textContent}
+  })
+}
+export function showDiagram(field,data,id,delay) {
+  const animate=field.dataset.lesson===id && typeof field.animate==='function'
+    && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const previous=animate?blocks(field):[]
+  const cursors=animate?Array.from(field.querySelectorAll('.cursor'),node=>
+    node.transform.baseVal.getItem(0).matrix):[]
+  field.innerHTML=diagram(data,id)
+  field.dataset.lesson=id
+  if(!animate) return
+  const duration=Math.min(610,delay*.82)
+  const options={duration,easing:'cubic-bezier(.35,0,.2,1)'}
+  field.querySelectorAll('.cursor').forEach((node,i)=>{
+    const old=cursors[i]
+    if(!old) return
+    const pos=node.transform.baseVal.getItem(0).matrix
+    node.animate([{translate:`${old.e-pos.e}px ${old.f-pos.f}px`},{translate:'0 0'}],options)
+  })
+  const current=blocks(field)
+  for(const block of current) {
+    const i=previous.findIndex(old=>old.value===block.value && old.x===block.x && old.y===block.y)
+    if(i<0) continue
+    const old=previous.splice(i,1)[0]
+    if(!old.node.classList.contains('focus') && block.node.classList.contains('focus')) {
+      block.node.animate([{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],options)
+    }
+    block.still=true
+  }
+  for(const {node,value,x,y,still} of current) {
+    if(still || ['_','·','.','∅'].includes(value)) continue
+    const i=previous.findIndex(old=>old.value===value)
+    const from=i<0?null:previous.splice(i,1)[0]
+    const tray=node.closest('.parcel')
+    if(!from && !tray) {
+      node.animate([{translate:'0 -24px',opacity:0},{translate:'0 0',opacity:1}],options)
+      continue
+    }
+    const dx=(from?.x??24)-x, dy=(from?.y??222)-y
+    // Lift a moving tray clear of the stack. A pair of swapping blocks
+    // follows two separate arcs, preserving their identity through a swap.
+    const lift=tray?Math.min(105,Math.min(y,dy+y)-64):Math.abs(dx)<2?0:
+      dx<0?Math.min(58,y*.45):-18
+    node.animate([
+      {translate:`${dx}px ${dy}px`},
+      {translate:`${dx/2}px ${dy/2-lift}px`},
+      {translate:'0 0'}
+    ],options)
+  }
 }

@@ -294,6 +294,35 @@ def mobile_and_rtl(browser, url):
     print("Mobile controls and right-to-left layout passed")
 
 
+def illustrated_steps(browser, url):
+    with visit(browser, url + "#/stacks/3") as page:
+        el = page.locator
+        expect(el("#field .parcel")).to_have_count(2)
+        el("#next").click()
+        expect(el("#field .parcel")).to_have_count(3)
+        assert not el("#field").evaluate("node => node.getAnimations({subtree:true}).length")
+        page.emulate_media(reduced_motion="no-preference")
+        el("#next").click()
+        el("#next").click()
+        expect(el("#field .parcel.green .digit")).to_have_text("green")
+        expect(el("#field .parcel.green").first).to_be_visible()
+        el("#previous").click()
+        check_frame(page, "stacks", 5)
+        page.goto(url + "#/binary-search/3")
+        expect(el("#field .tile3d.past")).to_have_count(5)
+        page.goto(url + "#/quick-sort/2")
+        check_frame(page, "quick-sort", 2)
+        moving = page.evaluate("""() => {
+          document.querySelector('#next').click()
+          return [...document.querySelectorAll('#field .tile3d')]
+            .filter(node => node.getAnimations().some(a=>!a.animationName && a.effect.getKeyframes().length===3))
+            .map(node => node.textContent.trim()).sort()
+        }""")
+        assert moving == ['2','7'], moving
+        check_frame(page, "quick-sort", 3)
+    print("3D trays, search window, animated swaps and reduced motion passed")
+
+
 def existing_progress(browser, url):
     with visit(browser, url) as page:
         page.evaluate("""() => {
@@ -321,4 +350,4 @@ def existing_progress(browser, url):
 
 
 if __name__ == "__main__":
-    run(home_and_lessons, navigation_panel, quiz_and_progress, mobile_and_rtl, existing_progress, prefix="dist/")
+    run(illustrated_steps, home_and_lessons, navigation_panel, quiz_and_progress, mobile_and_rtl, existing_progress, prefix="dist/")
