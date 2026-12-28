@@ -181,3 +181,19 @@ test('Hindi lesson titles and overviews are complete and searchable', () => {
     }
   }
 })
+
+test('isometric diagrams reflect the current lesson data', () => {
+  const frame = (key, i) => diagram(index.get(key).steps[i-1][2], key)
+  const growth = frame('big-o', 1)
+  for (const label of ['O(1)', 'O(log n)', 'O(n)', 'O(n²)', 'n = 4']) {
+    assert.ok(growth.includes('>' + label + '</text>'), label)
+  }
+  assert.equal((growth.match(/class="deck"/g) || []).length, 4)
+  assert.match(frame('big-o', 8), />n = 8</)
+  assert.match(frame('recursion', 3), />sumTo\(1\)</)
+  assert.match(frame('arrays', 2), />Cells\[1\] = 4</)
+  assert.match(frame('stacks', 6), />OUTPUT</)
+  assert.match(frame('queues', 2), />Head</)
+  assert.match(frame('linked-lists', 3), /class="link-tip"/)
+  assert.match(frame('binary-search', 8), />Found</)
+})

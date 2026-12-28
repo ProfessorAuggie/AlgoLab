@@ -1,14 +1,15 @@
 /* The illustrated stage is self-contained in lessons and practice. */
 .board[role="img"] {
   --line: #17264d;
+  --hatching:#325ed2;
   --paper: #fcfdff;
   --front: #f5f7ff;
-  --flank: #a9b8ee;
-  --plane: #e8edff;
+  --flank: #f7f9ff;
+  --plane: #f9fbff;
   --base: #1b2851;
   --value: #152448;
   --focal: #09649e;
-  --pin: #09649e;
+  --pin: #1559c2;
   --muted-line: #8192bc;
   --complete: #147e72;
   --faint: #dce5fe;
@@ -27,6 +28,7 @@
 }
 [data-mode=dark] .board {
   --line: #b6c4ed;
+  --hatching:#25449b;
   --paper: #1d2948;
   --front: #e5e9ff;
   --flank: #8798d4;
@@ -43,8 +45,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: repeating-linear-gradient(26.565deg, transparent 0 15px, var(--faint) 15px 16px),
-    repeating-linear-gradient(-26.565deg, transparent 0 15px, var(--faint) 15px 16px);
+  background-image: repeating-linear-gradient(23.75deg, transparent 0 18px, var(--faint) 18px 19px),
+    repeating-linear-gradient(-23.75deg, transparent 0 18px, var(--faint) 18px 19px);
   mask-image: radial-gradient(ellipse closest-side, #000 20%, transparent 145%);
 }
 .board .scene {
@@ -55,12 +57,11 @@
   font-family: var(--mono);
   font-weight: 650;
   fill: var(--ink);
-  stroke-width: 1.55;
+  stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .board .label {font-family: system-ui,sans-serif;font-weight: 670}
-.board .guide {fill:none;stroke:var(--muted-line);stroke-width:1.5;stroke-dasharray:4 5}
 .board .pin {stroke:var(--pin);fill:var(--pin)}
 .board .wire {stroke:var(--line);fill:none;stroke-width:2.2}
 .board .wire.fixed {stroke:var(--complete);stroke-width:3.3}
@@ -81,15 +82,15 @@
   --digit: var(--value);
 }
 .board .tile3d.focus {
-  --face: var(--ice);
-  --side: #287bb9;
-  --lid: #b5e1ff;
-  --digit: var(--on-ice);
+  --face: #e7f3ff;
+  --side: #e3eeff;
+  --lid: var(--ice);
+  --digit: #16244b;
 }
 .board .tile3d.fixed {
-  --face: #b2f6e5;
-  --side: #5dcab6;
-  --lid: #e2fff6;
+  --face: #f1fffd;
+  --side: #e3fff7;
+  --lid: #a0ebdd;
   --digit: #05564f;
   --outline: #075c52;
 }
@@ -103,19 +104,13 @@
 .board .tile3d .panel {fill:var(--face);stroke:var(--outline)}
 .board .tile3d .flank {fill:var(--side);stroke:var(--outline)}
 .board .tile3d .lid {fill:var(--lid);stroke:var(--outline)}
-.board .tile3d .hatch {fill:none;stroke:var(--outline);stroke-width:.8;opacity:.45}
+.board .tile3d .hatch {fill:none;stroke:var(--hatching);stroke-width:1.7}
 .board .tile3d .digit {fill:var(--digit)}
-.board .tile3d.empty .panel {fill:var(--paper);stroke:var(--muted-line);stroke-dasharray:4 4}
-.board .tile3d.empty .digit {fill:var(--quiet)}
-.board .count-work {fill:var(--pin)}
-.board .count-size {fill:var(--complete)}
-.board .count-blank {fill:var(--border)}
 .board .flag {fill:var(--base);stroke:var(--line)}
 .board .flag.focus {fill:var(--focal)}
 .board .flag.fixed {fill:#106d61}
 .board .flag.past {fill:var(--quiet)}
 .board .bright {fill:#fff}
-.board .dark-digit {fill:#17264d}
 .board .readout {fill:var(--paper);stroke:var(--muted-line);stroke-width:1.1}
 .board .readout.focus {stroke:var(--pin);stroke-width:2.3}
 .board .readout.fixed {stroke:var(--complete)}
@@ -131,27 +126,28 @@
   @keyframes trace-wire {from {stroke-width:6} to {stroke-width:3.9}}
 }
 
-.board .flow {fill:none;stroke:var(--pin);stroke-width:2.3;stroke-dasharray:6 5}
-.board .deck .hatch {stroke:var(--pin);stroke-width:1.6}
+.board .deck .hatch {stroke:var(--hatching);stroke-width:2.3}
 .board .parcel .tile3d {--digit:#122445;--outline:#17264d}
 .board .parcel.blue {--front:#a4d8ff;--flank:#61afef}
 .board .parcel.red {--front:#ffb4ad;--flank:#ed7979}
 .board .parcel.green {--front:#a7f0d7;--flank:#3bc5ad}
 .board .parcel.gold {--front:#ffdc82;--flank:#efaf36}
 .board .parcel .tile3d {--face:var(--front);--side:var(--flank);--lid:color-mix(in srgb,var(--front) 38%,white)}
-.board .index-mark {stroke:var(--muted-line);stroke-width:3.5}
-.board .index-mark.focus {stroke:var(--ice)}
-.board .index-mark.fixed {stroke:#4cd4b7}
 .board .runner {opacity:0}
 @media (prefers-reduced-motion:no-preference) {
-  .board .flow {animation: travel-path 1.2s linear 2}
   .board .runner {animation: travel-edge .85s ease-out 2}
-  @keyframes travel-path {to {stroke-dashoffset:-44}}
   @keyframes travel-edge {
     0% {opacity:0;translate:0 0}
     15%,85% {opacity:1}
     100% {opacity:0;translate:100px 0}
   }
 }
-.board .instrument {fill:var(--surface);stroke:var(--border);stroke-width:1.35}
-.board .cursor .pin {stroke-width:2.4}
+.board .leader,.board .cage {stroke:var(--line);fill:none;stroke-width:1.6}
+.board .cage {stroke-dasharray:5 5}
+.board .joint {fill:var(--pin);stroke:var(--paper)}
+.board .slot {fill:var(--pale);stroke:var(--muted-line);stroke-width:1.25}
+.board .underline {stroke:var(--pin);stroke-width:5}
+.board .muted.flag {fill:var(--pale);stroke:var(--rule)}
+.board .muted.flag + text {fill:var(--ink)}
+.board .link-tip {fill:var(--ink);stroke:var(--surface);stroke-width:2;paint-order:stroke}
+.board .tile3d.past .hatch {opacity:.17}

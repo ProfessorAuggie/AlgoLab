@@ -14,8 +14,6 @@ export function parseRows(data) {
   })
 }
 
-// Scene coordinates are 560 by 360. The anchor of a block is the centre of
-// its front face. Only its rear edge projects out from that anchor.
 const path = (name,d) => `<path class="${name}" d="${d}"/>`
 const rect = (name,x,y,w,h,r=6) =>
   `<rect class="${name}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`
@@ -23,216 +21,308 @@ const group = (name,body,transform='') => `<g class="${name}" transform="${trans
 const translate = (x,y) => `translate(${x} ${y})`
 const dot = (name,x,y,r=3) => `<circle class="${name}" cx="${x}" cy="${y}" r="${r}"/>`
 function print(value,x,y,size=22,name='',width=500) {
-  const font = Math.min(size, width / (.62 * [...String(value)].length))
+  const font = Math.min(size, Math.max(1,width) / (.62 * Math.max(1,[...String(value)].length)))
   return `<text x="${x}" y="${y+font*.34}" class="${name}" font-size="${font}">${escape(String(value))}</text>`
 }
 const cell = (item,html) => group('diagram-cell '+item.state,html)
 const flag = (label,x,y,w=96,state='') =>
   rect('flag '+state,x-w/2,y-17,w,34,9)+print(label,x,y,19,'label bright',w-12)
-const pointer = (x,y) => group('cursor',path('pin','M0 0l-7 -9h14Z M0 -9v-13'),translate(x,y))
-
-function prism({text,state},x,y,w=60,h=49,d=18,angle=-.22,base=false) {
-  const left=-w/2, top=-h/2, lift=d*.74
-  const flank = `M${left} ${top}l${-d} ${-lift}v${h}l${d} ${lift}Z`
-  const lid = `M${left} ${top}l${-d} ${-lift}h${w}l${d} ${lift}Z`
-  const face = `M${left} ${top}h${w}v${h}h${-w}Z`
-  const outline = path(base?'edge':'flank',flank)+path(base?'platform':'lid',lid)+path(base?'plate':'panel',face)
-  const pos = translate(x,y)+` skewY(${Math.atan(angle)*180/Math.PI})`
-
-  let hatch=''
-  for (let n=4;n<d+h;n+=5) {
-    const a=Math.min(d,n), b=Math.max(0,n-h)
-    hatch += `M${left-a} ${top+n-1.74*a}L${left-b} ${top+n-1.74*b} `
+// Project a block along two ground axes. The anchor is the lower left
+// corner of the numbered face. Clip the hatch to the right parallelogram.
+function solid(x,y,w,d,h,item,base=false) {
+  const rise=d*slope, drop=w*slope
+  const face=path(base?'plate':'panel',`M0 0l${w} ${drop}v-${h}l-${w} -${drop}Z`)
+  const roof=path(base?'platform':'lid',`M0 -${h}l${d} -${rise}l${w} ${drop}l-${d} ${rise}Z`)
+  const side=path(base?'edge':'flank',`M0 0h${d}v-${h}H0Z`)
+  let lines=''
+  for(let t=3;t<d+h;t+=4.5) {
+    const a=Math.max(0,t-h), b=Math.min(t,d)
+    lines+=`M${a} ${a-t}L${b} ${b-t}`
   }
-  if(base) return group('deck',outline+path('hatch',hatch),pos)
-  const empty = !state && ['_','·','.'].includes(text)
-  const digit = print(text,0,0,Math.min(29,h*.61),'digit',w-7)
-  return group('tile3d '+state+(empty?' empty':''),outline + path('hatch',hatch) + digit,pos)
+  const wall=group('wall',side+path('hatch',lines),translate(w,drop)+' skewY(-23.75)')
+  const value=group('number',print(item.text,w/2,-h/2,Math.min(24,h*.6),base?'bright':'digit',w-9),'skewY(23.75)')
+  return group(base?'deck':'tile3d '+item.state,roof+face+wall+value,translate(x,y))
 }
 
-// Secondary registers sit beneath the principal data structure. Keep the
-// original ordering and groupings, including repeated values and blanks.
+// A work surface is measured along its two diagonal edges. Its origin is
+// the left corner of the top. Increasing the row goes towards the viewer.
+const slope=.44
+const tile=(item,x,y,w=45,d=w,h=w*.78)=>solid(x-w/2-d/2,y+h/2+(d-w)*slope/2,w,d,h,item)
+const deck=(x,y,w,d,label='',h=26)=>solid(x,y+h,w,d,h,{text:label},true)
+const slot=(x,y,w,d)=>path('slot',`M${x} ${y}l${w} ${w*slope} ${d} ${-d*slope} ${-w} ${-w*slope}Z`)
+const tag=(name,x,y,width,state='')=>flag(name,Math.max(width/2+5,Math.min(555-width/2,x)),y,width,state)
+function leader(text,x,y,dy,state='focus',width=Math.max(45,15+text.length*10)) {
+  const cx=Math.max(width/2+4,Math.min(556-width/2,x))
+  return group('cursor',path('leader',`M0 0V${dy}`)+dot('joint',0,0,4)+
+    flag(text,cx-x,dy,width,state),translate(x,y))
+}
+
+// Keep supplementary registers on the same surface as the diagram, with
+// their labels to the left. Scale wide registers as a whole.
 function gauges(rows) {
-  const lanes=[]
-  for (const {label,items} of rows) {
-    const width=items.reduce((s,t)=>s+Math.max(38,t.text.length*14+12),0)
-    const size=Math.max(width+16,label.length*12+19,114)
-    let lane=lanes.at(-1)
-    if(!lane || lane.width+size+12>534) {
-      lane={width:0,list:[]}
-      lanes.push(lane)
-    }
-    lane.width+=size+(lane.list.length?12:0)
-    lane.list.push({label,items,size,width})
+  if(!rows.length) return {svg:'',room:390}
+  const lines=[]
+  for(const row of rows) {
+    const widths=row.items.map(i=>Math.max(33,i.text.length*10+13))
+    const label=Math.max(56,10*row.label.length+15)
+    const width=widths.reduce((a,b)=>a+b,label)+10
+    if(!lines.length||lines.at(-1).width+width>536) lines.push({width:0,items:[]})
+    const line=lines.at(-1)
+    line.items.push({...row,labelWidth:label,width,widths})
+    line.width+=width
   }
-  const height=lanes.length*80
-  const svg=lanes.map(({width:total,list},i)=>{
-    let x=(560-total)/2
-    const y=360-height+i*80+15
-    return list.map(({label,items,size,width})=>{
-      let html=rect('instrument',x+1,y-12,size-2,70,10)+print(label,x+size/2,y,17,'label')
-      let start=x+(size-width)/2
-      for(const item of items) {
-        const w=Math.max(38,item.text.length*14+12)
-        html+=cell(item,rect('readout '+item.state,start+2,y+16,w-4,36,7)+
-          print(item.text,start+w/2,y+34,21,'read-value '+item.state,w-7))
-        start+=w
-      }
-      x+=size+12
-      return html
+  const room=400-46*lines.length
+  const svg=lines.map((line,i)=>{
+    const scale=Math.min(1,536/line.width)
+    let x=-line.width/2
+    const content=line.items.map(({items,label,labelWidth,widths})=>{
+      let result=flag(label,x+labelWidth/2,0,labelWidth)
+      x+=labelWidth+2
+      items.forEach((item,k)=>{
+        const w=widths[k]
+        result+=cell(item,rect('readout '+item.state,x,-17,w-3,34,5)+
+          print(item.text,x+w/2-1,0,18,'read-value '+item.state,w-6))
+        x+=w
+      })
+      x+=8
+      return result
     }).join('')
+    return group('gauges',content,translate(280,room+19+i*46)+` scale(${scale})`)
   }).join('')
-  return {svg,room:360-height}
+  return {room,svg}
 }
 
-function strip(items,x,y,step,slant,w,heights,index) {
-  const n=items.length, length=step*(n-1)+w+20
-  const depth=Math.min(27,step*.34)
-  const at=i=>x+(i-(n-1)/2)*step
-  let deck=prism({},x,y,length,32,depth+12,slant,true)
-  let faces=''
-  const indexLine = (item,dx) => {
-    const mark=item?.state==='focus'
-    const line=mark?rect('bright',dx-15,-12,30,24):''
-    return line+print(item.text,dx,0,18,mark?'dark-digit':'bright',26)
-  }
-  for(let i=n-1;i>=0;i--) {
-    const item=items[i], bx=at(i), by=y+(bx-x)*slant
-    const h=heights[i]
-    const raised=item.state==='focus'?8:0
-    const bottom=by-19-raised
-    const top=bottom-h-depth*.53
-    const shape = prism(item,bx,bottom-h/2,w,h,depth,slant)
-    const stripe=path('index-mark '+item.state,`M${bx-w*.32} ${by-17-w*.32*slant}l${w*.64} ${w*.64*slant}`)
-    deck+=stripe
-    const active=item.state==='focus'?pointer(bx-depth/2,top-7):''
-    faces+=cell(item,shape+active)
-    const value=index?.items[i]
-    const tick=indexLine(value||{text:i},bx-x)
-    deck+=group('ticks',value?cell(value,tick):tick,translate(x,y)+` skewY(${Math.atan(slant)*180/Math.PI})`)
-  }
-  return deck+faces
-}
-
-const numericBars=new Set(['simple-sorts','quick-sort','quickselect','merge-sort','counting-radix-sort','heap-sort','longest-increasing-subsequence'])
-function sequence(rows,id) {
-  const candidates=rows.filter(row=>!['Index','Weight','Size','Rank','Word'].includes(row.label))
-  const values=candidates.find(row=>row.items.length>1) || candidates[0] || rows[0]
-  const items=values.items, n=items.length
-  const index=rows.find(row=>row!==values && row.label==='Index' && row.items.length===n)
-  const other=rows.filter(row=>row!==values && row!==index)
-  const {svg,room}=gauges(other)
-  const pitch=Math.min(n<3?115:90,484/n), w=pitch-7, slant=-.215
-  const max=numericBars.has(id)?Math.max(...items.map(t=>Number(t.text)||0)):0
-  const h=Math.min(66,Math.max(42,w*.72))
-  const heights=items.map(t=>max?36+((Number(t.text)||0)/max)*Math.min(76,room*.245):h)
-  const ranged=id==='two-pointers'||id==='sliding-window'
-  const x=290, y=room*.52+Math.max(...heights)*.45+(ranged?58:21)
-  const deck=strip(items,x,y,pitch,slant,w,heights,index)
-  const labelX= Math.max(83,x-(n-1)*pitch/2-7)
-  const labelY= Math.max(23,Math.min(45,room*.14))
-  const anchorY=y+(labelX-x)*slant-heights[0]-49
-  const guide=anchorY>labelY+39?path('guide',`M${labelX} ${labelY+17}V${anchorY}`):''
-  const title=flag(values.label,labelX,labelY,Math.max(91,values.label.length*13+20))
-  const last=x+(n-1)*pitch/2
-  const indexY=y+(last-x)*slant+40
-  const indexName=index?path('guide',`M${last} ${indexY-23}v11`)+print(index.label,last,indexY,18,'label'):''
-  if(ranged) {
-    const slots=items.flatMap((item,i)=>item.state==='focus'||item.state==='fixed'?[i]:[])
-    if(slots.length) {
-      const left=slots[0],right=slots.at(-1)
-      const tip=i=>x+(i-(n-1)/2)*pitch-Math.min(27,pitch*.34)/2
-      const a=tip(left),b=tip(right)
-      const bar=path('wire focus',`M${a} 61V54H${b}V61`)
-      const tags=id==='two-pointers'&&left!==right?
-        flag('L',a,33,44,'focus')+flag('R',b,33,44,'focus'):
-        flag(values.label,(a+b)/2,33,124,'focus')
-      return deck+bar+tags+indexName+svg
+function arrayBench(rows,id) {
+  const row=rows.find(r=>r.label!=='Index'&&r.items.length>1)||rows[0]
+  const items=row.items,n=items.length
+  const ticks=rows.find(r=>r!==row&&r.label==='Index'&&r.items.length===n)
+  const search=id==='binary-search', queue=id==='queues'||id==='deques'
+  const rest=rows.filter(r=>r!==row&&r!==ticks)
+  const goal=search?rest.find(r=>r.label==='Target'):null
+  const {svg,room}=gauges(rest.filter(r=>r!==goal))
+  const capacity=queue?Math.max(4,n):n
+  const pitch=Math.min(queue?62:87,(queue?289:search?365:424)/capacity)
+  const w=pitch*.79, d=w*.96, height=w*.78
+  const length=capacity*pitch+22,depth=d+36
+  const x=(560-length-depth)/2+(search?33:0)
+  const y=room/2-(length-depth)*slope/2+height*.51
+  const origin=x+11+(pitch-w)/2
+  const at=i=>origin+i*pitch
+  const searchDone=search&&rest.some(r=>r.label==='Result')
+  const inWindow=t=>searchDone?t.state==='focus':t.state!=='past'
+  const low=items.findIndex(inWindow),high=items.findLastIndex(inWindow)
+  let s=deck(x,y,length,depth,queue?id==='queues'?'QUEUE':'DEQUE':'')
+  let labels=''
+  const focus=[]
+  for(let i=0;i<capacity;i++){
+    const a=at(i),b=y+(a-x)*slope
+    const item=items[i],tick=ticks?.items[i]
+    const mark=print(tick?.text??i,0,0,16,'bright',pitch-5)
+    if(!queue) {
+      const index=group('index',mark,translate(a+w/2,b+w*slope/2+13)+' skewY(23.75)')
+      s+=tick?cell(tick,index):index
+    }
+    s+=slot(a+18,b-18*slope,w,d)
+    if(!item) continue
+    const selected=item.state==='focus'||tick?.state==='focus'||(id==='two-pointers'&&item.state==='fixed')
+    const away=search&&!inWindow(item)
+    const offset=away?34:18
+    const lift=away?28:selected?7:0
+    const face=away?{...item,state:'past'}:searchDone?{...item,state:'fixed'}:
+      selected&&!item.state?{...item,state:'focus'}:item
+    const bottom=b-offset*slope-lift
+    const empty=['·','_','.'].includes(item.text)
+    s+=cell(item,empty?(selected?dot('joint',a+18+w,b-8,5):''):solid(a+offset,bottom,w,d,height,face))
+    if(selected) focus.push({i,x:a+offset+(w+d)/2,y:bottom-height})
+    if(search&&(i===low||i===high)) {
+      const word=low===high?'low = high':i===low?'low':'high'
+      labels+=leader(word,a+w/2,b+w*slope/2+16,40,'',word.length>5?112:55)
     }
   }
-  return guide+deck+title+indexName+svg
+  if(search) {
+    const target=goal||parseRows(lessons.get(id).steps[0][2]).find(r=>r.label==='Target')
+    const targetTile=solid(24,y-7,50,39,38,{...target.items[0],state:''})
+    s=deck(8,y-6,70,60,'Target',21)+(goal?cell(target.items[0],targetTile):targetTile)+s
+    if(focus.length===1) {
+      const p=focus[0]
+      const mid=rest.some(r=>r.label==='Mid')
+      labels+=leader(searchDone?'Found':mid?'mid':row.items[p.i].text,p.x,p.y,-43)
+    }
+  } else if(queue) {
+    const both=id==='deques'
+    const end=y+length*slope
+    s+=deck(5,y-58,52,52,'OUT',20)+deck(451,end+24,52,52,'IN',20)
+    s+=path('wire','M'+(x+14)+' '+(y-6)+'l-32 -14m11 -2l-11 2 6 10')+
+      path('wire',`M464 ${end+17}l-33 -15m11 -2l-11 2 6 10`)
+    for(const i of new Set([0,n-1])) {
+      const name=n===1?(both?'L / R':'Head / Tail'):both?(i?'Right':'Left'):(i?'Tail':'Head')
+      labels+=leader(name,at(i)+18+w,y+(at(i)-x-18)*slope-height-4,-40)
+    }
+  } else if(focus.length) {
+    const first=focus[0],last=focus.at(-1)
+    const pointers=id==='two-pointers'
+    if(pointers||id==='sliding-window') {
+      const start=at(first.i),len=(last.i-first.i)*pitch+w
+      s+=path('underline',`M${start+6} ${y+(start-x-6)*slope}l${len} ${len*slope}`)
+    }
+    if(pointers&&first!==last) {
+      labels+=leader('left',first.x,first.y,-44)+leader('right',last.x,last.y,-44)
+    } else {
+      const name=id==='arrays'&&!ticks?row.label:first===last?`${row.label}[${first.i}] = ${items[first.i].text}`:
+        `${row.label}[${focus.map(p=>p.i).join(', ')}]`
+      labels+=leader(name,first.x,first.y,-Math.min(43,first.y-22),'focus',Math.min(248,22+name.length*10))
+    }
+  } else labels+=tag(row.label,x+60,Math.max(24,y-depth*slope-31),110)
+  return s+labels+svg
 }
 
-// Each pip stands for one input element. The result and the actual work
-// are intentionally separate so equal input lengths can give different hits.
-function countExample([input,counts,tests]) {
-  if(input.label==='n') {
-    const {label,items}=counts
-    let plot=flag(label,91,41)+print('O(n)',446,40,25,'read-value focus')
-    plot+=path('wire','M84 82V278H492')
-    plot+=print(input.label,74,313,21,'label')
-    items.forEach((item,i)=>{
-      const h=Number(item.text)*11, x=161+i*132
-      plot+=cell(item,prism(item,x,273-h/2,79,h,25,-.14))
-      const tick=input.items[i]
-      plot+=cell(tick,rect('readout '+tick.state,x-26,295,52,36)+
-        print(tick.text,x,313,22,'read-value '+tick.state))
+// The lesson's four input values take four tests. The other columns show
+// illustrative growth functions for the same n, not measured clock time.
+function growth([input,counts,tests]) {
+  const scaling=input.label==='n'
+  const n=scaling?Number(input.items.find(t=>t.state==='focus').text):input.items.length
+  const work=[1,Math.ceil(Math.log2(n)),n,n*n]
+  const titles=['O(1)','O(log n)','O(n)','O(n²)']
+  let s=''
+  work.forEach((count,i)=>{
+    const x=14+117*i, y=289-i*62, h=29+i*13
+    const size=Math.ceil(Math.sqrt(count)), pitch=53/size
+    s+=deck(x,y,66,66,titles[i],h)
+    for(let j=0;j<count;j++){
+      const a=(j%size)*pitch+7,b=(Math.floor(j/size))*pitch+7
+      const state=i===2&&!scaling?input.items[j].state:''
+      const block=solid(x+a+b,y+(a-b)*slope,pitch*.86,pitch*.86,Math.min(26,pitch*.72),{text:'',state:state||''})
+      s+=i===2&&!scaling?cell(input.items[j],block):block
+    }
+    s+=tag(String(count),x+134,y+h*.65,54,i===2?'focus':'')
+  })
+  s+=leader('n = '+n,314,133,-76,'focus',84)
+  if(!scaling) {
+    const active=input.items.find(i=>i.state==='focus')
+    const note=active?`${active.text} ${+active.text>0?'>':'≤'} 0`:'O(n)'
+    s+=tag(note,112,80,110,'focus')
+    input.items.forEach((item,i)=>{
+      const x=49+i*42
+      s+=rect('readout '+item.state,x-19,108,38,33,5)+print(item.text,x,124,17,'read-value '+item.state)
     })
-    return plot
   }
-  const {items}=input
-  const deck=strip(items,291,184,101,-.215,92,items.map(()=>67))
-  const modules=[counts,tests].map(({label,items:[item]},i)=>{
-    const x=i?301:55
-    const state=item.state
-    let panel=rect('readout '+state,x,264,204,71,12)
-    panel+=print(label,x+56,286,19,'label')+print(item.text,x+162,286,25,'read-value '+state)
-    for(let k=0;k<items.length;k++) {
-      const on=k<Number(item.text)
-      panel+=rect(on?(i?'count-work':'count-size'):'count-blank',x+18+k*43,309,38,10,3)
-    }
-    return cell(item,panel)
-  }).join('')
-  const leader=path('guide','M102 62V102L129 125')
-  const focus=items.findIndex(item=>item.state==='focus')
-  let comparison=''
-  if(focus>=0) {
-    const x=291+(focus-1.5)*101
-    const y=184+(x-291)*-.215-115
-    const sign=Number(items[focus].text)>0?'>':'≤'
-    const cx=focus<2?413:141
-    comparison=path('guide',`M${cx} 41H${x-14}V${y-25}`)+
-      flag(items[focus].text+' '+sign+' 0',cx,41,114,'focus')
-  }
-  return (focus<0?leader+flag(input.label,102,44,105):comparison)+deck+modules
+  return s+gauges(scaling?[input,counts]:[counts,tests]).svg
 }
 
-function queue([line,...other],id) {
+function tower(rows,id) {
+  const main=rows.find(r=>['Trays','Stack','Calls','Need'].includes(r.label))
+  const trays=id==='stacks', calls=id==='recursion'
+  const other=rows.filter(r=>r!==main)
+  const {room,svg}=gauges(trays?[]:other)
+  const empty=['∅','empty'].includes(main.items[0].text)
+  const size=empty?0:main.items.length
+  const x=trays?251:267, y=room-119
+  const pitch=trays?44:Math.min(41,(y-54)/Math.max(4,size))
+  const label=trays?'STACK':calls?'CALL STACK':main.label
+  let s=deck(x-126,y,126,126,label,34)
+  const rim=y-pitch*(trays?4:Math.max(size,4))
+  s+=path('cage',`M${x-66} ${y}V${rim}l66 -29 66 29V${y}M${x-66} ${rim}l66 29 66 -29M${x} ${rim-29}V${y-28}`)
+  if(trays) {
+    const result=other[0],pop=result.label==='Popped'
+    const op=empty?'Empty':pop?'Pop':result.label==='Peek'?'Peek':'Push'
+    s+=deck(11,150,58,58,'INPUT',22)+deck(426,318,61,61,'OUTPUT',22)
+    s+=path('wire','M99 179l44 19 -6 -10m6 10 -12 2 M358 312l60 26 -6 -10m6 10 -12 2')
+    s+=rect('readout',405,49,143,181,10)+flag('Operations',476,66,143)
+    ;['Push','Pop','Peek','Empty'].forEach((name,i)=>{
+      s+=flag(name,476,105+i*35,120,name===op?'focus':'muted')
+    })
+    if(pop) {
+      const item=result.items[0]
+      s+=cell(item,group('parcel '+escape(item.text),tile(item,487,301,49,49,32)))
+    } else s+=cell(result.items[0],tag(result.label+'  '+result.items[0].text,97,65,146,'focus'))
+    s+=tag('Size '+size,250,378,98)
+  }
+  if(empty) s+=cell(main.items[0],flag('∅',x,y-17,64,'focus'))
+  else main.items.forEach((item,i)=>{
+    const level=y-i*pitch
+    const text=calls?'sumTo('+item.text+')':item.text
+    const block=solid(x-65,level,65,65,pitch-3,{...item,text})
+    s+=cell(item,trays?group('parcel '+escape(item.text),block):block)
+  })
+  const top=y-pitch*size+pitch/2+12
+  if(!empty) s+=path('leader',`M${x-66} ${top}h-41`)+dot('joint',x-66,top,4)+flag('top',x-103,top,60,'focus')
+  if(!trays) s+=tag('Depth '+size,426,105,112)
+  return s+svg
+}
+
+const isLink=t=>/^[→↔←]$/.test(t.text)
+function chains(rows,id) {
+  const chains=rows.filter(r=>r.label==='Chain'||r.items.some(isLink))
+  const other=rows.filter(r=>!chains.includes(r))
   const {room,svg}=gauges(other)
-  const x=292, y=room/2+60, slope=-.155
-  const chain=group('track',
-    group('rollers',[-156,-119,-82,82,119,156].map(cx=>
-      dot('bright',cx,0,8)+dot('pin',cx,0,2)).join(''))+
-    print(line.label,0,0,19,'bright label'),translate(x,y)+' skewY(-8.81)')
-  const positions=line.items.map((item,i)=>x+100*(i-(line.items.length-1)/2))
-  let stage=prism({},x,y,359,34,46,slope,true)+chain
-  line.items.forEach((item,i)=>{
-    const bx=positions[i], by=y+(bx-x)*slope
-    stage+=cell(item,prism(item,bx,by-54,89,65,32,slope))
+  let s=''
+  chains.forEach(({label,items},k)=>{
+    const nodes=items.filter(t=>!isLink(t)),arrows=items.filter(isLink)
+    const single=chains.length===1
+    const pitch=Math.min(single?107:76,(single?411:300)/nodes.length)
+    const w=pitch*.48,d=pitch*.35,h=w*.83
+    const span=pitch*nodes.length+10, depth=d+(single?72:34)
+    const x=(560-span-depth)/2+(single?0:k?-60:60)
+    const y=room/2-(span-depth)*slope/2+(single?15:k?78:-66)
+    s+=deck(x,y,span,depth,label==='Chain'?'LINKED LIST':label,24)
+    let labels=''
+    const slow=other.find(r=>r.label==='Slow')?.items[0].text
+    const fast=other.find(r=>r.label==='Fast')?.items[0].text
+    nodes.forEach((item,i)=>{
+      const a=i*pitch+pitch*.2+5,b=(depth-d)/2
+      const cx=x+a+b,cy=y+(a-b)*slope
+      const middle=cx+(d+w)/2
+      s+=cell(item,solid(cx,cy,w,d,h,item))
+      if(i<nodes.length-1) {
+        const arrow=arrows[i]
+        const from=cx+w+d*.5, to=cx+pitch+d*.5
+        const length=to-from-d*.55
+        const dir=arrow?.text||'→'
+        const line=group('link',path('wire',`M0 0H${length}`)+dot('joint',0,0,3)+
+          (dir!=='←'?path('link-tip',`M${length} 0l-7 -4v8Z`):'')+
+          (dir!=='→'?path('link-tip','M0 0l7 -4v8Z'):''),
+          translate(from,cy+(w-d*.5)*slope-h*.42)+' skewY(23.75)')
+        s+=arrow?cell(arrow,line):line
+      }
+      if(single) {
+        const name=id==='fast-slow'&&slow?(item.text===slow?item.text===fast?'S + F':'Slow':item.text===fast?'Fast':''):
+          item.state==='focus'?'current':i===0?'head':''
+        if(name) labels+=leader(name,middle,cy-h+4,-40,item.state==='focus'?'focus':'')
+      }
+    })
+    s+=labels
   })
-  const both=id==='deques'
-  const tipY=room/2-100
-  const arrow=both?'↔':'←'
-  const ends=[[91,'Head',positions[0]-32],[459,'Tail',positions.at(-1)+4]]
-  ends.forEach(([cx,name,anchor],i)=>{
-    const target=y+(anchor-x)*slope-116
-    const caption=both?(i===0?'Left':'Right'):name
-    stage+=flag(caption,cx,tipY,86)+path('guide',`M${cx} ${tipY+17}V${target}H${anchor}`)
-    stage+=dot('pin',anchor,target)+print(arrow,i?516:44,i?y-73:y-15,42,'read-value focus')
-  })
-  return stage+svg
+  return s+svg
 }
 
-function registers(rows) {
-  const gap=rows.length===2?209:161
-  return rows.map(({label,items:[item]},i)=>{
-    const x=280+(i-(rows.length-1)/2)*gap
-    const plate=prism({},x+15,244,134,34,36,-.15,true)
-    return flag(label,x,91,126)+path('guide',`M${x} 108V135`)+plate+
-      cell(item,prism(item,x+15,182,108,80,29,-.15))
-  }).join('')
+function matrix(rows,id) {
+  const lines=rows.filter(r=>r.items.length>1)
+  if(lines.length<2) return arrayBench(rows,id)
+  const {room,svg}=gauges(rows.filter(r=>!lines.includes(r)))
+  const n=Math.max(...lines.map(r=>r.items.length)),m=lines.length
+  const step=Math.min(84,433/(n+m))
+  const w=step*.79,h=step*.43
+  const width=step*n+20,depth=step*m+20
+  const x=(560-width-depth)/2+27, y=room/2+(depth-width)*slope/2+10
+  let s=deck(x,y,width,depth,'',27)
+  for(let j=0;j<n;j++) s+=print(j,x+10+(j+.5)*step,y+(10+(j+.5)*step)*slope+14,15,'bright')
+  let labels=''
+  lines.forEach(({label,items},r)=>{
+    const b=10+(m-r-1)*step+(step-w)/2
+    const cx=x+b+w/2
+    const labelY=y-(b+w/2)*slope-16-(m-r-1)*Math.max(0,37-step*slope)
+    labels+=tag(label,cx-49,labelY,Math.min(91,step*1.45),'muted')
+    items.forEach((item,j)=>{
+      const a=10+j*step+(step-w)/2
+      const left=x+a+b, base=y+(a-b)*slope
+      const empty=['.','·','_'].includes(item.text)&&!item.state
+      let body=empty?slot(left,base,w,w):solid(left,base,w,w,h,item)
+      if(item.text==='Q'&&id==='n-queens') body+=path('pin',`M${left+w-10} ${base-h}l-1 -10 6 5 5 -8 5 8 6 -5 -1 10Z`)
+      s+=cell(item,body)
+    })
+  })
+  return s+labels+svg
 }
-
 function circularBuffer([slots,...other]) {
   const {svg,room}=gauges(other)
   const corners=[[275,47],[445,room/2],[275,room-49],[106,room/2]]
@@ -244,195 +334,10 @@ function circularBuffer([slots,...other]) {
   }).join('')
   const cells=slots.items.map((item,i)=>{
     const [x,y]=corners[i]
-    const box=prism(item,x+10,y+5,68,51,21,-.15)
+    const box=tile(item,x,y,43,43,36)
     return cell(item,box+flag(i,x+40,y+23,33,item.state))
   }).join('')
   return links+cells+flag(slots.label,275,room/2,85)+svg
-}
-
-// Project a block along two ground axes. The anchor is the lower left
-// corner of the numbered face. Clip the hatch to the right parallelogram.
-function solid(x,y,w,d,h,item,base=false) {
-  const slope=.34, rise=d*slope, drop=w*slope
-  const face=path(base?'plate':'panel',`M0 0l${w} ${drop}v-${h}l-${w} -${drop}Z`)
-  const roof=path(base?'platform':'lid',`M0 -${h}l${d} -${rise}l${w} ${drop}l-${d} ${rise}Z`)
-  const side=path(base?'edge':'flank',`M0 0h${d}v-${h}H0Z`)
-  let lines=''
-  for(let t=3;t<d+h;t+=4) {
-    const a=Math.max(0,t-h), b=Math.min(t,d)
-    lines+=`M${a} ${a-t}L${b} ${b-t}`
-  }
-  const wall=group('wall',side+path('hatch',lines),translate(w,drop)+' skewY(-18.78)')
-  const value=group('number',print(item.text,w/2,-h/2,Math.min(24,h*.6),base?'bright':'digit',w-9),'skewY(18.78)')
-  return group(base?'deck':'tile3d '+item.state,roof+face+wall+value,translate(x,y))
-}
-
-function traySystem([trays,readout]) {
-  const empty=trays.items[0].text==='∅'
-  const size=empty?0:trays.items.length
-  const popped=readout.label==='Popped', peek=readout.label==='Peek'
-  const top=trays.items.at(-1)
-  const op=empty?'Empty':popped?'Pop':peek?'Peek':'Push'
-  const nextY=236-39*size
-  const base=(x,y,w,text)=>solid(x,y,w,w,22,{text},true)
-  const tray=(item,x,y,w)=>group('parcel '+escape(item.text),solid(x,y,w,w,34,item))
-  let s=base(160,251,114,'STACK')+base(15,251,61,'IN')+base(411,288,65,'OUT')
-  // The dotted rails mark the next free layer, even on an empty stack.
-  s+=path('guide',`M198 225V${nextY-48}l76 -26 76 26V226 M198 ${nextY-48}l76 26 76 -26 M274 ${nextY-22}v35`)
-  s+=path('flow', 'M77 202V89Q77 75 91 75H169')+path('pin','M170 75l-10 -5v10Z')
-  s+=path('flow','M369 123H463Q476 123 476 136V212')+path('pin','M476 214l-5 -10h10Z')
-  s+=flag(op,77,42,92,'focus')
-  if(empty) {
-    s+=cell(top,flag('∅',274,207,55,'focus'))
-  } else {
-    trays.items.forEach((item,i)=>{s+=cell(item,tray(item,198,235-i*39,76))})
-    const y=nextY+32
-    s+=path('wire focus',`M146 ${y}H191`)+path('pin',`M193 ${y}l-9 -5v10Z`)
-    s+=flag('top',114,y,64,'focus')
-  }
-  const item=readout.items[0]
-  if(popped) s+=cell(item,tray(item,420,261,56))
-  else if(!empty&&!peek) s+=path('guide','M24 225l52 -18 52 18 -52 18Z')
-  s+=flag(readout.label,475,43,116)
-  const read=print(item.text,475,86,20,'read-value '+item.state,102)
-  s+=rect('readout '+item.state,417,67,116,38,8)+(popped?read:cell(item,read))
-  return s+flag('LIFO',272,331,90)+print('Size '+size,128,307,18,'label')
-}
-
-// Retain the discarded values on a higher, faded row. The original array
-// indices stay on the front edge of the platform as the window narrows.
-function searchWindow([values,...other]) {
-  const {items}=values
-  const index=other.find(row=>row.label==='Index')
-  const result=other.some(row=>row.label==='Result')
-  const low=result?items.findIndex(t=>t.state==='focus'):items.findIndex(t=>t.state!=='past')
-  const high=result?low:items.findLastIndex(t=>t.state!=='past')
-  const x=i=>62+i*48, y=i=>115+i*48*.34
-  let s=solid(35,154,444,65,33,{text:''},true)
-  const target=other.find(row=>row.label==='Target')
-  const goal=target||parseRows(lessons.get('binary-search').steps[0][2]).find(r=>r.label==='Target')
-  const targetBlock=solid(429,74,61,44,43,{text:goal.items[0].text,state:'focus'})
-  s+=solid(414,100,76,60,23,{text:goal.label},true)+(target?cell(target.items[0],targetBlock):targetBlock)
-  for(let i=0;i<items.length;i++){
-    const item=items[i], past=i<low||i>high
-    const tick=index?.items[i]
-    const number=print(i,x(i),146+i*48*.34,17,'bright')
-    s+=tick?cell(tick,number):number
-    const lift=past?39:item.state==='focus'?16:0
-    const face={text:item.text,state:past?'past':result?'fixed':item.state}
-    s+=cell(item,solid(x(i)-4,y(i)-lift,40,32,41,face))
-    if(!past&&item.state==='focus') s+=pointer(x(i)+30,y(i)-lift-60)
-  }
-  for(const i of new Set([low,high])) {
-    const label=low===high?'low = high':i===low?'low':'high'
-    const px=x(i), py=y(i)+50
-    s+=dot('pin',px,py,4)+path('guide',`M${px} ${py}v22`)+flag(label,px,py+39,label.length>5?124:67,'focus')
-  }
-  const notes=other.filter(r=>r!==index&&r!==target)
-  const caption=notes[0]
-  if(caption) {
-    s+=flag(caption.label,218,34,105)
-    caption.items.forEach((item,i)=>{s+=cell(item,flag(item.text,300+i*49,34,42,item.state))})
-  }
-  return s
-}
-
-function stack(rows) {
-  const main=rows.find(row=>['Trays','Stack','Need','Calls'].includes(row.label))
-  const remaining=rows.filter(row=>row!==main)
-  const active=remaining.find(row=>['Popped','Peek','Top','Return'].includes(row.label))
-  const {svg,room}=gauges(remaining.filter(r=>r!==active))
-  const {items,label}=main
-  const x=242, y=room-55, tilt=-.17
-  const base=prism({},x,y,211,33,62,tilt,true)
-  const lift=Math.min(57,(room-139)/Math.max(3,items.length))
-  let result=base+group('tray-caption',print(label,0,0,19,'bright label'),translate(x,y)+' skewY(-9.65)')
-  const empty=items[0].text==='∅'
-  const count=empty?0:items.length
-  const upper=y-20-lift*count
-  const rail=Math.max(30,upper-(count?56:125))
-  result+=path('guide',`M160 ${y-21}V${rail+30}l-39 -20V${y-40} M324 ${y-49}V${rail+2}l-39 -20L121 ${rail+10}`)
-  items.forEach((item,i)=>{
-    const by=y-24-lift*(i+.5)
-    let tray=prism(item,x,by,160,lift-4,36,tilt)
-    if(empty) tray=rect('readout focus',x-43,by-29,86,45)+print('∅',x,by-7,24,'read-value focus')
-    const swatch={blue:'#4eaaff',green:'#33d7ac',gold:'#ffd05b',red:'#ff7979'}[item.text]
-    if (swatch) tray+=`<circle cx="${x-64}" cy="${by+10}" r="7" fill="${swatch}" stroke="#182341"/>`
-    result+=cell(item,tray)
-  })
-  if (active) {
-    const center=room*.43
-    const target=upper+(count?lift/2-38:-40)
-    result+=path('guide',`M330 ${target}H370V${center}H423`)+dot('pin',330,target)
-    result+=flag(active.label,467,center-60,109,'focus')
-    result+=cell(active.items[0],prism(active.items[0],478,center+14,105,47,20,tilt))
-  } else {
-    result+=path('pin',`M342 ${upper-12}h48 M342 ${upper-12}l10 -5v10Z`)
-  }
-  return group('trays',result,translate(active?0:48,0))+svg
-}
-
-function chains(rows,id) {
-  const links=rows.filter(row=>row.label==='Chain'||row.items.some(t=>/^[→←↔]$/.test(t.text)))
-  if(!links.length) return sequence(rows)
-  const {svg,room}=gauges(rows.filter(r=>!links.includes(r)))
-  const arrows = links.map(({items,label},k)=>{
-    const nodes=items.filter(item=>!/^[→↔←]$/.test(item.text))
-    const pointers=items.filter(item=>/^[→↔←]$/.test(item.text))
-    const step=Math.min(116,490/nodes.length)
-    const width=step*.56, x=i=>290+(i-(nodes.length-1)/2)*step
-    const y=i=>(room/links.length)*(k+.58)-(x(i)-290)*.17
-    let lane=id==='fast-slow'?'':flag(label,82,k*room/links.length+29)
-    if(id==='fast-slow' && rows[2]?.label==='Fast') {
-      const [slow,fast]=rows.slice(1).map(row=>nodes.findIndex(t=>t.text===row.items[0].text))
-      for(const i of new Set([slow,fast])) {
-        if(i<0) continue
-        const px=x(i)-6
-        const name=slow===fast?'S + F':i===slow?'Slow':'Fast'
-        lane+=flag(name,px,34,66,'focus')+path('guide',`M${px} 51V${y(i)-36}`)
-      }
-    }
-    nodes.forEach((item,i)=>{
-      const h=Math.min(55,width)
-      lane+=cell(item,prism(item,x(i),y(i),width,h,step*.17,-.17))
-      if(i>0) {
-        const arrow=pointers[i-1]
-        const center=x(i)-step*.58
-        const glyph=print(arrow?.text||'→',center,(y(i)+y(i-1))/2,Math.min(29,step*.33))
-        lane+=arrow?cell(arrow,glyph):glyph
-      }
-      if(item.state==='focus') lane+=pointer(x(i)-6,y(i)-h/2-step*.13-4)
-    })
-    return lane
-  }).join('')
-  return arrows+svg
-}
-
-function grid(rows,id) {
-  const chips=rows.filter(row=>row.items.length===1)
-  const matrix=rows.filter(row=>!chips.includes(row))
-  if(matrix.length<2) return sequence(rows,id)
-  const {svg,room}=gauges(chips)
-  const columns=Math.max(...matrix.map(r=>r.items.length))
-  const pitch=Math.min(84,397/columns)
-  const rowStep=Math.min(room/(matrix.length+.45),76)
-  const w=pitch-6,h=Math.min(50,rowStep*.68),d=Math.min(13,pitch*.16)
-  const x0=335-(columns-1)*pitch/2, base=room/2-(matrix.length-1)*rowStep/2+5
-  let result=''
-  matrix.forEach(({items,label},i)=>{
-    const y=base+i*rowStep, tilt=-.066
-    const x=x0+9*(i-(matrix.length-1)/2)
-    const caption=x-pitch/2-64
-    result+=flag(label,caption,y+11,Math.max(70,Math.min(98,label.length*12+20)))
-    for(let j=items.length-1;j>=0;j--) {
-      const item=items[j], bx=x+j*pitch, by=y+(bx-329)*tilt
-      const block=prism(item,bx,by,w,h,d,tilt)
-      const crown=id==='n-queens' && item.text==='Q' ?
-        path('pin',`M${bx-13} ${by-h/2-2}l-2 -14l9 6l5 -9l6 9l9 -6l-2 12Z`):''
-      result+=cell(item,block+crown)
-    }
-  })
-  return result+svg
 }
 
 // Explicit topology keeps the same vertex in place between snapshots. Points
@@ -484,7 +389,7 @@ function network(rows,id) {
   }
   for(const [name,[x,y]] of Object.entries(points)) {
     const state=edges.some(e=>e.state==='focus' && (e.a===name||e.b===name))?'focus':''
-    nodes+=prism({text:name,state},x+5,y+3,48,41,13,-.175)
+    nodes+=tile({text:name,state},x,y,34,34,30)
   }
   return wires+nodes+labels+svg
 }
@@ -510,7 +415,7 @@ function tree(rows) {
         links+=group('tip',path('pin','M0 0l-12 -6v12Z'),translate((x+a)/2,(y+b)/2)+` rotate(${angle})`)
       }
     }
-    nodes+=prism(item,x+7,y+4,63,48,17,-.18)
+    nodes+=tile(item,x,y,39,39,33)
   })
   return links+nodes+svg
 }
@@ -520,25 +425,23 @@ const matrixViews = new Set(['hash-tables','lru-cache','bits-and-masks','bit-tri
   'sequences','p-vs-np','rod-cutting','knapsack','memoization','tabulation','fenwick-tree',
   'union-find','huffman-coding','subsets','permutations','sieve-of-eratosthenes','pattern-matching',
   'kmp','interval-scheduling','prefix-sums','euclid-gcd','merge-sorted-lists'])
+
 function scene(rows,id) {
-  if(id==='stacks') return traySystem(rows)
-  if(id==='binary-search') return searchWindow(rows)
-  if(id==='big-o') return countExample(rows)
+  if(id==='big-o') return growth(rows)
   if(id==='circular-buffer') return circularBuffer(rows)
-  if(id==='queues'||id==='deques') return queue(rows,id)
   if(rows[0].label==='Tree') return tree(rows)
   if(rows[0].label==='Edges') return network(rows,id)
   if(['stacks','recursion','balanced-brackets','monotonic-stack'].includes(id)
-    && rows.some(row=>['Trays','Stack','Need','Calls'].includes(row.label))) return stack(rows)
-  if(rows.some(row=>row.label==='Chain'||row.items.some(t=>/^[→↔←]$/.test(t.text)))) return chains(rows,id)
-  if(rows.every(row=>row.items.length===1)) return registers(rows)
-  if(matrixViews.has(id)) return grid(rows,id)
-  return sequence(rows,id)
+    && rows.some(row=>['Trays','Stack','Need','Calls'].includes(row.label))) return tower(rows,id)
+  if(rows.some(row=>row.label==='Chain'||row.items.some(isLink))) return chains(rows,id)
+  if(id==='hash-tables'&&rows[0].label==='Index') return arrayBench(rows,id)
+  if(matrixViews.has(id)) return matrix(rows,id)
+  return arrayBench(rows,id)
 }
 
 export function diagram(data,id) {
   return `<div class="board" dir="ltr" role="img" aria-label="${escape(data)}">
-    <svg class="scene" viewBox="0 0 560 360" aria-hidden="true">${scene(parseRows(data),id)}</svg></div>`
+    <svg class="scene" viewBox="0 0 560 400" aria-hidden="true">${scene(parseRows(data),id)}</svg></div>`
 }
 
 // Read the previous SVG coordinates before replacing the frame. Match by
@@ -585,7 +488,7 @@ export function showDiagram(field,data,id,delay) {
       node.animate([{translate:'0 -24px',opacity:0},{translate:'0 0',opacity:1}],options)
       continue
     }
-    const dx=(from?.x??24)-x, dy=(from?.y??222)-y
+    const dx=(from?.x??16)-x, dy=(from?.y??150)-y
     // Lift a moving tray clear of the stack. A pair of swapping blocks
     // follows two separate arcs, preserving their identity through a swap.
     const lift=tray?Math.min(105,Math.min(y,dy+y)-64):Math.abs(dx)<2?0:
