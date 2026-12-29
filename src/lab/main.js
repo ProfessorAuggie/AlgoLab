@@ -1,3 +1,4 @@
+import { supabaseUrl } from './config.js'
 import { mountLesson } from './player.js'
 import { miniature } from './miniatures.js'
 import { mountSort } from './sort-demo.js'
@@ -29,7 +30,7 @@ const routes = ['lessons','practice','cheatsheets','challenges','progress']
 const icons = ['book','code','file','trophy','chart']
 const brand = `<a class="identity" href="#/"><img src="./lab/mark.svg" width="34" height="34" alt="">
   <span>DSAlgo <b>Lab</b></span></a>`
-let disposeDemo, demo=0
+let disposeDemo, demo=0, account
 const rail = $('#rail')
 new ResizeObserver(()=>doc.style.setProperty('--bar-height',mast.offsetHeight+'px')).observe(mast)
 
@@ -288,7 +289,10 @@ function lesson(item,raw) {
 window.addEventListener('resize',()=>revealCurrent(rail))
 
 function resetDialog() {
-  confirmReset(t,()=>{reset();render()})
+  const copy=account?.signedIn()
+    ? {...t, confirm:'Clear lessons, saved steps and quiz scores from this account on all devices? Guest progress will stay on this device.'}
+    : t
+  confirmReset(copy,()=>{reset();render()})
 }
 function render() {
   player?.destroy()
@@ -310,6 +314,7 @@ function render() {
     if(section) history.replaceState(null,'','#/')
     catalogue(true)
   }
+  account?.mount()
   document.title=(item?.title || main.querySelector('h1')?.innerText.replace(/\s+/g,' ') || t.home)+' · DSAlgo Lab'
   translateVisible()
 }
@@ -319,7 +324,7 @@ window.addEventListener('hashchange',()=>{
   window.scrollTo(0,0)
 })
 window.addEventListener('keydown',e=>{
-  if (e.defaultPrevented || $('#dialog').open) return
+  if (e.defaultPrevented || $('dialog[open]')) return
   if((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
     e.preventDefault()
     openSearch()
@@ -335,7 +340,36 @@ window.addEventListener('keydown',e=>{
   e.preventDefault()
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stop()})
-watch(()=>{
-  if(!['practice','challenges'].includes(parts()[0]) && !index.has(parts()[0]) && !$('#dialog').open) render()
+let refreshAfterDialog=false
+$('#dialog').addEventListener('close',()=>{
+  if(refreshAfterDialog){
+    refreshAfterDialog=false
+    refreshRecords()
+  }
 })
+function refreshRecords(switched=false) {
+  const [section,sub]=parts()
+  if(!switched && $('#dialog').open){
+    refreshAfterDialog=true
+    return
+  }
+  if(switched && $('#dialog').open)dismiss()
+  // Keep the current frame intact. Reopening it would record the former
+  // learner's position in the new account. Preserve an active quiz on sync.
+  if(index.has(section) || (!switched && ['practice','challenges'].includes(section))){
+    shell(section,sub)
+    account?.mount()
+    translateVisible()
+  } else render()
+}
+
+if(supabaseUrl){
+  try {
+    const {initAccount}=await import('./account.js')
+    account=await initAccount({stop,refresh:refreshRecords})
+  } catch {
+    console.error('DSAlgo Lab could not start account services. Guest mode is available.')
+  }
+}
+watch(refreshRecords)
 render()

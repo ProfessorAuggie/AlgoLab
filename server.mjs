@@ -1,8 +1,14 @@
 import { createServer } from 'node:http'
 import { readFile, realpath } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
+import { authBundle, siteConfig } from './account-build.mjs'
 import { fileURLToPath } from 'node:url'
 
+process.chdir(fileURLToPath(new URL('.', import.meta.url)))
+const generated = new Map([
+  ['lab/config.js', Buffer.from(siteConfig())],
+  ['lab/supabase.js', await authBundle()]
+])
 const root = await realpath(fileURLToPath(new URL('src/', import.meta.url)))
 const port = Number(process.env.PORT || 5173)
 const host = '127.0.0.1'
@@ -26,9 +32,12 @@ const app = createServer(async (request, response) => {
     return response.writeHead(404).end('Not found')
   }
   try {
-    const filename = await realpath(resolve(root, name))
-    if (!filename.startsWith(root + sep)) return response.writeHead(404).end()
-    const data = await readFile(filename)
+    let data = generated.get(name)
+    if (!data) {
+      const filename = await realpath(resolve(root, name))
+      if (!filename.startsWith(root + sep)) return response.writeHead(404).end()
+      data = await readFile(filename)
+    }
     response.writeHead(200, {
       'Content-Type': type, 'Content-Length': data.length,
       'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'

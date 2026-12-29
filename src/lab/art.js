@@ -1,5 +1,6 @@
 // All drawings are constructed in this module, including the pictograms.
 const paths = {
+  account:'M16 8A4 4 0 1 1 8 8A4 4 0 0 1 16 8M4 21V20A7 6 0 0 1 11 14H13A7 6 0 0 1 20 20V21',
   folder:'M2 6Q2 4 4 4H9L11 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z',
   library:'M3 4V20M8 4V20M13 4V20M17 4L22 19',
   sheet:'M5 3H14L19 8V21H5ZM14 3V9H19',

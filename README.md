@@ -13,15 +13,19 @@ Explore data structures and algorithms through **92 lessons in 14 chapters**. St
 
 The interface supports 21 languages, light and dark themes, and a mobile course menu. Translations are available for 86 lessons. Six walkthroughs use English explanations and cover binary exponentiation, Fenwick trees, A* search, rod cutting, Euclid’s GCD algorithm and the Sieve of Eratosthenes.
 
-### Saved progress
+### Accounts and saved progress
 
-DSAlgo Lab saves progress in your browser and imports existing bookmarks and completions on the same device and site. A lesson counts as complete when you reach its last step. Older completions without dates count toward totals but cannot appear on a specific day in the weekly chart.
+DSAlgo Lab works without an account. Guest bookmarks, completed lessons and quiz scores stay in this browser. When accounts are enabled, choose **Sign in** to create an email and password account or resume one on another device. The account dialog includes password recovery and sync status.
 
-**Reset progress** asks for confirmation before clearing lesson history, saved steps and quiz scores on this device. Theme, language and layout preferences stay in place.
+To bring existing guest activity into an account, use **Account → Import guest progress**. Account bookmarks take priority, completed lessons are combined, and the best quiz scores are retained. Signing out returns to the separate guest history.
+
+A lesson counts as complete when you reach its last step. **Reset progress** asks for confirmation. For guests it clears history on this device. For signed-in learners it clears that account’s progress across devices. Theme, language and layout preferences stay local.
+
+See [Supabase setup and activation](supabase/README.md) for the database migration, email configuration, public environment variables and deployment checks. Builds without the two Supabase settings run in guest mode.
 
 ## Run locally
 
-Open the folder containing `package.json` in Antigravity. With Node.js 18 or newer, run `npm run dev` and open the address printed in the terminal, usually [http://127.0.0.1:5173/](http://127.0.0.1:5173/). No package installation is required. Press Ctrl+C to stop the server.
+Open the folder containing `package.json` in Antigravity. With Node.js 22 or newer, run `npm ci` and then `npm run dev`. Open the address printed in the terminal, usually [http://127.0.0.1:5173/](http://127.0.0.1:5173/). Press Ctrl+C to stop the server.
 
 ## Edit the course
 
@@ -32,10 +36,11 @@ Use the [lesson index](LESSONS.md) to find the source and scene for each walkthr
 | [course.js](src/lab/course.js) and [frames.js](src/lab/frames.js) | Course order and walkthrough lengths |
 | [main.js](src/lab/main.js) and [player.js](src/lab/player.js) | Homepage, navigation, lesson controls and scene integration |
 | [study.js](src/lab/study.js) and [records.js](src/lab/records.js) | Study tools, progress dashboard and browser storage |
+| [account.js](src/lab/account.js) and [sync.js](src/lab/sync.js) | Authentication, account controls and progress synchronization |
 | [workspace.css](src/lab/workspace.css) and [style.css](src/assets/style.css) | Site layout and lesson styling |
 
 ## Test and build
 
-- `npm test` checks all 92 lessons, their diagrams and step counts, study tools and saved progress.
-- `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
+- `npm test` checks all 92 lessons, their diagrams and step counts, study tools, data isolation in local PostgreSQL, and saving across devices.
+- `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps and simulated Supabase sign-in, sync and recovery. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
 - `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory.

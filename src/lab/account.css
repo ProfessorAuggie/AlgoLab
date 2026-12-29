@@ -1,0 +1,57 @@
+#account{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:13px;font-weight:660;padding:0 12px;color:var(--on-ice);background:var(--ice);border-color:var(--ice);position:relative}
+#account:hover{border-color:var(--brand);color:var(--on-ice)}
+#account[data-state=offline]::after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;background:var(--danger);width:10px;height:10px;border:2px solid var(--page);border-radius:50%}
+#account-dialog{width:min(424px,94vw);padding:clamp(18px,4vw,28px);border:1px solid var(--border);overflow-wrap:anywhere}
+.account-title{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.04em;margin-bottom:22px}
+.account-title .square{margin-left:auto;background:var(--pale)}
+.account-title img{border-radius:9px}
+#account-heading{font-size:26px;margin-bottom:7px}
+#account-dialog p{font-size:14px}
+#account-dialog form{display:grid;gap:16px;margin-top:22px}
+#account-dialog label{font-size:14px;font-weight:630;display:grid;gap:7px}
+#account-dialog input{width:100%;padding:11px 12px;font-size:16px;font-weight:450;border-radius:10px;border:1px solid var(--border);background:var(--page)}
+#account-dialog input:focus-visible{outline:2px solid var(--ice);outline-offset:1px}
+#account-dialog .btn{width:100%}
+#account-dialog>.btn{margin-top:12px}
+#account-dialog form .auth-link{justify-self:end;margin-top:-6px}
+.account-alt{text-align:center;margin-top:20px;font-size:14px;color:var(--body)}
+.auth-link{font-size:14px;color:var(--brand);font-weight:680;padding-block:4px}
+.auth-link:hover{text-decoration:underline}
+.auth-link:disabled{opacity:.7;cursor:wait}
+#auth-message,.account-sync,.progress-account{background:var(--accent);border-radius:11px;font-weight:530;color:var(--ink);padding:12px 15px;margin-top:16px}
+#auth-message:empty{display:none}
+#auth-message.error{background:var(--alert);color:var(--danger)}
+.account-sync,.progress-account{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;justify-content:space-between;font-size:14px}
+.progress-account{margin:0 0 16px}
+[data-sync-status][data-state=offline]{color:var(--danger)}
+@media (max-width:1480px){
+ #mast:has(#account) .projects-trigger{width:39px;padding-inline:0}
+ #mast:has(#account) .projects-trigger span{display:none}
+}
+@media (max-width:1279px){
+ #mast:has(#account) #search{width:39px;padding:0;justify-content:center}
+ #mast:has(#account) #search span{display:none}
+}
+@media (max-width:1180px){
+ #account{width:39px;padding:0}
+ #account span{display:none}
+}
+@media (max-width:1099px) and (min-width:731px){
+ #account{width:auto;padding:0 12px}
+ #account span{display:inline}
+}
+@media(max-width:455px){
+ #mast:has(#account) .bar{padding-inline:7px;gap:5px;width:100%}
+ #mast:has(#account) .utilities{gap:4px}
+ #mast:has(#account) :is(.utilities>button,#menu){min-width:34px;width:34px;height:36px}
+ #mast:has(#account) .identity{font-size:17px;gap:4px;margin-inline-end:0}
+}
+@media(max-width:390px){
+ #mast:has(#account) .identity img{display:none}
+}
+@media(max-width:350px){
+ #mast:has(#account) .identity{font-size:15px}
+ #mast:has(#account) .bar{padding-inline:4px;gap:3px}
+ #mast:has(#account) .utilities{gap:2px}
+ #mast:has(#account) :is(.utilities>button,#menu){min-width:31px;width:31px;height:34px}
+}

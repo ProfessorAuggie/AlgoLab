@@ -3,13 +3,20 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "test": "node verify.mjs && node --test tests/verify.mjs tests/study.mjs tests/records.mjs",
-    "test:browser": "npm run build && python -B tests/run.py && python -B tests/mobile_frames.py"
+    "test": "node verify.mjs && node --test tests/*.mjs",
+    "test:browser": "npm run build && python -B tests/run.py && python -B tests/mobile_frames.py && python -B tests/auth.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "esbuild": "0.28.2"
   }
 }

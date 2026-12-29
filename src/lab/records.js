@@ -5,6 +5,17 @@ const prefix = 'dsalgolab:'
 const legacy = 'algolab:'
 const cache = new Map()
 const historyKeys = ['positions','recent','done','completedOn','practice','challenges']
+// Keep guest keys and device preferences independent of account history.
+// A mounted account supplies its own data and records edits in its outbox.
+let account = null
+export function useAccount(store) {
+  account = store
+  sync()
+}
+export function guestProgress() {
+  return Object.fromEntries(historyKeys.map(k => [k, parse(setting(k))]))
+}
+
 function stored(key) {
   try { return localStorage.getItem(key) } catch { return null }
 }
@@ -20,7 +31,7 @@ export function save(k, value) {
 function parse(value) {
   try { return JSON.parse(value) } catch { return null }
 }
-function read(k) { return parse(setting(k)) }
+function read(k) { return account ? account.data[k] : parse(setting(k)) }
 function record(k, data) { save(k, JSON.stringify(data)) }
 const list = value => Array.isArray(value) ? value : []
 const dictionary = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
@@ -113,6 +124,11 @@ export function visit(item, step) {
   sync()
   const id = item.id
   step = stepIndex(item, step)
+  if (account) {
+    account.edit({type:'visit', id, step, day:dateStamp()})
+    sync()
+    return
+  }
   positions.set(id, step)
   record('positions', Object.fromEntries(positions))
   const others = list(read('recent')).filter(v => validVisit(v) && v.id !== id)
@@ -132,11 +148,17 @@ export function result(mode, group = 'all') {
     ? score : {best:0,total:0,rounds:0}
 }
 export function logResult(mode, group, points, total) {
+  if (account) return account.edit({type:'score', mode, group, points, total})
   const prev = result(mode,group)
   const best = Math.max(prev.best,points)
   record(mode,{...read(mode),[group]:{rounds:prev.rounds+1,best,total}})
 }
 export function reset() {
+  if (account) {
+    account.edit({type:'reset'})
+    sync()
+    return
+  }
   for (const key of historyKeys) {
     cache.delete(key)
     try {
@@ -149,7 +171,7 @@ export function reset() {
 }
 export function watch(fn) {
   window.addEventListener('storage', e => {
-    if (e.key === null || historyKeys.some(k => e.key === prefix+k)) {
+    if (!account && (e.key === null || historyKeys.some(k => e.key === prefix+k))) {
       sync()
       fn()
     }
