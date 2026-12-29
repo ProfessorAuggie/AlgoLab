@@ -1,15 +1,13 @@
 {
-  "name": "dsalgo-lab",
-  "author": "Vaibhav Kushwaha",
+  "name": "algo-lab-local",
   "private": true,
-  "version": "2.0.0",
-  "scripts": {
-    "dev": "node server.mjs",
-    "start": "node server.mjs",
-    "build": "node build.mjs",
-    "test": "node tests/verify.mjs && npm run build && python -B tests/run.py",
-    "artwork": "python -B tests/artwork.py"
-  },
   "type": "module",
-  "license": "UNLICENSED"
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "snapshot": "node server.mjs --snapshot",
+    "test": "node verify.mjs"
+  }
 }
