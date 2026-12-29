@@ -1,0 +1,12 @@
+{
+  "name": "algo-lab-local",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs",
+    "snapshot": "node server.mjs --snapshot",
+    "test": "node verify.mjs"
+  }
+}
