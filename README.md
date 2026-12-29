@@ -1,40 +1,41 @@
-# Algo Lab
+# DSAlgo Lab
 
-[Live site](https://dsalgolab.vercel.app/) · [Original site](https://byte-sized-algorithms.vercel.app/) · Design by [@DilumSanjaya](https://x.com/DilumSanjaya)
+[Open DSAlgo Lab](https://dsalgolab.vercel.app/) · [Browse the course](https://dsalgolab.vercel.app/#/lessons) · [Lesson source index](LESSONS.md)
 
-Open this folder in Antigravity. It includes the public browser build of [Algo Lab](https://byte-sized-algorithms.vercel.app/) and a separate editable version with 86 lesson modules. See [NOTICE.md](NOTICE.md) for attribution, scope and licensing.
+Explore data structures and algorithms through **92 lessons in 14 chapters**. Start with the interactive sorting and shortest-path demos on the homepage, or jump straight to [Big-O notation](https://dsalgolab.vercel.app/#/big-o/1).
 
-## Run
+## Study tools
 
-1. Open the extracted folder that contains this README and `package.json` in Antigravity.
-2. In the terminal, run `npm run dev` with Node.js 18 or newer. No install step is needed.
-3. Open the address printed in the terminal, normally [http://127.0.0.1:5173/#/big-o/1](http://127.0.0.1:5173/#/big-o/1). Stop the server with Ctrl+C.
+- Follow **571 steps** with animated diagrams, pseudocode and changing values. Use the arrow keys to step through a lesson, or choose a speed and press Play.
+- Open **Worked example** on 86 lessons to try a second walkthrough. Big-O, Memory & Pointers and Arrays also include examples on counting positive values, space complexity and swapping two cells.
+- Use [Practice](https://dsalgolab.vercel.app/#/practice) to identify algorithms from clues and [Challenges](https://dsalgolab.vercel.app/#/challenges) to predict results. Search and print [Cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets) to review pseudocode and complexity.
+- Open [Progress](https://dsalgolab.vercel.app/#/progress) to resume a lesson, filter by status, review quiz scores and compare activity by topic or over the last seven days.
 
-The app needs HTTP because it loads modules from the site root. If you use Python instead, run `python -m http.server 5173 --bind 127.0.0.1 --directory src`.
+The interface supports 21 languages, light and dark themes, and a mobile course menu. The 86 shared lessons include translations. The six additional walkthroughs use English explanations and cover binary exponentiation, Fenwick trees, A* search, rod cutting, Euclid’s GCD algorithm and the Sieve of Eratosthenes.
 
-## Edit a lesson
+### Saved progress
 
-Open the [lesson index](LESSONS.md). Its first column links to individual files, and the last column identifies the drawing function in the shared JavaScript. For example, edit the explanatory text in [big-o.js](src/assets/lessons/big-o.js), save, then refresh the browser. Keep lesson IDs stable because they are used in navigation, translations and progress records.
+The app saves progress in this browser’s local storage. On the same site, it imports earlier `algolab:` records once and merges them into `dsalgolab:`. A lesson counts as complete when you reach its last step. Older completions without dates count toward totals but cannot appear on a specific day in the weekly chart.
 
-| File | What to edit |
+**Reset progress** asks for confirmation before clearing lesson history, saved steps and quiz scores on this device. Theme, language and layout preferences stay in place.
+
+## Run locally
+
+Open the folder containing `package.json` in Antigravity. With Node.js 18 or newer, run `npm run dev` and open the address printed in the terminal, usually [http://127.0.0.1:5173/](http://127.0.0.1:5173/). No package installation is required. Press Ctrl+C to stop the server.
+
+## Edit the course
+
+Use the [lesson index](LESSONS.md) to find the source and scene for each walkthrough. Keep lesson IDs stable so saved links, translations and progress continue to work.
+
+| File | Purpose |
 | --- | --- |
-| [src/index.html](src/index.html) | Page metadata and startup theme |
-| [src/assets/style.css](src/assets/style.css) | Colors, fonts, responsive layout, controls and animation styles |
-| [src/assets/app.js](src/assets/app.js) | Course order, first group of scenes, shared graphics, routing and controls |
-| [src/assets/additional.js](src/assets/additional.js) | Later scenes and lesson helpers |
-| `src/assets/lessons/*.js` | Each lesson’s step text, state, callouts and scene connections |
-| `src/assets/i18n-*.js` | The 20 additional language packs, split into initial and later lessons |
+| [course.js](src/lab/course.js) and [frames.js](src/lab/frames.js) | Chapter order and step counts for the 86 shared lessons |
+| [main.js](src/lab/main.js) and [player.js](src/lab/player.js) | Homepage, navigation, lesson controls and scene integration |
+| [study.js](src/lab/study.js) and [records.js](src/lab/records.js) | Study tools, progress dashboard and browser storage |
+| [workspace.css](src/lab/workspace.css) and [style.css](src/assets/style.css) | Site layout and lesson styling |
 
-The public app displays “coming soon” messages for Practice, Cheatsheets, Challenges and Progress. Those sections behave the same here. The local app stores its own preferences and progress in the browser. The two local ports use separate storage. External author links require internet access.
+## Test and build
 
-## Compare or test
-
-- Run `npm run snapshot` to serve the unedited version on port 5174. Both servers bind to this computer only. If a port is busy, use the replacement URL printed in the terminal.
-- Run `npm test` to check all original file hashes and load the 86 lesson modules. Make edits in `src/` so the reference files in `snapshot/` stay intact.
-- Optional browser checks use Python 3 and Playwright. Run `python -m pip install playwright`, then `python -m playwright install chromium`, then `python browser_test.py`. To test the other version while its server is running, use `python browser_test.py http://127.0.0.1:5174/`.
-
-## Deployment
-
-Vercel runs `node build.mjs` as configured in `vercel.json` and serves the files in `dist/`. The build copies the editable app, font licenses and attribution. It updates the canonical and social preview URLs in the output for dsalgolab.vercel.app. The reference files in `snapshot/` stay unchanged.
-
-The earlier DSAlgo Lab edition is available at [2e26fde](https://github.com/ProfessorAuggie/AlgoLab/tree/2e26fdec8b14d1a2a856aa50449601ad20170337). Its browser progress keys are separate from this edition.
+- `npm test` checks lesson data, diagrams, study tools, saved progress and the archived file hashes.
+- `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
+- `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory, including [source notices and font licenses](NOTICE.md). The archived browser files in `snapshot/` stay outside the deployment.

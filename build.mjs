@@ -8,6 +8,6 @@ await cp('licenses', 'dist/licenses', { recursive: true })
 await cp('NOTICE.md', 'dist/NOTICE.md')
 
 const html = await readFile('src/index.html', 'utf8')
-const site = html.replaceAll('https://byte-sized-algorithms.vercel.app/', 'https://dsalgolab.vercel.app/')
+const site = html.replace('./share.png', 'https://dsalgolab.vercel.app/share.png')
 await writeFile('dist/index.html', site)
-console.log('Built the attributed Algo Lab site in dist')
+console.log('Built DSAlgo Lab in dist')

@@ -1,13 +1,16 @@
 {
-  "name": "algo-lab-local",
+  "name": "dsalgo-lab",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "node build.mjs",
     "start": "node server.mjs",
     "dev": "node server.mjs",
     "snapshot": "node server.mjs --snapshot",
-    "test": "node verify.mjs"
+    "test": "node verify.mjs && node --test tests/verify.mjs tests/study.mjs tests/records.mjs",
+    "test:browser": "npm run build && python -B tests/run.py && python -B tests/mobile_frames.py"
   }
 }

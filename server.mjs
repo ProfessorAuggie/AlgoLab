@@ -13,7 +13,8 @@ const types = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.woff2', 'font/woff2'],
   ['.png', 'image/png'],
-  ['.svg', 'image/svg+xml']
+  ['.svg', 'image/svg+xml'],
+  ['.ico', 'image/x-icon']
 ])
 const app = createServer(async (request, response) => {
   if (!['GET', 'HEAD'].includes(request.method)) {
@@ -22,7 +23,7 @@ const app = createServer(async (request, response) => {
   const pathname = request.url.split('?')[0]
   const name = pathname === '/' ? 'index.html' : pathname.slice(1)
   const type = types.get(extname(name))
-  if (!type || !/^\/(?:assets\/(?:lessons\/)?)?[\w.-]*$/.test(pathname)) {
+  if (!type || !/^\/(?:assets\/(?:lessons\/)?|lab\/)?[\w.-]*$/.test(pathname)) {
     return response.writeHead(404).end('Not found')
   }
   try {
@@ -43,7 +44,7 @@ app.on('error', err => {
   else throw err
 })
 app.on('listening', () => {
-  console.log(raw ? 'Original browser build' : 'Editable local project')
-  console.log('Open http://' + host + ':' + app.address().port + '/#/big-o/1')
+  console.log(raw ? 'Original browser build' : 'DSAlgo Lab')
+  console.log('Open http://' + host + ':' + app.address().port + (raw ? '/#/big-o/1' : '/'))
 })
 app.listen(port, host)

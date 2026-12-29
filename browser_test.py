@@ -1,6 +1,6 @@
-"""Run python browser_test.py [http://127.0.0.1:PORT/] after pip install playwright.
+"""Test the archived snapshot only. Run python browser_test.py [http://127.0.0.1:PORT/] after pip install playwright.
 A system Chromium installation or playwright install chromium is required.
-Without a URL, serve the src/ folder next to this script on a private loopback port.
+Without a URL, serve the snapshot/ folder next to this script on a private loopback port.
 """
 from contextlib import contextmanager
 from functools import partial
@@ -21,7 +21,7 @@ def origin():
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
-    folder = Path(__file__).resolve().parent / 'src'
+    folder = Path(__file__).resolve().parent / 'snapshot'
     if not (folder / 'index.html').exists():
         raise FileNotFoundError(f"Supply a local server URL or place index.html in {folder}")
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=folder)) as server:

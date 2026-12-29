@@ -1,10 +1,17 @@
-# Origin and scope
+# Sources and rights
 
-[Algo Lab](https://byte-sized-algorithms.vercel.app/) credits [@DilumSanjaya](https://x.com/DilumSanjaya) for its design. The application, text, translations, visualizations, artwork, and branding in this project come from that public site. The original credits are intact. No application reuse license was verified, and this package grants no rights to publish or rebrand third-party work.
+DSAlgo Lab combines material from two projects.
 
-The files in `snapshot/` are the browser responses for the website and its referenced assets. `snapshot-sha256.json` records their hashes. The public entry bundle is `assets/index-BIqIpVGL.js`.
+- [Algo Lab](https://byte-sized-algorithms.vercel.app/) credits [@DilumSanjaya](https://x.com/DilumSanjaya) for its design. Its public browser build supplied the 86 walkthroughs in `src/assets/lessons/`, their translations, the shared visualization engine and parts of the lesson styling.
+- The [earlier DSAlgo Lab edition](https://github.com/ProfessorAuggie/AlgoLab/tree/2e26fdec8b14d1a2a856aa50449601ad20170337) supplied the homepage, course navigation, study tools, additional lessons and worked examples in `src/lab/`. The integrated edition adapts these components for shared playback controls, progress and theming.
 
-The editable version in `src/` was derived from that build. JavaScript and CSS were formatted with Prettier. Bundles and their import paths were renamed. The lesson objects were separated into modules using a syntax tree and their original dependencies were passed in as function arguments. Identifiers from the compiled program remain in the code. The local server, integrity checker, tests, lesson index, and project setup were added for this package. This is not the author's development repository. It does not include unpublished source, private services, build history or credentials.
+No reuse license for the Algo Lab application or its content was verified. This notice records attribution. It grants no permission to reproduce, rebrand or publish third-party material.
+
+## Archived browser build
+
+The repository stores the public browser responses in `snapshot/` and their hashes in `snapshot-sha256.json`. The entry bundle is `snapshot/assets/index-BIqIpVGL.js`. The archive contains the distributed files only.
+
+The editable version separates the bundled lesson objects into modules, retains compiled identifiers, updates import paths and connects the scenes to the DSAlgo Lab player. The original browser responses remain in the archive.
 
 ## Fonts
 
