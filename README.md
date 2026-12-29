@@ -11,11 +11,11 @@ Explore data structures and algorithms through **92 lessons in 14 chapters**. St
 - Use [Practice](https://dsalgolab.vercel.app/#/practice) to identify algorithms from clues and [Challenges](https://dsalgolab.vercel.app/#/challenges) to predict results. Search and print [Cheatsheets](https://dsalgolab.vercel.app/#/cheatsheets) to review pseudocode and complexity.
 - Open [Progress](https://dsalgolab.vercel.app/#/progress) to resume a lesson, filter by status, review quiz scores and compare activity by topic or over the last seven days.
 
-The interface supports 21 languages, light and dark themes, and a mobile course menu. The 86 shared lessons include translations. The six additional walkthroughs use English explanations and cover binary exponentiation, Fenwick trees, A* search, rod cutting, Euclid’s GCD algorithm and the Sieve of Eratosthenes.
+The interface supports 21 languages, light and dark themes, and a mobile course menu. Translations are available for 86 lessons. Six walkthroughs use English explanations and cover binary exponentiation, Fenwick trees, A* search, rod cutting, Euclid’s GCD algorithm and the Sieve of Eratosthenes.
 
 ### Saved progress
 
-The app saves progress in this browser’s local storage. On the same site, it imports earlier `algolab:` records once and merges them into `dsalgolab:`. A lesson counts as complete when you reach its last step. Older completions without dates count toward totals but cannot appear on a specific day in the weekly chart.
+DSAlgo Lab saves progress in your browser and imports existing bookmarks and completions on the same device and site. A lesson counts as complete when you reach its last step. Older completions without dates count toward totals but cannot appear on a specific day in the weekly chart.
 
 **Reset progress** asks for confirmation before clearing lesson history, saved steps and quiz scores on this device. Theme, language and layout preferences stay in place.
 
@@ -29,13 +29,13 @@ Use the [lesson index](LESSONS.md) to find the source and scene for each walkthr
 
 | File | Purpose |
 | --- | --- |
-| [course.js](src/lab/course.js) and [frames.js](src/lab/frames.js) | Chapter order and step counts for the 86 shared lessons |
+| [course.js](src/lab/course.js) and [frames.js](src/lab/frames.js) | Course order and walkthrough lengths |
 | [main.js](src/lab/main.js) and [player.js](src/lab/player.js) | Homepage, navigation, lesson controls and scene integration |
 | [study.js](src/lab/study.js) and [records.js](src/lab/records.js) | Study tools, progress dashboard and browser storage |
 | [workspace.css](src/lab/workspace.css) and [style.css](src/assets/style.css) | Site layout and lesson styling |
 
 ## Test and build
 
-- `npm test` checks lesson data, diagrams, study tools, saved progress and the archived file hashes.
+- `npm test` checks all 92 lessons, their diagrams and step counts, study tools and saved progress.
 - `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
-- `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory, including [source notices and font licenses](NOTICE.md). The archived browser files in `snapshot/` stay outside the deployment.
+- `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory.

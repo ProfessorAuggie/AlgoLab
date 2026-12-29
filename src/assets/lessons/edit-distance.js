@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonEditDistance({ w, s, p, $o, m, Xo, es, Zo, Qo }) {
   return {
     id: `edit-distance`,

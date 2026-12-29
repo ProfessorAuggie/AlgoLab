@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonRecursion({ sn, cn, q, J, ln, Y, un }) {
   return {
     id: `recursion`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonNQueens({ w, Ja, s, p, Za, m, Xa, Qa }) {
   return {
     id: `n-queens`,

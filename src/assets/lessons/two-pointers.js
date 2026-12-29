@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonTwoPointers({ gr, _r, vr, q, J, br, Y, xr }) {
   return {
     id: `two-pointers`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBinaryHeaps({ S, jt, kt, s, p, Nt, m, Mt, Pt }) {
   return {
     id: `binary-heaps`,

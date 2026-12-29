@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonPriorityQueues({ S, Ut, Ht, s, p, Wt, m, Kt }) {
   return {
     id: `priority-queues`,

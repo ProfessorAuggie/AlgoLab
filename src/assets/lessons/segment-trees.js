@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonSegmentTrees({ S, Ct, s, p, Et, m, wt, Dt, Tt }) {
   return {
     id: `segment-trees`,

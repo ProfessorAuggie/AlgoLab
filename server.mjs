@@ -3,9 +3,8 @@ import { readFile, realpath } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const raw = process.argv.includes('--snapshot')
-const root = await realpath(fileURLToPath(new URL(raw ? 'snapshot/' : 'src/', import.meta.url)))
-const port = Number(process.env.PORT || (raw ? 5174 : 5173))
+const root = await realpath(fileURLToPath(new URL('src/', import.meta.url)))
+const port = Number(process.env.PORT || 5173)
 const host = '127.0.0.1'
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -44,7 +43,7 @@ app.on('error', err => {
   else throw err
 })
 app.on('listening', () => {
-  console.log(raw ? 'Original browser build' : 'DSAlgo Lab')
-  console.log('Open http://' + host + ':' + app.address().port + (raw ? '/#/big-o/1' : '/'))
+  console.log('DSAlgo Lab')
+  console.log('Open http://' + host + ':' + app.address().port + '/')
 })
 app.listen(port, host)

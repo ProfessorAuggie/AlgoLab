@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonTopK({ S, Xt, Jt, s, p, Zt, m, Qt }) {
   return {
     id: `top-k`,

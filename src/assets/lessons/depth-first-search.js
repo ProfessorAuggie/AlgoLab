@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonDepthFirstSearch({ U, vn, kn, s, p, An, m, jn }) {
   return {
     id: `depth-first-search`,

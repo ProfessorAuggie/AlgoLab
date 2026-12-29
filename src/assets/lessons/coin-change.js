@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonCoinChange({ w, s, p, No, m, Mo, Po }) {
   return {
     id: `coin-change`,

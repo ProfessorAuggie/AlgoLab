@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonSequences({ w, s, p, Ko, m, Uo, qo, Go }) {
   return {
     id: `sequences`,

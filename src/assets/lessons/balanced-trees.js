@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBalancedTrees({ S, dt, ut, s, p, ft, m, pt }) {
   return {
     id: `balanced-trees`,

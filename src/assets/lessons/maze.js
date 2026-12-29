@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonMaze({ w, s, p, no, m, to, $, ro }) {
   return {
     id: `maze`,

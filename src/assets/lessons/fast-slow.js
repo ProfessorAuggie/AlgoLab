@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonFastSlow({ Ua, Wa, q, J, qa, Y, Ga, Ja, Ka }) {
   return {
     id: `fast-slow`,

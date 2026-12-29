@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonQueues({ us, fs, q, J, ds }) {
   return {
     id: `queues`,

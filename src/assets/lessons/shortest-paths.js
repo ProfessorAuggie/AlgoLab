@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonShortestPaths({ U, ir, ar, s, p, or, m, cr }) {
   return {
     id: `shortest-paths`,

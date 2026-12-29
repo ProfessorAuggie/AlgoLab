@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonSetsAndMaps({ N, ye, s, p, xe, m, L, Se, be }) {
   return {
     id: `sets-and-maps`,

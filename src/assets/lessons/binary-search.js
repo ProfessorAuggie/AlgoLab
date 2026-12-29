@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBinarySearch({ ri, si, ci, s, ii, oi, li, ui }) {
   return {
     id: `binary-search`,

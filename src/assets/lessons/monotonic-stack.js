@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonMonotonicStack({ ic, oc, q, J, sc, Y, cc }) {
   return {
     id: `monotonic-stack`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonSlidingWindow({ Dr, Or, kr, q, J, Ar, Y, jr }) {
   return {
     id: `sliding-window`,

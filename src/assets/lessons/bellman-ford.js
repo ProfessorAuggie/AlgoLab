@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBellmanFord({ U, ur, dr, s, p, fr, m, mr }) {
   return {
     id: `bellman-ford`,

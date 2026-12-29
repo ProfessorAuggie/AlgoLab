@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBloomFilters({ y, we, s, p, Ee, m, Te, De }) {
   return {
     id: `bloom-filters`,

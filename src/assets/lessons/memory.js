@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonMemory({ Wt, Gt, q, J, Kt, Y, qt }) {
   return {
     id: `memory`,

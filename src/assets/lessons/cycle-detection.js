@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonCycleDetection({ U, Rn, zn, s, p, Bn, m, Hn }) {
   return {
     id: `cycle-detection`,

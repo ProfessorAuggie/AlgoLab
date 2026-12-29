@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonHeapSort({ S, on, s, p, cn, m, sn, ln }) {
   return {
     id: `heap-sort`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonBuildingAHeap({ S, Lt, s, p, zt, m, Rt, Bt }) {
   return {
     id: `building-a-heap`,

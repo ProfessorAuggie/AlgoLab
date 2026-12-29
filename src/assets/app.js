@@ -1,4 +1,3 @@
-// Lesson renderer adapted from Algo Lab. See NOTICE.md for attribution.
 import lessonBigO from "./lessons/big-o.js";
 import lessonMemory from "./lessons/memory.js";
 import lessonRecursion from "./lessons/recursion.js";

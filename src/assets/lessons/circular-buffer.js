@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonCircularBuffer({ Kr, ms, q, J, gs, Y, hs, _s }) {
   return {
     id: `circular-buffer`,

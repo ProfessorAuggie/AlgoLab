@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonResizing({ y, me, s, p, ge, m, B, _e, he }) {
   return {
     id: `resizing`,

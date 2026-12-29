@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonGridPaths({ w, s, p, So, m, xo, Co }) {
   return {
     id: `grid-paths`,

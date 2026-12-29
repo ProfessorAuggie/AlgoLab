@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonPrimsAlgorithm({ U, zr, Br, s, p, Vr, m, Hr }) {
   return {
     id: `prims-algorithm`,

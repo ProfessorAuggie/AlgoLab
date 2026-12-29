@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonWhenGreedyFails({ S, Ea, s, p, Oa, m, Da, ka }) {
   return {
     id: `when-greedy-fails`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonMedianOfAStream({ S, en, s, p, tn, m, nn }) {
   return {
     id: `median-of-a-stream`,

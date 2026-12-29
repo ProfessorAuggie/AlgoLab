@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonTabulation({ w, s, p, _o, m, vo, go }) {
   return {
     id: `tabulation`,

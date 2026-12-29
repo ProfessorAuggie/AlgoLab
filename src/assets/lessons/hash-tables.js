@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonHashTables({ N, R, s, p, oe, m, z, L }) {
   return {
     id: `hash-tables`,

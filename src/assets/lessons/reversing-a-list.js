@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonReversingAList({ Ua, Xa, q, J, Qa, Y, Za, $a }) {
   return {
     id: `reversing-a-list`,

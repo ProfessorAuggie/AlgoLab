@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonMatrices({ ci, Fi, Ii, q, Y, Li, Bi, Ri, zi }) {
   return {
     id: `matrices`,

@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonDynamicArrays({ lr, ur, q, J, dr, Y, fr }) {
   return {
     id: `dynamic-arrays`,

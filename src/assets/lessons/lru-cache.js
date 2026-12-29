@@ -1,4 +1,3 @@
-// Adapted from the Algo Lab browser build. See NOTICE.md for provenance.
 export default function lessonLruCache({ ga, ao, q, J, co, Y, so, lo }) {
   return {
     id: `lru-cache`,
