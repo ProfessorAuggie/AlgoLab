@@ -2,6 +2,11 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
+// Public client settings for the same independent learners as CodeNerve.
+// Never sign a local build, preview or fork into production by default.
+const sharedUrl = 'https://qscgzxvlidgpgojhiqod.supabase.co'
+const sharedKey = 'sb_publishable_nZPKZkMj1N-1P8pk4qun-A_W2rrvxVQ'
+
 // The browser is allowed to receive exactly these two public values.
 export function publicConfig(env = process.env) {
   const url = (env.DSALGOLAB_SUPABASE_URL || '').trim().replace(/\/$/, '')
@@ -9,6 +14,12 @@ export function publicConfig(env = process.env) {
   if ((url || key) && (!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url) ||
       !/^sb_publishable_[a-zA-Z0-9_-]{16,}$/.test(key))) {
     throw new Error('Provide a DSAlgo Lab Supabase project URL and its sb_publishable_ key together.')
+  }
+  if(env.DSALGOLAB_GUEST_ONLY === '1') return 'export const supabaseUrl = ""\nexport const publishableKey = ""\n'
+  if(!url) {
+    return 'const live = globalThis.location?.origin === "https://dsalgolab.vercel.app"\n' +
+      'export const supabaseUrl = live ? ' + JSON.stringify(sharedUrl) + ' : ""\n' +
+      'export const publishableKey = live ? ' + JSON.stringify(sharedKey) + ' : ""\n'
   }
   return 'export const supabaseUrl = ' + JSON.stringify(url) +
     '\nexport const publishableKey = ' + JSON.stringify(key) + '\n'

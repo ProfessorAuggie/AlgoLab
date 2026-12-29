@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 
-const migration = new URL('../supabase/migrations/20261229105031_learning_progress.sql', import.meta.url)
+const migration = new URL('../supabase/migrations/20261229162030_dsalgolab_learning_progress.sql', import.meta.url)
 const alice = '36bc8f83-5ec2-4ee7-a46b-1b61faeadcbe'
 const bob = '70bb8b44-a708-4bc5-ab3c-6656e97a450d'
 

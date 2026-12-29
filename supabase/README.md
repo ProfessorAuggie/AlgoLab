@@ -1,35 +1,40 @@
-# Activate DSAlgo Lab accounts
+# Shared accounts for DSAlgo Lab and CodeNerve
 
-DSAlgo Lab runs in guest mode when both settings below are absent. The sign-in controls and Supabase connection activate together when both public values are supplied at build time. Leaving both blank requires no hosted database and sends no learner records to Supabase.
+The production site at [dsalgolab.vercel.app](https://dsalgolab.vercel.app/) uses CodeNerve’s Mumbai Supabase project `qscgzxvlidgpgojhiqod`. Both apps share independent learner identities, authentication settings, email limits and project quotas. Each app maintains its own session and progress. CodeNerve’s institutional login and administrator grants stay under its existing controls.
 
-## One-time setup
+## Enable email codes once
 
-1. Create an independent **DSAlgo Lab** project when a Supabase project slot is available. Wait until it is healthy. Use only this project's own API settings and Auth users.
-2. In that project's SQL Editor, run [the progress migration](migrations/20261229105031_learning_progress.sql) once. Alternatively, apply the migration through the Supabase CLI linked to that same project. Confirm that `public.dsalgolab_progress` has row-level security enabled and three owner-only policies.
-3. In **Authentication → Providers**, enable email and password with email confirmation. In **URL Configuration**, set the Site URL to `https://dsalgolab.vercel.app/` and add that exact URL to the authorized redirects. For local development, also allow `http://127.0.0.1:5173/` or the actual local root URL. Leave the confirmation and recovery templates using Supabase's confirmation URL. Links exchange a one-time code using PKCE, so open them in the same browser profile that requested them.
-4. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in Supabase before public registration. The built-in mail service is restricted to project team addresses and has low limits. Keep SMTP credentials only in Supabase.
-5. In the **DSAlgo Lab** Vercel project's production environment variables, enter the two values below. Redeploy after saving. For local development, copy [the example](../.env.example) to `.env.local`, enter the values there and restart the server. A partial configuration fails the build.
+The database migration is already installed on CodeNerve. Only the project owner or an authorized maintainer needs to configure email. From the DSAlgo Lab repository root, run the following with Python 3.9 or later.
 
-| Variable | Value from the dedicated project |
-| --- | --- |
-| `DSALGOLAB_SUPABASE_URL` | The HTTPS project URL ending in `.supabase.co` |
-| `DSALGOLAB_SUPABASE_PUBLISHABLE_KEY` | A browser-safe key beginning with `sb_publishable_` |
+```sh
+python3 supabase/configure_email.py
+```
 
-Both values are visible in the browser. Never supply a database password, connection string, secret API key, service role key or SMTP credentials to this build.
+Enter a short-lived [Supabase personal access token](https://supabase.com/dashboard/account/tokens) at the hidden prompt or supply it privately through `SUPABASE_ACCESS_TOKEN`. Revoke the token after setup. Keep credentials out of chat, Git, the static site and build settings.
 
-## Before opening sign-ups
+- The script targets only the project above. It enables email sign-in, requires confirmation and sets both the **Confirm signup** and **Magic Link** email templates to a shared code containing `{{ .Token }}`. These templates affect both applications. New user registration must already be allowed.
+- Existing SMTP settings are preserved. With Supabase’s built-in sender, only project team addresses can receive mail and rate limits are low. For public delivery, use a verified sender with [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp). Run `python3 supabase/configure_email.py --smtp` to set or replace the shared sender. The script asks for the sender address, SMTP host, port, username and password.
+- Use `python3 supabase/configure_email.py --check` to verify the provider and templates without writing anything. No change to the project’s Site URL or redirect list is needed. DSAlgo Lab checks the provider whenever the sign-in dialog opens. Reopen the dialog after activation. No redeploy is needed.
 
-- Create a test account, confirm the email and sign in. Complete a lesson and a quiz, then check that **Account** shows **Progress synced**. Sign in from a second browser and verify the same completions, resume position and quiz results.
-- Verify another account sees only its own progress. Use **Import guest progress** on a device with guest history only when that history belongs to the current learner. Sign out and check that the guest copy is still available.
-- Test the password reset email and account reset. Account reset affects the signed-in learner on all devices. Guest reset affects only this browser.
-- Removing both variables and redeploying returns the site to guest mode. Existing Supabase records remain in the project.
+## Verify both sites
 
-## What gets stored
+1. Open [DSAlgo Lab progress](https://dsalgolab.vercel.app/#/progress) and choose **Sign in to sync**. Request a code and enter the latest code. A first-time learner gets a shared profile. If email is unavailable, **Continue as guest** keeps study history in this browser.
+2. Complete a lesson and quiz. Check **Account → Progress synced**. Open another browser and sign in with a fresh code for that address. Confirm that progress appears. Import guest work only if it belongs to you.
+3. At [CodeNerve](https://codenerve.vercel.app/login), choose **Independent** and sign in with the same email. Check that CodeNerve’s progress remains independent. Signing out of DSAlgo Lab only ends that session.
+4. Verify that a second learner sees only their own work. Use disposable test progress to check reset. Resetting DSAlgo Lab clears that learner’s DSAlgo Lab progress across devices and leaves CodeNerve records alone.
 
-Supabase Auth manages credentials and sessions. The progress table contains one row per Auth user, with lesson positions, up to five recent lessons, completion dates, scores, and synchronization metadata. The browser caches account data by user ID. Unsynced changes can remain on that device until the same learner reconnects. Signing out after synchronization clears the downloaded account cache. Guest data stays separate. Language, theme and layout stay local.
+## Database and access
 
-Postgres permits authenticated users to read, insert and update only their own records. It assigns revisions on write. The client retries concurrent edits against the newest revision, tracks recent write IDs and rejects stale edits from before a reset. Deleting an Auth identity cascades to that learner's database row.
+The [DSAlgo Lab migration](migrations/20261229162030_dsalgolab_learning_progress.sql) creates only `public.dsalgolab_progress`, its access policies, revision function and trigger. Run it once when preparing a separate test project. Avoid replaying either repository’s full migration history against the shared project.
 
-## Local verification
+Each learner has one row keyed to `auth.users.id`. Authenticated clients can read and insert their own record and update only its payload. Postgres manages revisions, timestamps and row ownership. The payload includes lesson positions, five recent lessons, completion dates, scores and sync metadata. The existing CodeNerve registration trigger creates a profile for new users. **Deleting the shared Auth user affects both apps** and cascades to their linked records. DSAlgo Lab’s reset does not delete the identity.
 
-Run `npm ci`, `npm test` and `npm run test:browser` as described in the [project README](../README.md). The migration tests run inside PGlite with simulated Auth roles. Browser tests exercise the bundled Supabase SDK with local Auth and REST responses. These checks do not send email or require a hosted project. Live delivery and production configuration still need verification on activation.
+The browser caches account history by user ID. Unsynced changes may remain on that device until the learner reconnects. A clean sign-out clears the downloaded account cache. Guest history, theme, language and layout stay local.
+
+## Deployment and testing
+
+[The build](../account-build.mjs) uses the shared project URL and browser-safe publishable key only on the exact production origin. Previews, forks and local servers default to guest mode. To disable accounts on every origin, set `DSALGOLAB_GUEST_ONLY=1` and rebuild. This preserves database records.
+
+For an isolated test project, copy [the example](../.env.example) to `.env.local` and set both `DSALGOLAB_SUPABASE_URL` and `DSALGOLAB_SUPABASE_PUBLISHABLE_KEY`. These explicit settings override the default origin selection. Use only a project HTTPS URL and its `sb_publishable_` key. Never expose a database password, service-role key, management token or SMTP credential in the client.
+
+Run `npm test` and `npm run test:browser` as described in the [project README](../README.md). Local Postgres tests simulate two learners and a guest. Browser tests exercise the bundled SDK with local Auth and REST responses. Real email delivery requires a live test after setup.

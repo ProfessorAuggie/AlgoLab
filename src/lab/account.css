@@ -55,3 +55,8 @@
  #mast:has(#account) .utilities{gap:2px}
  #mast:has(#account) :is(.utilities>button,#menu){min-width:31px;width:31px;height:34px}
 }
+#account-dialog [name=code]{font-variant-numeric:tabular-nums;font-size:21px;letter-spacing:.24em;text-align:center}
+#account-dialog .account-alt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#account-dialog .account-alt button:only-child{margin:auto}
+#account-dialog .account-alt button{min-height:40px}
+#account-dialog button:disabled{cursor:default;opacity:.64}

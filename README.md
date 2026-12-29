@@ -15,13 +15,13 @@ The interface supports 21 languages, light and dark themes, and a mobile course 
 
 ### Accounts and saved progress
 
-DSAlgo Lab works without an account. Guest bookmarks, completed lessons and quiz scores stay in this browser. When accounts are enabled, choose **Sign in** to create an email and password account or resume one on another device. The account dialog includes password recovery and sync status.
+DSAlgo Lab works without an account. Guest bookmarks, completed lessons and quiz scores stay in this browser. DSAlgo Lab uses the same Supabase account as **CodeNerve independent study**. When email is enabled, choose **Sign in**, request a code and enter it on the same site. You sign in separately on each site and each one keeps its own progress. If the service is unavailable, choose **Continue as guest**.
 
 To bring existing guest activity into an account, use **Account → Import guest progress**. Account bookmarks take priority, completed lessons are combined, and the best quiz scores are retained. Signing out returns to the separate guest history.
 
-A lesson counts as complete when you reach its last step. **Reset progress** asks for confirmation. For guests it clears history on this device. For signed-in learners it clears that account’s progress across devices. Theme, language and layout preferences stay local.
+A lesson counts as complete when you reach its last step. **Reset progress** asks for confirmation. For guests it clears history on this device. For signed-in learners it clears only DSAlgo Lab progress across devices. Theme, language and layout preferences stay local.
 
-See [Supabase setup and activation](supabase/README.md) for the database migration, email configuration, public environment variables and deployment checks. Builds without the two Supabase settings run in guest mode.
+Only the production site connects to CodeNerve by default. Local builds and previews start in guest mode. See [Shared Supabase setup](supabase/README.md) for email activation, private progress and testing.
 
 ## Run locally
 
@@ -42,5 +42,5 @@ Use the [lesson index](LESSONS.md) to find the source and scene for each walkthr
 ## Test and build
 
 - `npm test` checks all 92 lessons, their diagrams and step counts, study tools, data isolation in local PostgreSQL, and saving across devices.
-- `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps and simulated Supabase sign-in, sync and recovery. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
+- `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps and simulated Supabase email codes, sign-in retries, sync and guest fallback. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
 - `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory.

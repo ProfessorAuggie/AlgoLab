@@ -14,6 +14,7 @@ PROJECT = "https://testlab.supabase.co"
 KEY = "sb_publishable_test_123456789"
 TABLE = "/rest/v1/dsalgolab_progress"
 EMAIL = "learner@example.invalid"
+TYPO = "leaner@example.invalid"
 
 
 class Project:
@@ -22,42 +23,46 @@ class Project:
     def __init__(self):
         self.identity = {"id": str(uuid4()), "email": EMAIL, "role": "authenticated"}
         self.token = token_urlsafe()
-        self.password = "Test!" + token_urlsafe(16)
         self.row = None
-        self.recovery = None
-        self.confirmation = None
+        self.sent = []
+        self.rate_limited = False
+        self.code = None
+        self.email_enabled = True
+        self.settings_reads = 0
 
     def handle(self, request):
         url = urlsplit(request.url)
         query = parse_qs(url.query)
         body = request.post_data_json if request.post_data else {}
         assert request.headers.get("apikey") == KEY
-        if url.path in ("/auth/v1/signup", "/auth/v1/recover"):
-            assert body["email"] == EMAIL
-            assert body["code_challenge"]
-            if url.path.endswith("/recover"):
-                self.recovery = query["redirect_to"][0]
-                return 200, {}
-            self.confirmation = query["redirect_to"][0]
-            assert body["password"] == self.password
-            return 200, {**self.identity, "identities": [{"provider": "email"}]}
-        if url.path == "/auth/v1/token":
-            if query["grant_type"] == ["password"]:
-                assert body["email"] == EMAIL
-                if body["password"] != self.password:
-                    return 400, {"code": "invalid_credentials", "message": "Invalid login credentials"}
-            else:
-                assert query["grant_type"] == ["pkce"]
-                assert body["code_verifier"] and body["auth_code"] in ("signup-code", "reset-code")
+        if url.path == "/auth/v1/settings":
+            self.settings_reads += 1
+            return 200, {"external": {"email": self.email_enabled}, "disable_signup": False}
+        if url.path == "/auth/v1/otp":
+            assert self.email_enabled
+            assert request.method == "POST" and body["create_user"] is True
+            assert body["email"] in (EMAIL, TYPO) and "password" not in body
+            if self.rate_limited:
+                return 429, {"code": "over_email_send_rate_limit", "message": "Email rate limit exceeded"}
+            self.sent.append(body["email"])
+            # Include leading zeros and exercise more than one supported length.
+            self.code = "012345" if self.row is None else "01234567"
+            return 200, {}
+        if url.path == "/auth/v1/verify":
+            assert request.method == "POST" and body["type"] == "email"
+            assert body["email"] == self.sent[-1] == EMAIL
+            if not self.code or body["token"] != self.code:
+                return 403, {"code": "otp_expired", "message": "Token has expired or is invalid"}
+            self.code = None
             return 200, {"access_token": self.token, "token_type": "bearer", "expires_in": 3600,
                          "refresh_token": token_urlsafe(), "user": self.identity}
 
         assert request.headers.get("authorization") == "Bearer " + self.token
         if url.path == "/auth/v1/logout":
+            assert request.method == "POST" and query["scope"] == ["local"]
             return 204, None
         if url.path == "/auth/v1/user":
-            if request.method == "PUT":
-                self.password = body["password"]
+            assert request.method == "GET"
             return 200, self.identity
         assert url.path == TABLE, url.path
         if request.method == "POST":
@@ -118,9 +123,29 @@ def device(browser, url, project, width):
 
 def accounts(browser, url):
     project = Project()
+    with device(browser, url, project, 320) as page:
+        # If the shared provider is offline, preserve guest use and allow
+        # activation without another build, refresh or fake code request.
+        assert not project.settings_reads
+        project.email_enabled = False
+        dialog = page.locator("#account-dialog")
+        page.locator(".progress-account button").tap()
+        expect(dialog).to_contain_text("temporarily unavailable")
+        expect(dialog.locator("input")).to_have_count(0)
+        dialog.locator("[data-guest]").tap()
+        expect(dialog).to_be_hidden()
+        page.locator("#account").tap()
+        expect(dialog.locator("[data-retry]")).to_be_visible()
+        project.email_enabled = True
+        dialog.locator("[data-retry]").tap()
+        dialog.locator("[name=email]").fill(EMAIL)
+        dialog.locator("[data-account=existing]").tap()
+        expect(dialog.locator("[name=code]")).to_be_visible()
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
+        assert project.sent == [] and project.row is None
     with device(browser, url, project, 1280) as page:
         el = page.locator
-        # A guest completes one lesson before registering.
+        # A guest completes one lesson before signing in.
         page.goto(url + "#/big-o/7")
         expect(el(".step-card__at")).to_have_text("7")
         page.goto(url + "#/progress")
@@ -128,31 +153,28 @@ def accounts(browser, url):
         el("#account").click()
         dialog = el("#account-dialog")
         submit = dialog.locator("form button[type=submit]")
-        dialog.locator("[data-account=signup]").click()
-        dialog.locator("[name=email]").fill(EMAIL)
-        dialog.locator("[name=password]").fill(project.password)
+        email = dialog.locator("[name=email]")
+        code = dialog.locator("[name=code]")
+        expect(dialog.locator("input[type=password]")).to_have_count(0)
+        email.fill(TYPO)
         submit.click()
-        expect(el("#auth-message")).to_have_text(re.compile("confirm|inbox|check your email", re.I))
-        assert project.row is None
-
-        assert project.confirmation.startswith(url)
-        page.goto(project.confirmation + ("&" if "?" in project.confirmation else "?") + "code=signup-code")
-        expect(el("#account")).to_have_attribute("aria-label", "Your account")
-        assert "code=signup-code" not in page.url
-        el("#account").click()
-        el("#sign-out").click()
+        expect(code).to_be_visible()
+        expect(dialog.locator("[data-account=resend]")).to_be_disabled()
+        dialog.locator("[data-account=change]").click()
+        email.fill(EMAIL)
+        submit.click()
+        expect(code).to_be_visible()
+        assert project.sent == [TYPO, EMAIL]
+        code.fill("000000")
+        submit.click()
+        expect(el("#auth-message")).to_have_text(re.compile("invalid|expired|incorrect", re.I))
         expect(el("#account")).to_have_attribute("aria-label", "Sign in")
-        page.goto(url + "#/progress")
-        el("#account").click()
-        # The fixture now accepts the verified email. Wrong passwords must still fail.
-        dialog.locator("[name=email]").fill(EMAIL)
-        dialog.locator("[name=password]").fill(project.password + "x")
-        submit.click()
-        expect(el("#auth-message")).to_have_text(re.compile("password|credentials|invalid", re.I))
         expect(el("#sign-out")).to_be_hidden()
-        dialog.locator("[name=password]").fill(project.password)
+        assert project.row is None
+        code.fill(project.code)
         submit.click()
         expect(dialog).to_be_hidden()
+        expect(el("#account")).to_have_attribute("aria-label", "Your account")
         expect(el(".dial small")).to_have_text("0 / 92")
         el("#account").click()
         expect(dialog).to_contain_text(EMAIL)
@@ -174,7 +196,8 @@ def accounts(browser, url):
         page.reload()
         expect(el(".dial small")).to_have_text("2 / 92")
         el("#account").click()
-        el("#sign-out").click()
+        with page.expect_response(lambda r: "/auth/v1/logout" in r.url):
+            el("#sign-out").click()
         expect(el(".dial small")).to_have_text("1 / 92")
         expect(el('.history[href^="#/arrays/"] i')).to_have_class("new")
         assert not page.evaluate("Object.keys(localStorage).some(k => k.startsWith('dsalgolab:account:'))")
@@ -186,7 +209,11 @@ def accounts(browser, url):
         expect(el(".dial small")).to_have_text("0 / 92")
         el("#account").tap()
         dialog.locator("[name=email]").fill(EMAIL)
-        dialog.locator("[name=password]").fill(project.password)
+        submit.tap()
+        code = dialog.locator("[name=code]")
+        expect(code).to_be_visible()
+        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
+        code.fill(project.code)
         submit.tap()
         expect(el(".dial small")).to_have_text("2 / 92")
         el("#account").tap()
@@ -203,29 +230,24 @@ def accounts(browser, url):
         assert project.row["payload"]["done"] == []
         el("#account").tap()
         el("#sign-out").tap()
+        expect(el("#account")).to_have_attribute("aria-label", "Sign in")
         expect(el(".dial small")).to_have_text("0 / 92")
 
-        # An invalid link must preserve navigation and never grant a session.
-        page.goto(url + "?error=access_denied&error_code=otp_expired#/progress")
-        expect(el("#auth-message")).to_have_text(re.compile("invalid|expired", re.I))
-        expect(el("#sign-out")).to_be_hidden()
-        assert page.url == url + "#/progress"
-        assert dialog.evaluate("node => node.scrollWidth <= node.clientWidth")
-        dialog.locator("[data-account=forgot]").tap()
+    # Throttled requests must keep the learner signed out and allow a retry.
+    with device(browser, url, project, 360) as page:
+        dialog = page.locator("#account-dialog")
+        submit = dialog.locator("form button[type=submit]")
+        page.locator("#account").tap()
         dialog.locator("[name=email]").fill(EMAIL)
+        project.rate_limited = True
         submit.tap()
-        expect(el("#auth-message")).to_have_text(re.compile("sent|inbox|check|email", re.I))
-        assert project.recovery.startswith(url)
-        page.goto(project.recovery + ("&" if "?" in project.recovery else "?") + "code=reset-code")
-        expect(dialog).to_be_visible()
-        assert "code=reset-code" not in page.url
-        new_password = "New!" + token_urlsafe(16)
-        dialog.locator("[name=password]").fill(new_password)
-        with page.expect_response(lambda r: "/auth/v1/user" in r.url and r.request.method == "PUT"):
-            submit.tap()
-        assert project.password == new_password
-        expect(dialog).to_contain_text(re.compile("updated|changed|saved", re.I))
-    print("Signup, sign-in, guest import, account isolation, cross-device sync and recovery passed")
+        expect(dialog.locator("#auth-message")).to_have_text(re.compile("wait|too many|limit|minute", re.I))
+        expect(dialog.locator("[name=code]")).to_be_hidden()
+        expect(page.locator("#account")).to_have_attribute("aria-label", "Sign in")
+        project.rate_limited = False
+        submit.tap()
+        expect(dialog.locator("[name=code]")).to_be_visible()
+    print("Email codes, retries, guest import, local sign-out, cross-device sync and reset passed")
 
 
 if __name__ == "__main__":

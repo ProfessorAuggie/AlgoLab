@@ -3,35 +3,44 @@ import {supabaseUrl, publishableKey} from './config.js'
 import {connect} from './sync.js'
 import {icon} from './art.js'
 
-const copy = {
-  login:['Sign in','Continue your lessons and keep your progress across devices.','Sign in'],
-  signup:['Create account','Save your lessons, practice scores and challenges with DSAlgo Lab.','Create account'],
-  forgot:['Reset your password','Enter your email to request a password reset link.','Send reset link'],
-  update:['Choose a new password','Use at least 8 characters for your new password.','Update password']
-}
 const states = {
   saving:'Saving…', syncing:'Syncing…', saved:'Progress synced',
   offline:'Sync paused. Reconnect and try again.'
 }
-function messageFor(error, mode) {
-  if (error.status===429) return 'Too many attempts. Wait a minute and try again.'
-  if (error.code==='email_not_confirmed') return 'Confirm your email before signing in.'
-  if (error.code==='weak_password') return 'Choose a stronger password with letters, numbers and symbols.'
-  if (error.code==='same_password') return 'Choose a different password.'
-  if (error.code==='invalid_credentials' || (mode==='login' && error.status===400))
-    return 'Incorrect email or password. Try again or reset your password.'
-  return 'Could not complete your request. Check your connection and try again.'
+function messageFor(error, verifying) {
+  if(error.status===429) return 'Too many attempts. Wait a minute and try again.'
+  if(error.code==='email_provider_disabled' || error.code==='otp_disabled')
+    return 'Email sign-in is temporarily unavailable. You can keep studying as a guest.'
+  if(error.code==='signup_disabled') return 'New accounts are unavailable. Use an existing learner email.'
+  if(error.code==='email_address_not_authorized')
+    return 'This email is outside the current sign-in test group. You can keep studying as a guest.'
+  if(verifying && (error.code==='otp_expired' || [400,403].includes(error.status)))
+    return 'This code is invalid or expired. Enter the latest code or request another.'
+  return verifying ? 'Could not verify the code. Check your connection and try again.'
+    : 'Could not send the code. Check your email address and try again.'
 }
 
-// Handle only authorization codes created by this site's PKCE client. Never
-// treat a URL fragment (including course deep links) as an access token.
+// Bound requests even on an unstable connection. Preserve SDK cancellation.
+function request(input, options={}) {
+  const controller=new AbortController()
+  const cancel=()=>controller.abort()
+  const timer=setTimeout(cancel,12000)
+  if(options.signal?.aborted) cancel()
+  else options.signal?.addEventListener('abort',cancel,{once:true})
+  return fetch(input,{...options,signal:controller.signal}).finally(()=>{
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort',cancel)
+  })
+}
+
+// CodeNerve and DSAlgo Lab share a learner identity. Sessions are site-local.
+// Lesson URLs and incoming query parameters never supply session credentials.
 export async function initAccount({stop,refresh}) {
-  const client=createClient(supabaseUrl,publishableKey,{auth:{
-    flowType:'pkce', detectSessionInUrl:false,
+  const client=createClient(supabaseUrl,publishableKey,{global:{fetch:request},auth:{
+    detectSessionInUrl:false,
     storageKey:'dsalgolab:auth:'+new URL(supabaseUrl).hostname
   }})
   const {auth}=client
-  const redirectTo=new URL('./',location.href).href
   const dialog=document.createElement('dialog')
   dialog.id='account-dialog'
   dialog.lang='en'
@@ -39,8 +48,7 @@ export async function initAccount({stop,refresh}) {
   dialog.setAttribute('aria-labelledby','account-heading')
   document.body.append(dialog)
   const find=s=>dialog.querySelector(s)
-  let user, sync, state, busy=false, ready=false
-  let email=''
+  let user, sync, state, resendTimer, ready=false
   const status = value=>{
     state=value
     for(const el of document.querySelectorAll('[data-sync-status]')) {
@@ -54,7 +62,6 @@ export async function initAccount({stop,refresh}) {
     const next=session?.user
     if(user?.id===next?.id) return
     dialog.close()
-    email=''
     stop()
     const old=sync
     sync=null
@@ -69,6 +76,7 @@ export async function initAccount({stop,refresh}) {
     if(ready) refresh(true)
   }
   function show(title,body) {
+    clearInterval(resendTimer)
     stop()
     dialog.innerHTML=`<div class="account-title"><img src="./lab/mark.svg" alt="" width="32" height="32">
       <strong>DSAlgo Lab</strong><button type="button" aria-label="Close account" class="square" data-close>${icon('x')}</button></div>
@@ -83,77 +91,125 @@ export async function initAccount({stop,refresh}) {
     el.textContent=text
     el.classList.toggle('error',error)
   }
-  function link(target,text) {
-    return `<button type="button" class="auth-link" data-account="${target}">${text}</button>`
-  }
-  function form(mode) {
-    const [heading,info,label]=copy[mode]
-    const isLogin=mode==='login'
-    const newPassword=mode==='signup'||mode==='update'
-    show(heading,`<p>${info}</p>
-      <form>
-        ${mode==='update'?'':`<label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></label>`}
-        ${mode==='forgot'?'':`<label>${mode==='update'?'New password':'Password'}
-          <input type="password" name="password" ${newPassword?'minlength="8" placeholder="At least 8 characters"':''}
-            autocomplete="${newPassword?'new-password':'current-password'}" required></label>`}
-        ${isLogin?link('forgot','Forgot password?'):''}
-        <button type="submit" class="btn primary">${label}${icon('right',17)}</button>
-      </form>
-      ${mode==='update'?'':`<div class="account-alt">${isLogin?'New here? '+link('signup','Create account'):link('login','Back to sign in')}</div>`}`)
-    const formEl=find('form')
-    const address=formEl.elements.email
-    if (address)address.value=email
-    for(const button of dialog.querySelectorAll('[data-account]')) {
-      button.onclick=()=>{
-        email=address.value.trim()
-        form(button.dataset.account)
-      }
+  // Only check the provider when someone asks to sign in. Loading a lesson
+  // or using guest mode never waits on this request.
+  async function login(){
+    show('Sign in','<p role="status">Checking email sign-in…</p>')
+    const loading=find('p')
+    let settings
+    try {
+      const response=await request(supabaseUrl+'/auth/v1/settings',{
+        headers:{apikey:publishableKey},cache:'no-store'
+      })
+      if(response.ok) settings=await response.json()
+    } catch { /* Offline learners can still use the course. */ }
+    if(!dialog.open || !loading.isConnected || user) return
+    if(!settings?.external?.email) {
+      show('Sign in',`<p>${settings?'Email sign-in is temporarily unavailable.':'We couldn’t reach the sign-in service. Check your connection.'}
+        You can keep learning as a guest. Your progress stays in this browser.</p>
+        <button type="button" class="btn primary" data-guest>Continue as guest</button>
+        <button type="button" class="btn" data-retry>Try again</button>`)
+      find('[data-guest]').onclick=()=>dialog.close()
+      find('[data-retry]').onclick=login
+      return
     }
-    find('input').focus()
-    formEl.onsubmit=async e=>{
-      e.preventDefault()
-      if(busy)return
-      busy=true
-      email=address?.value.trim() || ''
-      const password=formEl.elements.password?.value
-      const controls=dialog.querySelectorAll('form button, [data-account]')
-      controls.forEach(node=>node.disabled=true)
-      message('Please wait…')
-      try {
-        let result
-        if(mode==='login') result=await auth.signInWithPassword({email,password})
-        if(mode==='signup') result=await auth.signUp({email,password,options:{emailRedirectTo:redirectTo}})
-        if(mode==='forgot') result=await auth.resetPasswordForEmail(email,{redirectTo})
-        if(mode==='update') result=await auth.updateUser({password})
-        if(result.error)throw result.error
-        if(!formEl.isConnected || !dialog.open)return
-        if(mode==='update'){
-          profile()
-          message('Your password has been updated.')
-        } else if (mode==='forgot') {
-          message('If this email is registered, check your inbox. Open the reset link in this browser.')
-        } else if(result.data.session){
-          updateSession(result.data.session)
-          dialog.close()
-        } else {
-          formEl.elements.password.value=''
-          message('Check your inbox to confirm your email. Open the link in this browser, then sign in.')
+    const create=!settings.disable_signup
+    let email='', sentTo='', resendAt=0
+    function form(verify=false){
+      show(verify?'Check your email':'Sign in', verify ?
+        `<p>Enter the latest code sent to <strong class="account-email"></strong>.</p>
+          <form>
+            <label>Email code<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6,10}"
+              minlength="6" maxlength="10" autocomplete="one-time-code" required></label>
+            <button type="submit" class="btn primary">Verify code ${icon('right',17)}</button>
+          </form>
+          <div class="account-alt">
+            <button type="button" class="auth-link" data-account="change">Change email</button>
+            <button type="button" class="auth-link" data-account="resend">Resend code</button>
+          </div>` :
+        `<p>${create?'Enter your email to sign in or create a learner account.':'Enter your existing learner email to sign in.'}
+          DSAlgo Lab and CodeNerve share one account. Each app saves your progress separately.</p>
+          <form>
+            <label>Email address<input name="email" type="email" autocomplete="email" required
+              maxlength="254" placeholder="you@example.com"></label>
+            <button type="submit" class="btn primary">Send email code ${icon('right',17)}</button>
+          </form>
+          <div class="account-alt"><button type="button" class="auth-link" data-account="existing">I already have a code</button></div>`)
+      const el=find('form')
+      const submit=find('button[type=submit]')
+      const alternate=find('.account-alt button')
+      const resend=find('[data-account=resend]')
+      const input=find('input')
+      let busy=false
+      function countdown(){
+        const seconds=Math.max(0,Math.ceil((resendAt-Date.now())/1000))
+        resend.disabled=busy || seconds>0
+        resend.textContent=seconds?'Resend in '+seconds+'s':'Resend code'
+        if(!seconds) clearInterval(resendTimer)
+      }
+      if(verify){
+        find('.account-email').textContent=email
+        alternate.onclick=()=>form()
+        resend.onclick=()=>send(false)
+        resendTimer=setInterval(countdown,1000)
+        countdown()
+      } else {
+        input.value=email
+        alternate.onclick=()=>{
+          if(!el.reportValidity())return
+          email=input.value.trim()
+          if(email!==sentTo) resendAt=0
+          form(true)
         }
-      } catch(error) {
-        if(formEl.isConnected)message(messageFor(error,mode),true)
-      } finally {
-        busy=false
-        controls.forEach(node=>node.disabled=false)
+      }
+      input.focus()
+      el.onsubmit=event=>{
+        event.preventDefault()
+        if(!verify) email=input.value.trim()
+        void send(verify)
+      }
+      async function send(verifying){
+        if(busy)return
+        if(!verifying && sentTo===email && Date.now()<resendAt) return form(true)
+        busy=true
+        submit.disabled=alternate.disabled=input.readOnly=true
+        if(resend)resend.disabled=true
+        message(verifying?'Verifying code…':'Sending code…')
+        try {
+          const {data,error}=verifying
+            ? await auth.verifyOtp({email,token:input.value.trim(),type:'email'})
+            : await auth.signInWithOtp({email,options:{shouldCreateUser:create}})
+          if(error) throw error
+          if(!el.isConnected || !dialog.open || user) return
+          if(verifying) {
+            if(!data.session)throw Error('Missing session')
+            updateSession(data.session)
+          } else {
+            sentTo=email
+            resendAt=Date.now()+60000
+            form(true)
+          }
+        } catch(error) {
+          if(el.isConnected && dialog.open) {
+            message(messageFor(error,verifying),true)
+            if(verifying) input.select()
+          }
+        } finally {
+          busy=false
+          submit.disabled=alternate.disabled=input.readOnly=false
+          if(resend && el.isConnected)countdown()
+        }
       }
     }
+    form()
   }
   dialog.addEventListener('close',()=>{
     if(dialog.open)return
-    email=''
+    clearInterval(resendTimer)
     dialog.replaceChildren()
   })
   function profile(){
-    if(!user)return form('login')
+    if(!user)return
     show('Your account',`<p class="account-email"></p>
       <div class="account-sync"><span id="account-status" data-sync-status></span>
         <button class="auth-link" id="sync-now">Sync now</button></div>
@@ -204,42 +260,23 @@ export async function initAccount({stop,refresh}) {
     try {
       const {error}=await auth.signOut({scope:'local'})
       if(error)throw error
-      updateSession(null)
+      if(connection===sync)updateSession(null)
     } catch {
-      message('Could not sign out. Check your connection and try again.',true)
+      if(connection===sync)message('Could not sign out. Check your connection and try again.',true)
     }
   }
   function open(){
-    if(!dialog.open) user?profile():form('login')
+    if(!dialog.open) user?profile():login()
   }
 
-  // Remove the one-time code before any navigation can keep it in history.
-  const url=new URL(location.href)
-  const code=url.searchParams.get('code')
-  const flowId=url.searchParams.get('sb_flow_id')
-  const badLink=url.searchParams.has('error') || /^#error=/.test(url.hash)
-  if(code || badLink)history.replaceState(null,'',url.pathname+(url.hash.startsWith('#/')?url.hash:''))
-  let recovery=false, failed=badLink
-  if(code){
-    try {
-      const {data,error}=await auth.exchangeCodeForSession(code,flowId?{flowId}:undefined)
-      failed=!!error
-      recovery=!failed && data.redirectType==='recovery'
-    } catch {failed=true}
-  }
   const {data}=await auth.getSession()
   updateSession(data.session)
   // Do not issue database calls from within the SDK's auth lock.
   auth.onAuthStateChange((event,session)=>{
-    if(['SIGNED_OUT','SIGNED_IN','INITIAL_SESSION','PASSWORD_RECOVERY'].includes(event))
+    if(['SIGNED_OUT','SIGNED_IN','INITIAL_SESSION'].includes(event))
       setTimeout(()=>updateSession(session),0)
   })
   ready=true
-  if(recovery && user)form('update')
-  else if(failed){
-    open()
-    message('This link is invalid or expired. Request another link and open it in the same browser.',true)
-  }
   return {
     signedIn:()=>!!user,
     mount(){
