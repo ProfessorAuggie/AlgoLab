@@ -1,3 +1,4 @@
+import { lessonEngine } from './access.js'
 import {course, topics, lessonUrl} from './course.js'
 import {escape as h, icon} from './art.js'
 import {showDiagram, parseRows} from './diagram.js'
@@ -185,18 +186,22 @@ export function mountLesson(host,item,initial,{lang,t,names,onStep}) {
     scene?.destroy?.()
   }
   async function start() {
-    const [renderer]=await Promise.all([
-      import('../assets/app.js'),
+    const resources = Promise.all([
       stylesheet(root,'./assets/style.css'),
       stylesheet(root,'./lab/diagram.css'),
       stylesheet(root,'./lab/player.css')
     ])
-    engine=renderer
-    try {await engine.prepareLesson(item.id,lang)}
+    async function prepare() {
+      engine=await lessonEngine(item,lang)
+      if(current())await engine.prepareLesson(item.id,lang)
+    }
+    await resources
+    try {await prepare()}
     catch(error){
+      if(!current())return
       if(lang==='en')throw error
       lang='en'
-      await engine.prepareLesson(item.id,lang)
+      await prepare()
     }
     if(!current())return
     const primary=engine.selectLesson(item.id,lang)

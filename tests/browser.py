@@ -29,3 +29,17 @@ def run(*checks, prefix=""):
                     browser.close()
         finally:
             server.shutdown()
+
+
+def course_resource(route, token):
+    """Serve the private test fixture only for a known test bearer."""
+    from urllib.parse import parse_qs, urlsplit
+    request = route.request
+    if request.headers.get("authorization") != "Bearer " + token:
+        return route.fulfill(status=401, json={"error": "Sign in required"})
+    lang = parse_qs(urlsplit(request.url).query).get("locale", [""])[0]
+    if lang and not lang.replace("-", "").isalpha():
+        return route.abort()
+    file = lang + ".json" if lang else "course.mjs"
+    return route.fulfill(path=ROOT / "private-course" / file,
+                         content_type="application/json" if lang else "text/javascript")

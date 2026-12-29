@@ -8565,6 +8565,15 @@ function hl(e) {
     t.classList.toggle(`has-earlier`, !n.hidden && !n.disabled),
     t.classList.toggle(`has-later`, !r.hidden && !r.disabled));
 }
+// The member bundle receives its locale from the protected course endpoint.
+// Keep the public player’s original lazy-loading behavior for guest lessons.
+export function installLanguage(locale, pack) {
+  b(locale, pack)
+  for (const group of ['ui', 'basics', 'structures', 'techniques']) {
+    F[locale + '/' + group] = Promise.resolve()
+  }
+}
+
 // DSAlgo Lab provides navigation, persistence, keyboard handling and playback.
 export async function prepareLesson(id, locale) {
   await te('ui', locale)

@@ -3,6 +3,7 @@ import { icon, escape as h } from './art.js'
 import { positions, done } from './records.js'
 import { languages } from './languages.js'
 import { matchesLesson, translateVisible } from './translate.js'
+import { canRead } from './access.js'
 
 const dialog = document.querySelector('#dialog')
 export function dismiss() {
@@ -46,7 +47,7 @@ export function searchMenu(t,names) {
     row=0
     matches.innerHTML=results.map(item=>`<a href="${lessonUrl(item,positions.get(item.id))}">
       <span><b data-translate>${h(item.title)}</b><small>${h(names[item.topic])}</small></span>
-      ${icon(done.has(item.id)?'check':'right',16)}</a>`).join('') || `<p class="empty">${t.noResults}</p>`
+      ${icon(!canRead(item.topic)?'lock':done.has(item.id)?'check':'right',16)}</a>`).join('') || `<p class="empty">${t.noResults}</p>`
     matches.firstElementChild.classList.add('selected')
     matches.scrollTop=0
     translateVisible()

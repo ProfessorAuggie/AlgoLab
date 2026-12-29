@@ -2,10 +2,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
-// Public client settings for the same independent learners as CodeNerve.
-// Never sign a local build, preview or fork into production by default.
-const sharedUrl = 'https://qscgzxvlidgpgojhiqod.supabase.co'
-const sharedKey = 'sb_publishable_nZPKZkMj1N-1P8pk4qun-A_W2rrvxVQ'
+import { sharedUrl, sharedKey } from './shared-project.mjs'
 
 // The browser is allowed to receive exactly these two public values.
 export function publicConfig(env = process.env) {

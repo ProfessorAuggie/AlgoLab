@@ -29,7 +29,7 @@ export const topics = syllabus.map(([id, name, symbol, list], i) => ({
   id, name, symbol, i, items: list.split(' ').map(key => {
     const item = index.get(key)
     if (!item) throw new Error('Missing entry ' + key)
-    item.frameCount = frames[key] ?? item.steps.length
+    item.frameCount ??= frames[key] ?? item.steps.length
     item.topic = i
     return item
   })

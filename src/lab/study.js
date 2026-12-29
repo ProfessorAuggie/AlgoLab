@@ -1,4 +1,5 @@
 import { course, topics, index, lessonUrl, topicById } from './course.js'
+import { canRead } from './access.js'
 import { result, status, positions, daily, dateStamp, done, logResult } from './records.js'
 import { icon, escape as h } from './art.js'
 import { diagram } from './diagram.js'
@@ -18,9 +19,10 @@ export function costs(item,t) {
   return `<div class="costs">${icon('clock',16)} ${t.time} <b dir="ltr" lang="en">${h(item.time)}</b>
     ${icon('layers',16)} ${t.space} <b dir="ltr" lang="en">${h(item.space)}</b></div>`
 }
-function choose(names, t, value) {
+const studyTopics = () => topics.filter(topic=>canRead(topic.i))
+function choose(names, t, value, groups=studyTopics()) {
   return `<select aria-label="${t.topics}" id="group"><option value="all">${t.all}</option>`+
-    topics.map((topic,i) => `<option value="${topic.id}" ${value===topic.id?'selected':''}>${names[i]}</option>`).join('')+'</select>'
+    groups.map(topic => `<option value="${topic.id}" ${value===topic.id?'selected':''}>${names[topic.i]}</option>`).join('')+'</select>'
 }
 const studyIcons={practice:'pulse',challenges:'flag',progress:'chart',reference:'file'}
 // Mixed and topic-specific rounds are saved separately. Compare fractions
@@ -49,10 +51,10 @@ function shuffle(items) {
   }
   return list
 }
-export function questions(group, mode, first) {
-  const items=topicById(group)?.items || course
+export function questions(group, mode, first, allowed=canRead) {
+  const items=(topicById(group)?.items || course).filter(item=>allowed(item.topic))
   const round = shuffle(items.filter(item=>item!==first))
-  if(first) round.unshift(first)
+  if(items.includes(first)) round.unshift(first)
   return round.slice(0,5).map(item=>{
     const [question,answer,b,c,why]=item.quiz
     if (mode==='challenges') return {item, prompt:question, correct:answer, opts:shuffle([answer,b,c]), why}
@@ -163,6 +165,9 @@ function weeklyCounts() {
 
 export function library(root,progress,t,names,resetDialog,localize) {
   let group='all', filter='all', week=false, query=''
+  // Keep previous progress visible. Only render printable content for accessible lessons.
+  const groups=progress ? topics : studyTopics()
+  const lessonCount=groups.reduce((count,topic)=>count+topic.items.length,0)
   const states=['done','active','new']
   const overall=totals(course)
   const summary=topics.map(({id,i,items})=>({
@@ -189,7 +194,7 @@ export function library(root,progress,t,names,resetDialog,localize) {
         <div class="barplot"></div><div class="chart-caption"></div>
       </section></div><div class="scores"></div>`:''}
       <div class="tools"><label class="query">${icon('search',18)}<input type="search" id="filter" placeholder="${t.search}" aria-label="${t.search}"></label>
-        ${choose(names,t,group)}
+        ${choose(names,t,group,groups)}
         ${progress?`<select id="state" aria-label="${h(t.progress)}">
           <option value="all">${document.documentElement.lang==='en'?'All lessons':t.course}</option>
           ${states.map(key=>`<option value="${key}">${t[key]}</option>`).join('')}</select>`:''}
@@ -243,7 +248,7 @@ export function library(root,progress,t,names,resetDialog,localize) {
     }
     $('#group').value=group
     let count=0
-    $('#library').innerHTML=topics.map(({id,i,items})=>{
+    $('#library').innerHTML=groups.map(({id,i,items})=>{
       if(group!=='all' && id!==group) return ''
       const matches=items.filter(item=>(filter==='all'||status(item)===filter) && matchesLesson(item,names,query))
       if (!matches.length) return ''
@@ -253,8 +258,9 @@ export function library(root,progress,t,names,resetDialog,localize) {
         ${progress?`<small><span class="study-track"><span style="width:${100*done/total}%"></span></span>${done} / ${total}</small>`:''}
       </h2>${matches.map(item=>{
         const state=status(item), href=lessonUrl(item,positions.get(item.id))
-        return progress ? `<a class="history" href="${href}"><i class="${state}"></i><strong data-translate>${h(item.title)}</strong>
-          <small>${t[state]} ${state==='active'?(positions.get(item.id)+1)+'/'+(item.frameCount ?? item.steps.length):''}</small>${icon('chevron',16)}</a>`:
+        const locked=!canRead(item.topic)
+        return progress ? `<a class="history" href="${href}" ${locked?'aria-description="Sign in to open this lesson"':''}><i class="${state}"></i><strong data-translate>${h(item.title)}</strong>
+          <small>${t[state]} ${state==='active'?(positions.get(item.id)+1)+'/'+(item.frameCount ?? item.steps.length):''}</small>${icon(locked?'lock':'chevron',16)}</a>`:
           `<article class="study-entry">
             <div class="study-title"><h3 data-translate>${h(item.title)}</h3>
               <a class="text-link" href="${href}">${t.lesson} ${icon('right',16)}</a></div>
@@ -264,7 +270,7 @@ export function library(root,progress,t,names,resetDialog,localize) {
           </article>`
       }).join('')}</section>`
     }).join('') || `<p class="empty">${t.noResults}</p>`
-    $('#count').textContent=count+' / '+course.length
+    $('#count').textContent=count+' / '+lessonCount
     localize()
   }
   if(progress) {

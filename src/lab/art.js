@@ -1,5 +1,6 @@
 // All drawings are constructed in this module, including the pictograms.
 const paths = {
+  lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM12 15v2',
   account:'M16 8A4 4 0 1 1 8 8A4 4 0 0 1 16 8M4 21V20A7 6 0 0 1 11 14H13A7 6 0 0 1 20 20V21',
   folder:'M2 6Q2 4 4 4H9L11 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z',
   library:'M3 4V20M8 4V20M13 4V20M17 4L22 19',
@@ -38,7 +39,10 @@ const paths = {
   expand:'M6 9L12 15L18 9',
   info:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 11V16M12 7V7.5'
 }
-export const icon = (key, n=19) => `<svg width="${n}" height="${n}" aria-hidden="true" viewBox="0 0 24 24" fill="${key==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${key==='pause'?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`
+export function icon(key, n=19) {
+  const label=key==='lock'?'role="img" lang="en" aria-label="Sign in required"':'aria-hidden="true"'
+  return `<svg width="${n}" height="${n}" ${label} viewBox="0 0 24 24" fill="${key==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="${key==='pause'?4:1.9}" stroke-linecap="round" stroke-linejoin="round"><path ${key==='lock'?'fill="none" ':''}d="${paths[key]}"/></svg>`
+}
 export function escape(text) {
   return String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 }

@@ -15,7 +15,7 @@ The interface supports 21 languages, light and dark themes, and a mobile course 
 
 ### Accounts and saved progress
 
-DSAlgo Lab works without an account. Guest bookmarks, completed lessons and quiz scores stay in this browser. DSAlgo Lab uses the same Supabase account as **CodeNerve independent study**. When email is enabled, choose **Sign in**, request a code and enter it on the same site. You sign in separately on each site and each one keeps its own progress. If the service is unavailable, choose **Continue as guest**.
+Guests can study **Algorithm essentials** and **Arrays & ranges**, including their 13 lessons, practice questions, challenges and cheatsheets. Other chapters display a lock. Sign in to open all 14 chapters. Direct links preserve the requested lesson and step during sign-in. Guest progress stays in this browser. DSAlgo Lab uses the same Supabase account as **CodeNerve independent study**. When email is enabled, choose **Sign in**, request a code and enter it on the same site. You sign in separately on each site and each one keeps its own progress. If the service is unavailable, choose **Continue as guest**.
 
 To bring existing guest activity into an account, use **Account → Import guest progress**. Account bookmarks take priority, completed lessons are combined, and the best quiz scores are retained. Signing out returns to the separate guest history.
 
@@ -43,4 +43,4 @@ Use the [lesson index](LESSONS.md) to find the source and scene for each walkthr
 
 - `npm test` checks all 92 lessons, their diagrams and step counts, study tools, data isolation in local PostgreSQL, and saving across devices.
 - `npm run test:browser` builds the app and runs the desktop and mobile checks, including a 320 × 640 sweep of all lesson steps and simulated Supabase email codes, sign-in retries, sync and guest fallback. For the browser tests, install Python 3 and run `python -m pip install playwright` and `python -m playwright install chromium`.
-- `npm run build` creates the static site in `dist/`. [Vercel](vercel.json) serves this directory.
+- `npm run build` produces the guest site in `dist/` and the restricted material in `private-course/`. [Vercel](vercel.json) packages the latter with the [chapters function](api/chapters.js). Never serve the repository root or the private build directory as a static site.

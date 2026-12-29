@@ -1,15 +1,12 @@
 import { createServer } from 'node:http'
 import { readFile, realpath } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
-import { authBundle, siteConfig } from './account-build.mjs'
+import chapters from './api/chapters.js'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const generated = new Map([
-  ['lab/config.js', Buffer.from(siteConfig())],
-  ['lab/supabase.js', await authBundle()]
-])
-const root = await realpath(fileURLToPath(new URL('src/', import.meta.url)))
+await import('./build.mjs')
+const root = await realpath(fileURLToPath(new URL('dist/', import.meta.url)))
 const port = Number(process.env.PORT || 5173)
 const host = '127.0.0.1'
 const types = new Map([
@@ -22,6 +19,7 @@ const types = new Map([
   ['.ico', 'image/x-icon']
 ])
 const app = createServer(async (request, response) => {
+  if (request.url.split('?')[0]==='/api/chapters') return chapters(request,response)
   if (!['GET', 'HEAD'].includes(request.method)) {
     return response.writeHead(405, { Allow: 'GET, HEAD' }).end()
   }
@@ -32,12 +30,9 @@ const app = createServer(async (request, response) => {
     return response.writeHead(404).end('Not found')
   }
   try {
-    let data = generated.get(name)
-    if (!data) {
-      const filename = await realpath(resolve(root, name))
-      if (!filename.startsWith(root + sep)) return response.writeHead(404).end()
-      data = await readFile(filename)
-    }
+    const filename = await realpath(resolve(root, name))
+    if (!filename.startsWith(root + sep)) return response.writeHead(404).end()
+    const data = await readFile(filename)
     response.writeHead(200, {
       'Content-Type': type, 'Content-Length': data.length,
       'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'

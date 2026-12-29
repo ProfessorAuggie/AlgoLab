@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from playwright.sync_api import expect
 
-from browser import run
+from browser import course_resource, run
 
 
 PROJECT = "https://testlab.supabase.co"
@@ -25,6 +25,8 @@ class Project:
         self.token = token_urlsafe()
         self.row = None
         self.sent = []
+        self.course_requests = 0
+        self.deny_course = False
         self.rate_limited = False
         self.code = None
         self.email_enabled = True
@@ -88,6 +90,11 @@ def device(browser, url, project, width):
     def intercept(route):
         req = route.request
         if req.url.startswith(url):
+            if urlsplit(req.url).path.endswith("/api/chapters"):
+                project.course_requests += 1
+                if project.deny_course:
+                    return route.fulfill(status=401, json={"error":"Sign in required"})
+                return course_resource(route, project.token)
             if urlsplit(req.url).path.endswith("/lab/config.js"):
                 return route.fulfill(content_type="text/javascript", body=(
                     f"export const supabaseUrl='{PROJECT}'; export const publishableKey='{KEY}';"))
@@ -119,6 +126,62 @@ def device(browser, url, project, width):
     finally:
         ctx.close()
         assert not errors, errors
+
+
+def chapters(browser, url):
+    project = Project()
+    with device(browser, url, project, 360) as page:
+        el = page.locator
+        page.goto(url + "#/")
+        expect(el("#catalog [data-locked]")).to_have_count(12)
+        expect(el("#catalog .topic:not([data-locked])")).to_have_count(2)
+        el("#catalog [data-locked]").first.tap()
+        expect(el(".chapter-gate")).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for slug in ["lessons/history", "practice/history", "challenges/stacks",
+                     "practice/linked-lists", "cheatsheets/history", "fenwick-tree/1", "stacks/3"]:
+            page.goto(url + "#/" + slug)
+            expect(el("#unlock")).to_be_visible()
+            expect(el("#walkthrough,.attempt,.syllabus,.study-entry")).to_have_count(0)
+        assert not project.course_requests and not project.settings_reads
+        assert not page.evaluate("localStorage.getItem('dsalgolab:positions')")
+        page.goto(url + "#/cheatsheets")
+        expect(el(".study-entry")).to_have_count(13)
+        for slug in ("practice","challenges"):
+            page.goto(url + "#/" + slug)
+            expect(el("#group option")).to_have_count(3)
+        page.goto(url + "#/matrices/1")
+        expect(el("#field svg.scene")).to_be_visible()
+        el("#search").tap()
+        el("#dialog input").fill("stacks")
+        el('#matches a[href="#/stacks/1"]').tap()
+        expect(el("#unlock")).to_be_visible()
+        page.goto(url + "#/stacks/3")
+        el("#unlock").tap()
+        el("#account-dialog input[name=email]").fill(EMAIL)
+        submit = el("#account-dialog button[type=submit]")
+        submit.tap()
+        expect(el("[name=code]")).to_be_visible()
+        el("[name=code]").fill(project.code)
+        project.deny_course = True
+        submit.tap()
+        expect(el("#unlock")).to_have_text("Try again")
+        expect(el("#walkthrough")).to_have_count(0)
+        project.deny_course = False
+        el("#unlock").tap()
+        expect(el(".step-card__at")).to_have_text("3")
+        expect(el("#field svg.scene")).to_be_visible()
+        assert page.url.endswith("#/stacks/3")
+        page.reload()
+        expect(el(".step-card__at")).to_have_text("3")
+        el("#account").tap()
+        el("#sign-out").tap()
+        expect(el("#unlock")).to_be_visible()
+        expect(el("#walkthrough")).to_have_count(0)
+        assert page.evaluate("async () => !(await import('./lab/course.js')).index.get('stacks').steps")
+        page.goto(url + "#/progress")
+        expect(el(".dial small")).to_have_text("0 / 92")
+    print("Guest chapter locks, quizzes, search, deep links, access retry and sign-out passed")
 
 
 def accounts(browser, url):
@@ -251,4 +314,4 @@ def accounts(browser, url):
 
 
 if __name__ == "__main__":
-    run(accounts, prefix="dist/")
+    run(chapters, accounts, prefix="dist/")

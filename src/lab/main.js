@@ -1,3 +1,4 @@
+import { canRead, guestChapters, isFree } from './access.js'
 import { supabaseUrl } from './config.js'
 import { mountLesson } from './player.js'
 import { miniature } from './miniatures.js'
@@ -119,7 +120,7 @@ function shell(section, sub) {
   }
   $('#menu').onclick=()=>{
     stop()
-    const start=last ?? course[0]
+    const start=last && canRead(last.topic) ? last : course[0]
     const home=document.body.dataset.view==='home'
     popup('DSAlgo Lab',`
       <nav class="stacked">
@@ -127,7 +128,7 @@ function shell(section, sub) {
         ${links}
       </nav>
       <a class="panel-resume" href="${lessonUrl(start,positions.get(start.id))}">
-        ${icon('play',18)}<span><small>${last?t.resume:t.start} · ${t.step} ${(positions.get(start.id)??0)+1}</small>
+        ${icon('play',18)}<span><small>${start===last?t.resume:t.start} · ${t.step} ${(positions.get(start.id)??0)+1}</small>
         <strong data-translate>${h(start.title)}</strong></span>${icon('right',17)}
       </a>
       ${outline(section,sub,names,t)}`,t)
@@ -148,13 +149,13 @@ function shell(section, sub) {
 
 function hero() {
   const title=lang==='en'?`Data structures<br>&amp; algorithms,<br><em>step by step.<svg aria-hidden="true" viewBox="0 0 400 19" preserveAspectRatio="none"><path d="M4 15Q158 -5 396 12Q384 15 333 14Q180 5 6 19Z"/></svg></em>`:h(t.headline)
-  const start=last ?? course[0]
+  const start=last && canRead(last.topic) ? last : course[0]
   const intro=lang==='en'?`Explore ${course.length} interactive lessons with visual walkthroughs, pseudocode, and practice questions.`:h(t.intro)
   return `<section class="hero">
     <div class="welcome">
       <h1>${title}</h1>
       <p>${intro}</p>
-      <div class="actions"><a class="btn primary hero-btn" href="${lessonUrl(start,positions.get(start.id))}">${last?t.resume:t.start} ${icon('right',19)}</a>
+      <div class="actions"><a class="btn primary hero-btn" href="${lessonUrl(start,positions.get(start.id))}">${start===last?t.resume:t.start} ${icon('right',19)}</a>
         <button id="browse" class="btn">${lang==='en'?'Browse chapters':t.browse} ${icon('down',18)}</button></div>
     </div>
     <div class="demos">
@@ -208,20 +209,24 @@ function catalogue(home) {
       <div class="titlebar"><div><h${home?2:1}>${home?(lang==='en'?'Course chapters':t.topics):t.course} <small>${home?topics.length:course.length}</small></h${home?2:1}></div>
         <div class="topic-tools">
           <div class="switch">${button('grid',t.grid,'grid')}${button('list',t.list,'list')}</div></div></div>
+      ${canRead(guestChapters)?'':`<p class="access-note" lang="en">${icon('book',17)}
+        <span>${account?.courseState()==='failed'?'Full course unavailable. Open a locked chapter to retry.':
+            account?.signedIn()?'Checking course access…':'The first two chapters are open to everyone. Sign in for the full course.'}</span></p>`}
       <div id="catalog" class="${layout}">${topics.map(({items,i,symbol,id})=>{
         const n=items.filter(item=>done.has(item.id)).length
-        return `<a class="topic" href="#/lessons/${id}">
+        const locked=!canRead(i)
+        return `<a class="topic" ${locked?'data-locked':''} href="#/lessons/${id}">
           <div class="tile"><small>${num(i+1)}</small>${miniature(symbol)}</div>
           <div class="topic-text"><strong>${h(names[i])}</strong>
             <span>${n?n+' / ':''}${items.length} ${t.course.toLocaleLowerCase(lang)}</span></div>
-          ${icon(n===items.length?'check':'diagonal',18)}
+          ${icon(locked?'lock':n===items.length?'check':'diagonal',18)}
           ${n?`<i style="width:${100*n/items.length}%"></i>`:''}
         </a>`
       }).join('')}</div>
     </section></div>`
   if(home) {
     bindDemos()
-    for (const link of main.querySelectorAll('.topic')) {
+    for (const link of main.querySelectorAll('.topic:not([data-locked])')) {
       link.setAttribute('aria-haspopup','dialog')
       link.onclick=e=>{
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -288,6 +293,39 @@ function lesson(item,raw) {
 }
 window.addEventListener('resize',()=>revealCurrent(rail))
 
+function restrictedTopic(section,sub) {
+  const target=index.get(section) || (['practice','challenges'].includes(section) && index.get(sub))
+  const topic=target ? topics[target.topic] :
+    (['lessons','practice','challenges','cheatsheets'].includes(section) && topicById(sub))
+  if(topic && !canRead(topic.i)) return topic
+}
+function lockedPage(topic,item) {
+  document.body.dataset.view='locked'
+  const state=account?.courseState()
+  const loading=state==='loading', failed=state==='failed'
+  const note=loading?'Checking your course access…':failed?
+    'We couldn’t load the full course. Check your connection and try again.':
+    `Sign in to unlock chapters ${guestChapters+1}–${topics.length}, including their practice questions and cheatsheets.`
+  main.innerHTML=`<div class="wrap">
+    <a class="backlink" href="#/lessons">${icon('left',16)} ${t.course}</a>
+    <section class="surface chapter-gate">
+      <div class="gate-visual">${miniature(topic.symbol)}<span>${icon('lock',22)}</span></div>
+      <p class="gate-chapter">${item?num(topic.i+1)+' · '+h(names[topic.i]):`Chapter ${num(topic.i+1)} · ${topic.items.length} lessons`}</p>
+      <h1 ${item?'data-translate':''}>${h(item?.title||names[topic.i])}</h1>
+      <p lang="en" role="status">${note}</p>
+      <div class="actions" lang="en">
+        ${!loading && account?`<button class="btn primary" id="unlock">${icon(failed?'reset':'account',18)} ${failed?'Try again':'Sign in to unlock'}</button>`:''}
+        <a class="btn" href="${lessonUrl(course[0])}">Start chapter 1 ${icon('right',16)}</a>
+      </div>
+    </section>
+    <nav class="free-topics" aria-label="Free chapters">
+      ${topics.filter(t=>isFree(t.i)).map(t=>`<a href="#/lessons/${t.id}">${num(t.i+1)} · ${h(names[t.i])} ${icon('chevron',14)}</a>`).join('')}
+    </nav>
+  </div>`
+  const button=$('#unlock')
+  if(button)button.onclick=failed?account.retryCourse:account.open
+}
+
 function resetDialog() {
   const copy=account?.signedIn()
     ? {...t, confirm:'Clear lessons, saved steps and quiz scores from this account on all devices? Guest progress will stay on this device.'}
@@ -303,7 +341,9 @@ function render() {
   disposeDemo=null
   shell(section,sub)
   const item=index.get(section)
-  if (item) lesson(item,sub)
+  const locked=restrictedTopic(section,sub)
+  if (locked) lockedPage(locked,item)
+  else if (item) lesson(item,sub)
   else if (['practice','challenges'].includes(section)) quiz(main,section,sub,t,names,translateVisible)
   else if (['cheatsheets','progress'].includes(section)) library(main,section==='progress',t,names,resetDialog,translateVisible)
   else if (section==='lessons') {
@@ -356,7 +396,8 @@ function refreshRecords(switched=false) {
   if(switched && $('#dialog').open)dismiss()
   // Keep the current frame intact. Reopening it would record the former
   // learner's position in the new account. Preserve an active quiz on sync.
-  if(index.has(section) || (!switched && ['practice','challenges'].includes(section))){
+  if((player && index.has(section) && canRead(index.get(section).topic)) ||
+    (!switched && ['practice','challenges'].includes(section) && !restrictedTopic(section,sub))){
     shell(section,sub)
     account?.mount()
     translateVisible()

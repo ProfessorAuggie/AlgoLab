@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 from playwright.sync_api import expect
 
-from browser import run
+from browser import ROOT, course_resource, run
 
 
 @contextmanager
@@ -16,6 +16,13 @@ def visit(browser, url, width=1280):
         is_mobile=mobile, has_touch=mobile, locale="en-US",
         color_scheme="light", reduced_motion="reduce",
     )
+    # Full-course regression suite. Supply only the course authorization
+    # fixture here, keeping local history tests independent of account sync.
+    token = "browser-test"
+    module = (ROOT / "dist/lab/access.js").read_text()
+    context.route("**/lab/access.js", lambda route: route.fulfill(
+        content_type="text/javascript", body=module + f"\nawait unlock(()=>'{token}')"))
+    context.route("**/api/chapters*", lambda route: course_resource(route, token))
     errors = []
     page = context.new_page()
     page.set_default_timeout(5000)

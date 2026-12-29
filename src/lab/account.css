@@ -60,3 +60,20 @@
 #account-dialog .account-alt button:only-child{margin:auto}
 #account-dialog .account-alt button{min-height:40px}
 #account-dialog button:disabled{cursor:default;opacity:.64}
+
+/* Course preview and chapter access */
+.access-note{display:flex;align-items:center;gap:9px;font-size:14px;margin:-5px 0 20px}
+.access-note svg{color:var(--brand);flex:none}
+#catalog .topic[data-locked] > svg{color:var(--brand)}
+body[data-view=locked] #body .wrap{max-width:730px;margin-block:clamp(22px,6vh,80px)}
+.chapter-gate{padding:clamp(22px,5vw,52px) clamp(16px,4vw,42px);text-align:center}
+.gate-visual{display:grid;place-items:center;background:var(--accent);width:160px;height:104px;margin:0 auto 24px;border-radius:22px;position:relative}
+.gate-visual .miniature{width:84%;max-height:92px}
+.gate-visual span{position:absolute;inset-inline-end:-9px;bottom:-8px;display:grid;place-items:center;background:var(--ice);color:var(--on-ice);border:4px solid var(--surface);border-radius:50%;width:46px;height:46px}
+.chapter-gate .gate-chapter{font-size:14px;color:var(--brand);font-weight:650;margin-bottom:8px}
+.chapter-gate h1{font-size:clamp(25px,4.3vw,36px);line-height:1.18;letter-spacing:-.04em}
+.chapter-gate p[role]{max-width:410px;font-size:16px;margin:14px auto 24px}
+.chapter-gate .actions,.free-topics{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.free-topics{margin:22px auto;gap:8px 24px}
+.free-topics a{color:var(--brand);font-size:14px;font-weight:650;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:520px){.chapter-gate .btn{width:100%;justify-content:center}.free-topics{flex-direction:column;align-items:center}}

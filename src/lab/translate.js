@@ -2,10 +2,14 @@
 import { course } from './course.js'
 import hindi from './hindi.js'
 
-const hi = new Map(course.flatMap(item => {
-  const local = hindi[item.id]
-  return local ? [[item.title,local[0]], [item.summary,local[1]]] : []
-}))
+let hi
+export function refreshTranslations() {
+  memo.clear()
+  hi = new Map(course.flatMap(item => {
+    const local = hindi[item.id]
+    return local ? [[item.title,local[0]], ...(item.summary ? [[item.summary,local[1]]] : [])] : []
+  }))
+}
 export function matchesLesson(item, names, query) {
   const terms = [item.id, item.title, item.summary, names[item.topic], ...hindi[item.id]]
   return terms.join(' ').toLowerCase().includes(query)
@@ -14,6 +18,7 @@ export function matchesLesson(item, names, query) {
 let session = null
 let current = 'en'
 const memo = new Map()
+refreshTranslations()
 
 export function setLocale(code) {
   if (current===code) return

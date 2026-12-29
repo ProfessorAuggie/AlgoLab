@@ -1,3 +1,4 @@
+import { unlock, clearAccess } from './access.js'
 import {createClient} from './supabase.js'
 import {supabaseUrl, publishableKey} from './config.js'
 import {connect} from './sync.js'
@@ -58,11 +59,37 @@ export async function initAccount({stop,refresh}) {
     const trigger=document.querySelector('#account')
     if(trigger) trigger.dataset.state=value
   }
+  let courseState='guest', attempt=0, expiryTimer
+  async function loadCourse() {
+    if(!user)return
+    const id=++attempt, owner=user.id
+    courseState='loading'
+    if(ready)refresh(true)
+    try {
+      const opened=await unlock(async()=>{
+        const {data}=await auth.getSession()
+        if(data.session?.user.id===owner) return data.session.access_token
+      })
+      if(id===attempt)courseState=opened?'ready':'failed'
+    } catch {
+      if(id===attempt)courseState='failed'
+    }
+    if(ready && id===attempt)refresh(true)
+  }
   function updateSession(session) {
+    clearTimeout(expiryTimer)
+    if(session?.expires_at) {
+      const remaining=session.expires_at*1000-Date.now()
+      if(remaining<=0)session=null
+      else expiryTimer=setTimeout(()=>updateSession(null),remaining)
+    }
     const next=session?.user
     if(user?.id===next?.id) return
     dialog.close()
     stop()
+    attempt++
+    clearAccess()
+    courseState='guest'
     const old=sync
     sync=null
     user=next
@@ -73,7 +100,8 @@ export async function initAccount({stop,refresh}) {
         onStatus:status
       })
     }
-    if(ready) refresh(true)
+    if(user)void loadCourse()
+    else if(ready) refresh(true)
   }
   function show(title,body) {
     clearInterval(resendTimer)
@@ -273,11 +301,14 @@ export async function initAccount({stop,refresh}) {
   updateSession(data.session)
   // Do not issue database calls from within the SDK's auth lock.
   auth.onAuthStateChange((event,session)=>{
-    if(['SIGNED_OUT','SIGNED_IN','INITIAL_SESSION'].includes(event))
+    if(['SIGNED_OUT','SIGNED_IN','INITIAL_SESSION','TOKEN_REFRESHED'].includes(event))
       setTimeout(()=>updateSession(session),0)
   })
   ready=true
   return {
+    open,
+    courseState:()=>courseState,
+    retryCourse:loadCourse,
     signedIn:()=>!!user,
     mount(){
       const trigger=document.createElement('button')

@@ -8,10 +8,30 @@ const { logResult, reset } = await import('../src/lab/records.js')
 const { questions, roundResults } = await import('../src/lab/study.js')
 
 for (const mode of ['practice', 'challenges']) {
+  test(`guest ${mode} includes only chapters one and two, even with a saved lesson`, () => {
+    const previews=topics.slice(0,2).flatMap(topic=>topic.items)
+    const titles=new Set(previews.map(item=>item.title))
+    for (const item of course) {
+      const round=questions(topics[item.topic].id,mode,item)
+      if(previews.includes(item)) {
+        assert.equal(round[0].item,item)
+        assert.ok(round.every(q=>q.item.topic===item.topic))
+      } else {
+        assert.deepEqual(round,[])
+      }
+      const mixed=questions('all',mode,item)
+      assert.equal(mixed.length,5)
+      for (const q of mixed) {
+        assert.ok(previews.includes(q.item))
+        if(mode==='practice') assert.ok(q.opts.every(title=>titles.has(title)))
+      }
+    }
+  })
+
   test(`${mode} starts with the selected lesson and offers distinct answers`, () => {
     for (const item of course) {
       const topic=topics[item.topic]
-      const round=questions(topic.id,mode,item)
+      const round=questions(topic.id,mode,item,()=>true)
       assert.equal(round.length,Math.min(5,topic.items.length))
       assert.equal(new Set(round.map(q => q.item.id)).size,round.length)
       assert.equal(round[0].item,item)

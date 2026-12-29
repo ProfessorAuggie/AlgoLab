@@ -2,6 +2,7 @@ import { course, topics, index, topicById, lessonUrl } from './course.js'
 import { done, positions, last } from './records.js'
 import { matchesLesson } from './translate.js'
 import { icon, escape as h } from './art.js'
+import { canRead } from './access.js'
 
 const expanded = new Set()
 const number = i => String(i+1).padStart(2,'0')
@@ -20,12 +21,12 @@ export function outline(section, sub, names, t) {
       <input type="search" placeholder="${h(t.search)}" aria-label="${h(t.search)}" autocomplete="off">
     </label>
     <div class="chapters"><p class="empty" role="status" hidden>${h(t.noResults)}</p>${topics.map(group=>`<details data-topic="${group.id}" ${expanded.has(group.id)?'open':''}>
-      <summary>${icon('chevron',13)}${icon('folder',16)}
+      <summary>${icon('chevron',13)}${icon(canRead(group.i)?'folder':'lock',16)}
         <span>${number(group.i)}. ${h(names[group.i])}</span>
         <small>${completed(group)}/${group.items.length}</small></summary>
-      <div>${group.items.map(item=>`<a data-lesson="${item.id}" class="${done.has(item.id)?'complete':''}"
+      <div>${group.items.map(item=>`<a data-lesson="${item.id}" class="${canRead(item.topic)&&done.has(item.id)?'complete':''}"
         href="${lessonUrl(item,positions.get(item.id))}" ${current===item?'aria-current="page"':''}>
-        ${icon(done.has(item.id)?'check':'sheet',14)}<span data-translate>${h(item.title)}</span></a>`).join('')}</div>
+        ${icon(!canRead(item.topic)?'lock':done.has(item.id)?'check':'sheet',14)} <span data-translate>${h(item.title)}</span></a>`).join('')}</div>
     </details>`).join('')}</div>
     <a class="rail-meter" href="#/progress"><strong>${t.progress}</strong>
       <span><i style="width:${100*done.size/course.length}%"></i></span><b>${done.size} / ${course.length}</b></a>
@@ -89,6 +90,7 @@ export function revealCurrent(container) {
 }
 
 export function refreshOutline(item, i) {
+  if(!canRead(item.topic)) return
   const link=document.querySelector(`#rail [data-lesson="${item.id}"]`)
   if(!link) return
   link.href=lessonUrl(item,i)

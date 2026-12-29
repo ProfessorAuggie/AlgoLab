@@ -31,6 +31,12 @@ Each learner has one row keyed to `auth.users.id`. Authenticated clients can rea
 
 The browser caches account history by user ID. Unsynced changes may remain on that device until the learner reconnects. A clean sign-out clears the downloaded account cache. Guest history, theme, language and layout stay local.
 
+## Chapter access
+
+The public build contains the first two chapters plus catalogue entries for chapters 3–14. The site sends the current Supabase access token to the same-origin `/api/chapters` endpoint. This endpoint checks the user with Supabase Auth and requires a confirmed, non-anonymous learner before returning study material or a translation pack. Responses are private and uncached. Signing out closes restricted content and removes it from the current course. Guest history stays intact.
+
+When email is disabled or Supabase is unavailable, a guest can still study the first 13 lessons. Turning email on enables the remaining 79 lessons after sign-in without another deployment. Access control applies to the deployed app. The public Git repository and previously downloaded files are still readable.
+
 ## Deployment and testing
 
 [The build](../account-build.mjs) uses the shared project URL and browser-safe publishable key only on the exact production origin. Previews, forks and local servers default to guest mode. To disable accounts on every origin, set `DSALGOLAB_GUEST_ONLY=1` and rebuild. This preserves database records.
