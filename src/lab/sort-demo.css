@@ -1,28 +1,28 @@
 /* The demo has a fixed reading order for its array and media controls. */
 #sort-demo {
-  --sd-ink:#172249;
+  --sd-ink:#282136;
   --plain-face:var(--sd-face);
   --plain-side:var(--sd-side);
   --plain-top:var(--sd-top);
   --sd-top:#ffffff;
-  --sd-face:#ecf0ff;
-  --sd-side:#c9d2f2;
-  --sd-active:#61AFEF;
-  --sd-active-top:#b5e1ff;
-  --sd-active-side:#287bb9;
-  --sd-end:#83e2d1;
-  --sd-end-top:#c1fff1;
-  --sd-end-side:#56bbac;
+  --sd-face:#f3f0fb;
+  --sd-side:#cbc4e3;
+  --sd-active:#a582ff;
+  --sd-active-top:#dcd0ff;
+  --sd-active-side:#7750d1;
+  --sd-end:#78e0b3;
+  --sd-end-top:#c4ffe5;
+  --sd-end-side:#43ae83;
   color:var(--ink);
   width:100%;
   min-width:0;
   container-type:inline-size;
 }
 [data-mode=dark] #sort-demo {
-  --sd-ink:#0d1535;
-  --sd-top:#f6f7ff;
-  --sd-face:#d5ddff;
-  --sd-side:#91a1d2;
+  --sd-ink:#211930;
+  --sd-top:#f9f7ff;
+  --sd-face:#e3dff4;
+  --sd-side:#a89dc6;
 }
 #sort-demo .sort-scene {
   width:100%;
@@ -32,7 +32,7 @@
   user-select:none;
 }
 #sort-demo .sort-paper {color:var(--brand);opacity:.18}
-#sort-demo .sort-shadow {fill:#253375;opacity:.17}
+#sort-demo .sort-shadow {fill:#372b5b;opacity:.17}
 [data-mode=dark] #sort-demo .sort-shadow {fill:#000;opacity:.42}
 #sort-demo .sort-ink {
   stroke:var(--sd-ink);
@@ -50,9 +50,9 @@
   --sd-top:var(--sd-end-top);
   --sd-side:var(--sd-end-side);
 }
-#sort-demo .sort-mark {stroke-width:4;stroke:#c7cde8}
-#sort-demo .sort-mark.pair {stroke:#106698}
-#sort-demo .sort-mark.placed {stroke:#128f7f}
+#sort-demo .sort-mark {stroke-width:4;stroke:#cec7e2}
+#sort-demo .sort-mark.pair {stroke:#673bca}
+#sort-demo .sort-mark.placed {stroke:#108061}
 #sort-demo .sort-face {fill:var(--sd-face)}
 #sort-demo .sort-top {fill:var(--sd-top)}
 #sort-demo .sort-side {fill:var(--sd-side)}

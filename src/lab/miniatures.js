@@ -1,11 +1,11 @@
 // A small orthographic model for the chapter illustrations. The palette keeps
 // the paper faces bright on both themes, with theme-aware wires in open space.
-const ink = '#18234a'
-const wire = 'var(--ink,#18234a)'
-const mint = 'var(--mint,#008479)'
-const paper = ['#fff', '#eef0ff', '#c6cbef']
-const ice = ['#b5e1ff', '#61AFEF', '#287bb9']
-const sea = ['#96f6e1', '#44d5bd', '#169d94']
+const ink = '#282136'
+const wire = 'var(--ink,#282136)'
+const mint = '#cb7705'
+const paper = ['#fff', '#f3f0fb', '#cbc4e3']
+const ice = ['#dcd0ff', '#a582ff', '#7750d1']
+const sea = ['#ffe4a3', '#ffc350', '#df8e22']
 const line = (d, stroke = wire, width = 2) =>
   `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`
 const face = (d, fill) => `<path d="${d}Z" fill="${fill}"/>`
@@ -88,7 +88,7 @@ function heap() {
 function search() {
   return draw(4, i => brick(34+23*i, 33-i*8, 19, 10+i*12, i===3?ice:paper, 16)) +
     line('M98 56l25 21',ink,10) + line('M98 56l25 21',sea[0],6) +
-    `<circle cx="86" cy="45" r="19" fill="#f8ffff" fill-opacity=".6" stroke-width="7"/>`+
+    `<circle cx="86" cy="45" r="19" fill="#fffbf5" fill-opacity=".6" stroke-width="7"/>`+
     line('M78 42q3-6 9-6','#fff',3)
 }
 

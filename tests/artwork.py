@@ -44,7 +44,7 @@ def render(browser, url):
         payload += data
     (ROOT / "src" / "favicon.ico").write_bytes(directory + payload)
     page.set_viewport_size({"width": 180, "height": 180})
-    page.add_style_tag(content="body{background:#192247!important}")
+    page.add_style_tag(content="body{background:#282136!important}")
     page.screenshot(path=ROOT / "src" / "icon.png")
     page.close()
 

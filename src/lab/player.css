@@ -12,11 +12,11 @@
 .sample .source{overflow:auto;background:var(--code-bg);color:var(--code-fg);padding:10px 0;font:12px/1.6 var(--font-mono)}
 .sample .source span{display:flex;white-space:pre-wrap}
 .sample .source i{width:30px;flex:none;text-align:center;color:var(--code-gutter)}
-.sample .source .lit{background:#61afef38;color:white}
+.sample .source .lit{background:#b394ff38;color:white}
 .sample-controls{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .worked-trigger{flex:none;height:44px}
 .worked{width:min(890px,96vw);max-width:none;max-height:94dvh;padding:0;color:inherit;background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card)}
-.worked::backdrop{background:#0711299c}
+.worked::backdrop{background:#150e259c}
 .worked[open]{display:flex;flex-direction:column}
 .worked header,.worked footer{padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 .worked header{border-bottom:1px solid var(--line)}

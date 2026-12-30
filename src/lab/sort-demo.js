@@ -97,7 +97,7 @@ const scene = `<svg class="sort-scene" role="img" viewBox="0 0 640 378" dir="ltr
       <path d="M0 9.25 37 0 74 9.25 37 18.5Z" stroke="currentColor" fill="none"/>
     </pattern>
     <pattern id="sort-hatch" width="5" height="5" patternUnits="userSpaceOnUse">
-      <path d="M-1 1 1 -1M0 5 5 0M4 6 6 4" stroke="#19235b" stroke-width=".9" opacity=".61"/>
+      <path d="M-1 1 1 -1M0 5 5 0M4 6 6 4" stroke="#362950" stroke-width=".9" opacity=".61"/>
     </pattern>
     <radialGradient id="sort-fade">
       <stop offset=".3" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>

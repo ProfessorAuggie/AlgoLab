@@ -1,18 +1,18 @@
 /* The illustrated stage is self-contained in lessons and practice. */
 .board[role="img"] {
-  --line: #17264d;
-  --hatching:#449ee6;
-  --paper: #fcfdff;
-  --front: #f5f7ff;
-  --flank: #f7f9ff;
-  --plane: #f9fbff;
-  --base: #202738;
-  --value: #152448;
-  --focal: #09649e;
-  --pin: #1559c2;
-  --muted-line: #8192bc;
-  --complete: #147e72;
-  --faint: #d6e0ef;
+  --line: #282136;
+  --hatching:#855ee6;
+  --paper: #fefdff;
+  --front: #f6f3fc;
+  --flank: #f2eefa;
+  --plane: #faf8ff;
+  --base: #2e293f;
+  --value: #251c3b;
+  --focal: #633bca;
+  --pin: #6134cc;
+  --muted-line: #958cab;
+  --complete: #147453;
+  --faint: #e5e1ed;
   isolation: isolate;
   position: relative;
   min-width: 0;
@@ -27,18 +27,18 @@
   container-type: inline-size;
 }
 [data-mode=dark] .board, :host([data-mode=dark]) .board {
-  --line: #b6c4ed;
-  --hatching:#25449b;
-  --paper: #1d2948;
-  --front: #e5e9ff;
-  --flank: #8798d4;
-  --plane: #bdcaff;
-  --base: #233362;
-  --focal: #126599;
-  --pin: #61AFEF;
-  --complete: #5bdfca;
-  --muted-line: #8496c3;
-  --faint: #243456;
+  --line: #d0c7e5;
+  --hatching:#6041af;
+  --paper: #2b253f;
+  --front: #e8e3fa;
+  --flank: #a59bca;
+  --plane: #d6cdf5;
+  --base: #3c3358;
+  --focal: #6842c6;
+  --pin: #c2a5ff;
+  --complete: #72e4b6;
+  --muted-line: #a596c5;
+  --faint: #392f50;
 }
 .board::before {
   content: "";
@@ -78,21 +78,21 @@
   --face: var(--front);
   --side: var(--flank);
   --lid: #fff;
-  --outline: #17264d;
+  --outline: #282136;
   --digit: var(--value);
 }
 .board .tile3d.focus {
-  --face: #e7f3ff;
-  --side: #e3eeff;
+  --face: #f0eaff;
+  --side: #e3d8ff;
   --lid: var(--ice);
-  --digit: #16244b;
+  --digit: #251c3b;
 }
 .board .tile3d.fixed {
-  --face: #f1fffd;
-  --side: #e3fff7;
-  --lid: #a0ebdd;
-  --digit: #05564f;
-  --outline: #075c52;
+  --face: #f0fff8;
+  --side: #ddf9ef;
+  --lid: #9ce9c6;
+  --digit: #095038;
+  --outline: #125b42;
 }
 .board .tile3d.past {
   --face: var(--paper);
@@ -108,7 +108,7 @@
 .board .tile3d .digit {fill:var(--digit)}
 .board .flag {fill:var(--base);stroke:var(--line)}
 .board .flag.focus {fill:var(--focal)}
-.board .flag.fixed {fill:#106d61}
+.board .flag.fixed {fill:#14664d}
 .board .flag.past {fill:var(--quiet)}
 .board .bright {fill:#fff}
 .board .readout {fill:var(--paper);stroke:var(--muted-line);stroke-width:1.1}
@@ -127,7 +127,7 @@
 }
 
 .board .deck .hatch {stroke:var(--hatching);stroke-width:2.4}
-.board .parcel .tile3d {--digit:#122445;--outline:#17264d}
+.board .parcel .tile3d {--digit:#241d37;--outline:#282136}
 .board .parcel.blue {--front:#a4d8ff;--flank:#61afef}
 .board .parcel.red {--front:#ffb4ad;--flank:#ed7979}
 .board .parcel.green {--front:#a7f0d7;--flank:#3bc5ad}

@@ -9,30 +9,30 @@
   --paper-sunk-strong: var(--rule);
   --line: var(--border);
   --line-soft: var(--rule);
-  --line-strong: #b4bfd8;
+  --line-strong: #bdb6cf;
   --ink-2: var(--body);
   --ink-3: var(--quiet);
-  --ink-4: #6b7595;
-  --coral: var(--ice, #61afef);
-  --coral-deep: #116399;
-  --coral-300: #93c8f7;
+  --ink-4: #706882;
+  --coral: var(--ice, #6941df);
+  --coral-deep: #5931be;
+  --coral-300: #c0a9ff;
   --coral-200: var(--accent);
-  --coral-100: #e9f5ff;
-  --coral-50: #eef7ff;
-  --coral-ink: #0a527f;
-  --code-bg: #202634;
-  --code-fg: #f7f9ff;
-  --code-gutter: #acb7cb;
-  --code-kw: #83cbff;
-  --code-type: #95e5db;
+  --coral-100: #f3efff;
+  --coral-50: #f6f3ff;
+  --coral-ink: #4a229d;
+  --code-bg: #252133;
+  --code-fg: #faf8ff;
+  --code-gutter: #c2bbce;
+  --code-kw: #cfb7ff;
+  --code-type: #ffcc7b;
   --r-card: 15px;
   --r-ctl: 9px;
   --r-chip: 7px;
   --shadow-card: var(--shadow);
-  --shadow-ctl: 0 1px 2px #263f9006;
-  --shadow-coral: 0 1px 0 #ffffff38 inset, 0 3px 8px -4px #3282b994;
+  --shadow-ctl: 0 1px 2px #33225606;
+  --shadow-coral: 0 1px 0 #ffffff38 inset, 0 3px 8px -4px #5534bc75;
   --stage: var(--surface);
-  --grid-line: #d6e0ef;
+  --grid-line: #e5e1ed;
   overflow-wrap: anywhere;
   color: var(--ink);
   font-family: var(--font-sans);
@@ -45,16 +45,17 @@
   line-height: 1.4;
 }
 :host([data-mode="dark"]) {
-  --line-strong: #556489;
-  --ink-4: #9faecf;
-  --coral-300: #396f9c;
-  --coral-100: #173857;
-  --coral-50: #142f4e;
-  --coral-ink: #a4d8ff;
-  --code-bg: #0c1328;
+  --line-strong: #6d627f;
+  --ink-4: #b0a7c5;
+  --coral-deep: #a187f0;
+  --coral-300: #5d409a;
+  --coral-100: #372d53;
+  --coral-50: #2d2543;
+  --coral-ink: #d5c3ff;
+  --code-bg: #15121e;
   --shadow-ctl: 0 1px 2px #0006;
-  --stage: #101832;
-  --grid-line: #25365a;
+  --stage: #1d1a26;
+  --grid-line: #362f49;
 }
 :lang(zh),
 :lang(ja),
@@ -334,7 +335,7 @@ svg {
   box-shadow: var(--shadow-coral);
 }
 .btn--primary:hover {
-  background: #88c6fa;
+  background: var(--brand);
 }
 .btn:disabled {
   color: var(--ink-4);
@@ -803,7 +804,7 @@ svg {
 .code.has-focus .code__line.is-focus {
   border-left-color: var(--coral);
   opacity: 1;
-  background: #61afef1c;
+  background: #b394ff22;
 }
 .code__line > span {
   min-width: 0;
@@ -1245,11 +1246,12 @@ svg {
 .scene,
 .cube-glyph,
 .stairs {
+  --coral: #9c77fb;
   --iso-top: #ffffff;
-  --iso-left: #f5f8ff;
-  --iso-blush: #dcefff;
-  --iso-blush-soft: #eef7ff;
-  --iso-blush-deep: #bce3ff;
+  --iso-left: #f6f3fc;
+  --iso-blush: #ece6ff;
+  --iso-blush-soft: #f6f3ff;
+  --iso-blush-deep: #ded2ff;
   --obj-ink: var(--ink);
   --obj-paper: var(--paper);
   --floor-ink: var(--ink);
@@ -1266,63 +1268,63 @@ svg {
   --panel-head-text: var(--paper);
   --panel-row: var(--paper-sunk);
   --panel-text: var(--ink);
-  --out-top: #f1f4fd;
-  --out-side: #e7edf9;
-  --out-dark: #aebbd4;
-  --out-line: #a5b4ce;
-  --out-text: #8899b4;
-  --out-floor: #a5b3cc;
-  --index-dim: #7284a1;
+  --out-top: #f2eff8;
+  --out-side: #eae6f1;
+  --out-dark: #bdb4cc;
+  --out-line: #b4aac9;
+  --out-text: #756989;
+  --out-floor: #aba1bf;
+  --index-dim: #75688a;
   --ptr-ink: var(--obj-ink);
   --ptr-out: var(--out-floor);
-  --cast: #273f75;
+  --cast: #402a69;
   --cast-strength: 0.24;
   overflow: visible;
 }
 :host([data-mode="dark"]) :is(.scene, .cube-glyph, .stairs) {
-  --iso-top: #ecf4ff;
-  --iso-left: #dce9fa;
-  --iso-blush: #b4d8fb;
-  --iso-blush-soft: #d6e8ff;
-  --iso-blush-deep: #94c7f6;
-  --obj-ink: #142544;
-  --obj-paper: #f1f5ff;
-  --coral: #469ddf;
-  --coral-deep: #0e619b;
-  --coral-300: #91c8f7;
-  --coral-200: #bce3ff;
-  --coral-ink: #073f68;
-  --floor-ink: #cbd8f5;
-  --case: #101832;
-  --halo: #cbd9f7;
-  --tag-fill: #182444;
-  --tag-line: #6880aa;
-  --tag-text: #f1f5ff;
-  --tag-quiet-fill: #26365a;
-  --tag-quiet-line: #4d668b;
-  --tag-quiet-text: #cad4f2;
-  --panel-fill: #172041;
-  --panel-line: #7187b8;
-  --panel-head: #172041;
-  --panel-head-text: #f1f5ff;
-  --panel-row: #23345a;
-  --panel-text: #f1f5ff;
-  --out-top: #b2c2dc;
-  --out-side: #9caed1;
-  --out-dark: #7687aa;
-  --out-line: #7887a6;
-  --out-text: #607899;
-  --out-floor: #465372;
-  --ptr-out: #96a5ce;
-  --index-dim: #788dbb;
+  --iso-top: #f4f0ff;
+  --iso-left: #e7defc;
+  --iso-blush: #cebcff;
+  --iso-blush-soft: #e7deff;
+  --iso-blush-deep: #b89aff;
+  --obj-ink: #282039;
+  --obj-paper: #f7f5fc;
+  --coral: #a281f9;
+  --coral-deep: #6441c2;
+  --coral-300: #c8adff;
+  --coral-200: #ded2ff;
+  --coral-ink: #351674;
+  --floor-ink: #dad3ed;
+  --case: #1d1a26;
+  --halo: #dad2f1;
+  --tag-fill: #2a233e;
+  --tag-line: #8879ad;
+  --tag-text: #f7f5fc;
+  --tag-quiet-fill: #3a3054;
+  --tag-quiet-line: #705d91;
+  --tag-quiet-text: #d9d5e4;
+  --panel-fill: #252037;
+  --panel-line: #8f81b4;
+  --panel-head: #252037;
+  --panel-head-text: #f7f5fc;
+  --panel-row: #332b4a;
+  --panel-text: #f7f5fc;
+  --out-top: #c7bedc;
+  --out-side: #ada2ca;
+  --out-dark: #8c7ea9;
+  --out-line: #8675a2;
+  --out-text: #6d6085;
+  --out-floor: #5b4f72;
+  --ptr-out: #b4a8d1;
+  --index-dim: #a99ac7;
   --cast: #000;
   --cast-strength: 0.45;
 }
 :host([data-mode="dark"]) .scene--bare {
-  --out-top: #31436b;
-  --out-side: #24325b;
-  --out-line: #48608d;
-  --out-text: #93a6d5;
+  --out-top: #473960;
+  --out-side: #372c50;
+  --out-line: #6a598a;
+  --out-text: #b7a8d4;
 }
 .scene text {
   font-family: var(--font-sans);
@@ -1348,7 +1350,7 @@ svg {
   fill: var(--coral);
 }
 .p-coral-mid {
-  fill: #92ccff;
+  fill: #c4aeff;
 }
 .s-ink,
 .s-coral,
@@ -1467,7 +1469,7 @@ svg {
   pointer-events: none;
 }
 .spot {
-  fill: #61afef21;
+  fill: #b394ff21;
   stroke: var(--coral);
   stroke-width: 2.2px;
   stroke-linejoin: round;
@@ -1477,7 +1479,7 @@ svg {
   animation: 1.4s ease-out forwards spot;
 }
 .spot.is-hit {
-  fill: #61afef38;
+  fill: #b394ff38;
   stroke: var(--coral-deep);
   stroke-width: 3px;
 }
@@ -1979,7 +1981,7 @@ svg {
     border-inline: none;
     border-radius: 0;
     height: var(--diagram-height);
-    box-shadow: 0 12px 20px -16px #17204488;
+    box-shadow: 0 12px 20px -16px #241f3288;
   }
   :is(button, a, summary, select, pre) {
     scroll-margin-block: calc(var(--diagram-height) + 8px) calc(72px + env(safe-area-inset-bottom));
@@ -2005,7 +2007,7 @@ svg {
     padding: 9px 11px calc(9px + env(safe-area-inset-bottom));
     background: var(--page);
     border-top: 1px solid var(--line);
-    box-shadow: 0 -3px 10px #1b23640a;
+    box-shadow: 0 -3px 10px #3922570a;
     margin: 0;
   }
   .step-card__nav .btn {
