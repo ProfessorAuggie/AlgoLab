@@ -31,6 +31,12 @@ Each learner has one row keyed to `auth.users.id`. Authenticated clients can rea
 
 The browser caches account history by user ID. Unsynced changes may remain on that device until the learner reconnects. A clean sign-out clears the downloaded account cache. Guest history, theme, language and layout stay local.
 
+## DSAlgo Lab administrators
+
+The [admin migration](migrations/20261230042500_dsalgolab_admin_access.sql) adds a separate DSAlgo Lab role. A database maintainer can reserve access by adding a lowercase email to `dsalgolab_private.admin_grants` privately in Supabase. Keep addresses out of source control. Remove the row to revoke access. CodeNerve uses its own grants.
+
+After email verification, sign in and open **Account → Admin**. The read-only panel shows guest and member chapter access, the number of learners with a saved progress record, and how many updated their record in the last seven days. Guest activity stays on the device and is excluded. The server rechecks the grant, confirmed email and live session for every activity request. Administrators cannot read another learner’s progress or manage grants from the app.
+
 ## Chapter access
 
 The public build contains the first two chapters plus catalogue entries for chapters 3–14. The site sends the current Supabase access token to the same-origin `/api/chapters` endpoint. This endpoint checks the user with Supabase Auth and requires a confirmed, non-anonymous learner before returning study material or a translation pack. Responses are private and uncached. Signing out closes restricted content and removes it from the current course. Guest history stays intact.

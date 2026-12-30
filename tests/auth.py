@@ -31,6 +31,7 @@ class Project:
         self.code = None
         self.email_enabled = True
         self.settings_reads = 0
+        self.admin = False
 
     def handle(self, request):
         url = urlsplit(request.url)
@@ -66,6 +67,14 @@ class Project:
         if url.path == "/auth/v1/user":
             assert request.method == "GET"
             return 200, self.identity
+        if url.path == "/rest/v1/rpc/dsalgolab_is_admin":
+            assert request.method == "POST" and not body
+            return 200, self.admin
+        if url.path == "/rest/v1/rpc/dsalgolab_course_activity":
+            assert request.method == "POST" and not body
+            if not self.admin:
+                return 403, {"code": "42501", "message": "Admin access required"}
+            return 200, {"synced": 12, "recent": 0}
         assert url.path == TABLE, url.path
         if request.method == "POST":
             assert self.row is None and body.get("user_id", self.identity["id"]) == self.identity["id"]
@@ -174,7 +183,22 @@ def chapters(browser, url):
         assert page.url.endswith("#/stacks/3")
         page.reload()
         expect(el(".step-card__at")).to_have_text("3")
+        project.admin = True
         el("#account").tap()
+        el("#admin").tap()
+        expect(el(".admin-totals strong")).to_have_text(["12", "0"])
+        expect(el("#course-activity")).to_contain_text("2 chapters · 13 lessons")
+        expect(el("#course-activity")).to_contain_text("14 chapters · 92 lessons")
+        assert el("#account-dialog").evaluate("node => node.scrollWidth <= node.clientWidth")
+        el("#back-to-account").tap()
+        expect(el("#admin")).to_be_visible()
+        project.admin = False
+        el("#admin").tap()
+        expect(el("#course-activity")).to_contain_text("no longer available")
+        expect(el(".admin-totals")).to_have_count(0)
+        with page.expect_response(lambda r: r.url.endswith("/dsalgolab_is_admin")):
+            el("#back-to-account").tap()
+        expect(el("#admin")).to_have_count(0)
         el("#sign-out").tap()
         expect(el("#unlock")).to_be_visible()
         expect(el("#walkthrough")).to_have_count(0)

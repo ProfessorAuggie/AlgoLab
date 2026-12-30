@@ -1,4 +1,5 @@
-import { unlock, clearAccess } from './access.js'
+import { unlock, clearAccess, isFree } from './access.js'
+import { course, topics } from './course.js'
 import {createClient} from './supabase.js'
 import {supabaseUrl, publishableKey} from './config.js'
 import {connect} from './sync.js'
@@ -236,6 +237,44 @@ export async function initAccount({stop,refresh}) {
     clearInterval(resendTimer)
     dialog.replaceChildren()
   })
+  async function addAdminButton(){
+    const owner=user.id, signOut=find('#sign-out')
+    const {data,error}=await client.rpc('dsalgolab_is_admin')
+    if(error || data!==true || !dialog.open || !signOut.isConnected || user?.id!==owner)return
+    const button=document.createElement('button')
+    button.className='btn primary'
+    button.id='admin'
+    button.textContent='Admin'
+    button.onclick=admin
+    signOut.before(button)
+  }
+  async function admin(){
+    const owner=user.id
+    show('Admin',`<div id="course-activity" role="status">Loading course activity…</div>
+      <button class="btn" id="back-to-account">Back to account</button>`)
+    const panel=find('#course-activity')
+    find('#back-to-account').onclick=profile
+    // The server rechecks access on this request, even when the button is visible.
+    const {data,error}=await client.rpc('dsalgolab_course_activity')
+    if(!dialog.open || !panel.isConnected || user?.id!==owner)return
+    if(error || !Number.isSafeInteger(data?.synced) || !Number.isSafeInteger(data?.recent)){
+      panel.textContent=error?.code==='42501' ? 'Admin access is no longer available.'
+        : 'Could not load course activity. Reopen Admin to try again.'
+      return
+    }
+    const free=topics.filter(topic=>isFree(topic.i))
+    const lessons=course.filter(item=>isFree(item.topic)).length
+    panel.innerHTML=`<h3>Course activity</h3>
+      <div class="admin-totals">
+        <div><strong>${data.synced}</strong>Learners with synced progress</div>
+        <div><strong>${data.recent}</strong>Synced in the last 7 days</div>
+      </div>
+      <h3>Chapter access</h3>
+      <p><strong>Guest</strong> · ${free.length} chapters · ${lessons} lessons</p>
+      <p class="guest-names"></p>
+      <p><strong>Signed in</strong> · ${topics.length} chapters · ${course.length} lessons</p>`
+    panel.querySelector('.guest-names').textContent=free.map(topic=>topic.name).join(' · ')
+  }
   function profile(){
     if(!user)return
     show('Your account',`<p class="account-email"></p>
@@ -245,6 +284,7 @@ export async function initAccount({stop,refresh}) {
       <button class="btn" id="sign-out">Sign out</button>`)
     find('.account-email').textContent=user.email
     status(state)
+    void addAdminButton()
     find('#sync-now').onclick=async e=>{
       const button=e.currentTarget
       button.disabled=true

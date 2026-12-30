@@ -60,6 +60,13 @@
 #account-dialog .account-alt button:only-child{margin:auto}
 #account-dialog .account-alt button{min-height:40px}
 #account-dialog button:disabled{cursor:default;opacity:.64}
+#course-activity{font-size:14px;margin-block:14px 20px}
+#course-activity h3{font-size:16px;margin-block:20px 10px}
+#course-activity p{margin-block:8px}
+#course-activity .guest-names{color:var(--body);font-size:13px;margin-bottom:14px}
+.admin-totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-totals>div{padding:12px 14px;background:var(--accent);border-radius:12px;line-height:1.4}
+.admin-totals strong{display:block;color:var(--brand);font-size:26px;font-variant-numeric:tabular-nums}
 
 /* Course preview and chapter access */
 .access-note{display:flex;align-items:center;gap:9px;font-size:14px;margin:-5px 0 20px}
